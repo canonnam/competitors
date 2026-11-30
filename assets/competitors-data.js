@@ -1688,6 +1688,80 @@ Object.assign(price50, {
   }
 });
 
+Object.assign(d, {
+  argos: {
+    n: '아르고스케어',
+    type: 'ERP · 시설·주야간·방문',
+    src: '아르고스케어 제품 페이지 · 전자신문 2026-03-12',
+    url: 'http://www.esct.co.kr/argos2/index.php',
+    sources: [
+      ['아르고스케어', 'http://www.esct.co.kr/argos2/index.php'],
+      ['전자신문 · 2026-03-12', 'https://www.etnews.com/20260312000096']
+    ],
+    screenshot: null,
+    updatedAt: '2026-11-30',
+    facts: [
+      ['운영', '㈜에스씨티. 제품 페이지에 사업자 621-81-91234, 부산 해운대 센텀IS타워 1809호. 전자신문은 대표 서창성. 연락 메일은 적지 않음'],
+      ['형태', '제품 페이지는 주야간, 시설, 방문(방문요양·목욕·간호) 프로그램을 나눈다. 주야간 본문은 송영·요양·간호·물리·프로그램·운영·평가. 시설 본문은 급여·간호·물리·일정·평가와 평가 서류·전자문서. 방문 본문은 방문요양·목욕·간호와 활동 지원. 세 상품 아래에 같은 메뉴 이름(급여제공, 간호/물리, 송영/식사, 사례관리 등)이 반복된다'],
+      ['구조', '전자신문: 마이크로서비스로 기능을 모듈로 나누고 클라우드로 제공. 데이터베이스 검증으로 오류 입력을 미리 막는다. 이 문장은 제품 첫 화면에 없다'],
+      ['요금', '제품 페이지: 주야간은 39인 이하 월 33,000원부터, 시설은 노인요양공동생활가정 기준 월 33,000원부터. 사용개시월 포함 2개월 무료. 원격 1:1 교육. 출장교육비는 별도. 부가세 표기는 없다. 수급자 50명 월 요금은 없다'],
+      ['회사 설명 · 센서', '전자신문: 레이더로 낙상·심박·호흡, 스마트 기저귀 배변, 욕창 방지 틸팅 매트리스, 스마트밴드 수면, 체성분·인지검사·치매 예방. 제품 페이지의 스마트안심요양 목록은 태블릿 요양일지, 보호자 앱, 스마트요양실, 인지 로봇, 공기질, 낙상방지 카메라, 스마트 기저귀, 웨어러블 카메라·슈트, 욕창방지 스마트 침상이다. 레이더·틸팅·스마트밴드는 제품 첫 화면에 없다'],
+      ['돌봐효', '전자신문만. 재가급여 수급자나 독거 어르신의 일상 활동으로 생활 상태를 보고, 보호자가 모니터링하며, 버튼으로 돌봄콜. 제품 첫 화면에는 이 이름이 없다'],
+      ['도입 사례', '전자신문: 효성노인건강센터를 적용 사례로 들고, 최근 3년 24개 기관 480여 명이 방문해 벤치마킹했다고 적는다. 24곳은 방문 기관 수이지 고객 수로 쓰지 않음. 제품 페이지 파트너 목록에도 효성노인건강센터가 있다. 같은 기사의 양산 스마트경로당 320여 곳·월 약 1만 2,000명은 다른 서비스다'],
+      ['정부 과제', '전자신문: 2020년 국토부 시니어 맞춤 스마트 헬스케어, 중기부 블록체인 스마트 헬스케어, 2021~2022년 과기정통부 스마트 안심요양 및 요양기관 평가관리 시스템 SaaS를 수행했다고 적는다'],
+      ['미확인', '공단 정보·일정·청구 연동은 이번 제품 첫 화면과 기사에 없다. 기록·평가 문서를 AI가 작성한다는 문장도 없다'],
+      ['고객수', '유료 기관 수 미확인'],
+      ['출시일', '제품 페이지 저작권은 2022. 전자신문 발행일은 2026-03-12이고 이번 분석 반영일이 아니다'],
+      ['직영 기관 운영', '확인 필요'],
+      ['기능 확인일', '2026-11-30 · 제품 첫 화면과 전자신문']
+    ],
+    note: '시설·주야간·방문을 나눈 장기요양 ERP다. 센서 목록은 기사와 제품 첫 화면이 다르다. 분석(공급사 주장 아님): 기록·평가 서류와 방문 급여 관리는 더비다와 겹친다. 공단 청구 연동과 문서 AI는 이번 출처에서 확인되지 않았다. AIoT 기기는 ERP와 별도인 인접 기능이다.'
+  },
+  ansimi: {
+    n: '안심이',
+    type: '요양보호사 교육 · 자료 챗봇',
+    src: '여성경제신문 · 입력 2026-11-26',
+    url: 'https://www.womaneconomy.co.kr/news/articleView.html?idxno=261599',
+    sources: [['여성경제신문 · 2026-11-26', 'https://www.womaneconomy.co.kr/news/articleView.html?idxno=261599']],
+    screenshot: null,
+    updatedAt: '2026-11-30',
+    facts: [
+      ['운영', '한국안전돌봄협회가 만들었다고 기사. 협회 총무이사 인터뷰. 법인명·사업자번호는 이 기사에 없다. 기자 메일은 적지 않음'],
+      ['형태', '요양보호사용 챗봇. ERP가 아니다. 협회 홈페이지 계정으로 로그인하고 별도 가입은 없다고 인터뷰가 말한다. 음성 조작은 다음 버전 검토'],
+      ['답변 범위', '국내·일본 도서를 협회가 정리한 14개 분류 자료 95건 안에서만 답한다. 기사에 이름이 나온 분류는 이동·체위, 식사·영양, 인지·의사소통, 위생·배설, 피부·욕창, 낙상, 응급 상황이다. 나머지 분류 이름은 없다. 자료가 없으면 자료 없음. 의료 판단·급여 기준·법령은 확인 필요. 응급 자료는 119가 필요한 경우를 안내. 의료 판단을 대신하지 않는다고 인터뷰가 말한다'],
+      ['기사 확인', '제목은 기자가 써 봤다는 표현이다. 식사 거부를 물으면 협회 자료에서 방법을 찾고, 이어서 법적 문제를 물으면 확인 필요가 붙는다고 기사가 적는다. 넘어진 어르신 질문의 순서는 인터뷰 답변'],
+      ['개인정보', '협회 설명: 수급자 개인정보를 받지 않는 것이 원칙. 실명·질환명 입력 금지 안내, 수급자 정보 입력란 없음. 회원 정보는 협회 가입 이메일 등으로 최소화. 외부 감사를 이 기사가 확인하지는 않음'],
+      ['효과', '미확인. 인터뷰: 개발한 지 얼마 되지 않아 현장 의견이 적고, 이용자 수만으로 효과를 알기 어렵다고 말한다. 기사는 현장 안전 기여와 교육 효과 검증을 향후 과제로 적는다'],
+      ['고객수', '이용 인원 미확인'],
+      ['출시일', '기사 입력 2026-11-26. 배포 후 보완 계획. 정식 출시일로 단정하지 않음'],
+      ['직영 기관 운영', '해당 없음. 협회 교육 도구'],
+      ['기능 확인일', '2026-11-30 · 여성경제신문']
+    ],
+    note: '기관 ERP가 아니라 요양보호사 실무 질문 도구라 업무보조·교육에 둔다. 자료 안에서만 답한다는 설계는 협회 설명이다. 분석(공급사 주장 아님): 더비다의 기록·평가 작성 AI와는 다르게, 종사자 교육 공백을 메우는 쪽이다. 현장 안전 효과는 확인되지 않았다.'
+  }
+});
+Object.assign(price50, {
+  argos: {
+    m: '50인 요금 없음',
+    o: '주야간 39인 이하 월 33,000원부터, 공생 월 33,000원부터. 부가세 표기 없음. 시작월 포함 2개월 무료. 출장교육비 별도',
+    u: '시설·주야간·방문 프로그램. 수급자 50명 월 요금이 아님',
+    b: '시작 금액을 50인 월정액으로 환산하지 않음',
+    v: '제품 페이지에서 금액을 확인 · 그 주소는 http라 가격 링크는 전자신문',
+    s: 'https://www.etnews.com/20260312000096',
+    links: [['제품 페이지', 'http://www.esct.co.kr/argos2/index.php']],
+    checked: '2026-11-30'
+  },
+  ansimi: {
+    m: '50인 요금 없음',
+    o: '기사에 이용 요금이 없다',
+    u: '요양보호사 자료 챗봇. 기관 50인 월 요금이 아님',
+    b: '공개 단가가 없어 계산하지 않음',
+    v: '기사 확인 · 요금 미공개',
+    s: 'https://www.womaneconomy.co.kr/news/articleView.html?idxno=261599',
+    checked: '2026-11-30'
+  }
+});
+
 const functionShots={ecm:['ecm.png','EcM Web 업무관리 화면'],angel:['angel.png','CMS 자동이체 기능 소개 화면'],planner:['planner.png','AI 급여제공계획서 작성 화면'],maeum:['maeum.png','마음손ERP 대시보드 화면'],yoyangsys:['yoyangsys.png','요양시스 서비스 기능 화면'],hyodol:['hyodol.png','효돌 기관용 모니터링 시스템 화면'],happy:['happy.png','행복커넥트 관리자 관제 시스템 화면'],skt:['skt.jpg','누구 오팔 이용 통계 기능 화면'],caredoc:['caredoc.png','SHOS 경영 관리 기능 화면']};
 
 Object.entries(d).forEach(([key,value])=>{if(value.screenshot!==null)value.screenshot=`/assets/screenshots/${key}.png`;value.price50=price50[key];value.facts.push(['가격',value.price50.m+' · '+value.price50.u]);if(functionShots[key]){value.functionShot=`/assets/function-screens/${functionShots[key][0]}`;value.functionShotTitle=functionShots[key][1];value.functionShotSource=value.url}});
@@ -1744,7 +1818,9 @@ const institutionResearch = {
   bighug: [['facility','hospital'], '제품 페이지와 2026-02-05 기사는 요양원·요양병원용이라고 적는다. 공단 급여 유형별 지원 범위는 확인하지 못했다.', [['빅허그','https://farmingstar.co.kr/ai-app']]],
   carenation: [['homecare'], '조선비즈와 LTC 페이지는 방문요양·재가 센터다. 요양원을 하지 않는다고 적은 문장은 없다. 방문목욕은 일정 화면 예시에 있어 별도 급여 유형으로 넣지 않는다.', [['케어네이션 LTC','https://homecare.carenation.co.kr/'], ['조선비즈 · 2026-11-18','https://biz.chosun.com/industry/business_info/2026/11/18/SOKXSJ5YZBEXLML73CK5WQDXL4/']]],
   ltcopilot: [['homecare'], '홈은 방문요양 또는 장기요양 기관 담당자를 대상으로 적는다. 요양원 제외 문장은 없고, 예시 행에 주야간이 있어 주야간 전용 제품으로 넣지 않는다.', [['롱텀 코파일럿','https://longterm-copilot.co.kr/']]],
-  helloon: [['facility','housing'], '전자신문은 요양시설과 시니어 레지던스다. 요양병원·낙상 감지는 기사에 없다.', [['전자신문 · 2026-11-25','https://www.etnews.com/20261123000515']]]
+  helloon: [['facility','housing'], '전자신문은 요양시설과 시니어 레지던스다. 요양병원·낙상 감지는 기사에 없다.', [['전자신문 · 2026-11-25','https://www.etnews.com/20261123000515']]],
+  argos: [['facility','daycare','homecare','visiting'], '제품 페이지는 요양시설, 주야간보호, 방문요양·목욕·간호를 나눈다. 요양병원은 파트너 이름에만 있어 지원 유형으로 넣지 않는다.', [['아르고스케어','http://www.esct.co.kr/argos2/index.php']]],
+  ansimi: [['unknown'], '요양보호사 교육 챗봇이다. 기관 급여 유형을 지원한다고 기사가 적지 않는다.', [['여성경제신문 · 2026-11-26','https://www.womaneconomy.co.kr/news/articleView.html?idxno=261599']]]
 };
 Object.entries(d).forEach(([key, item]) => {
   const [institutions, note, sources] = institutionResearch[key];
@@ -1767,5 +1843,7 @@ d.caring.institutionEvidence.checked = '2026-11-26';
 d.carefor.institutionEvidence.checked = '2026-11-26';
 d.easy.institutionEvidence.checked = '2026-11-26';
 d.helloon.institutionEvidence.checked = '2026-11-26';
+d.argos.institutionEvidence.checked = '2026-11-30';
+d.ansimi.institutionEvidence.checked = '2026-11-30';
 window.competitorInstitutionTypes = institutionTypes;
 window.competitorData = d;

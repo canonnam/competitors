@@ -98,6 +98,8 @@ CleanCheck의 국내 원화 가격은 한국어 페이지와 브라우저에서 
 | 케어네이션 LTC | [LTC](https://homecare.carenation.co.kr/), [조선비즈](https://biz.chosun.com/industry/business_info/2026/11/18/SOKXSJ5YZBEXLML73CK5WQDXL4/) (2026-11-18) | 50인 금액 없음. 정액·90일 체험은 기사 속 회사 설명. FAQ는 상담 견적 |
 | 롱텀 코파일럿 | [홈](https://longterm-copilot.co.kr/) (2026-11-20) | Lite 영구 무료는 페이지 문구. Standard·Pro와 50인 월 요금은 없음 |
 | 헬로온 케어스테이션 | [전자신문](https://www.etnews.com/20261123000515) (발행 2026-11-25) | 50인 월 요금 없음. 8개월·200여 명은 회사 설명 |
+| 아르고스케어 | [제품 페이지](http://www.esct.co.kr/argos2/index.php) (2026-11-30) | 50인 월 요금 없음. 주야간 39인 이하·공생은 월 33,000원부터. 부가세 표기 없음 |
+| 안심이 | [여성경제신문](https://www.womaneconomy.co.kr/news/articleView.html?idxno=261599) (입력 2026-11-26) | 이용 요금 없음 |
 
 ## 재검증 방법
 
