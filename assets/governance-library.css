@@ -1,0 +1,6 @@
+.gl-search{display:flex;gap:12px;align-items:center;margin:0 0 20px;flex-wrap:wrap}.gl-search input{flex:1;min-width:150px;max-width:520px}
+.gl-review{margin-top:24px;padding:20px;border:1px solid var(--ui-border);border-radius:var(--ui-card-radius);background:var(--ui-surface)}
+.gl-review h2{font-size:18px;margin:0 0 10px}.gl-review details{margin:14px 0}.gl-review summary{cursor:pointer;font-weight:600}.gl-review p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.gl-review [data-status="review"],.gl-warning{color:#b42318}.gl-review [data-status="matched"]{color:var(--ui-text)}
+.gl-check input{width:auto!important}.gl-records{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.gl-records .bp-year{margin:0}.gl-records h2{font-size:18px}.gl-review summary:focus-visible{outline:2px solid var(--ui-primary);outline-offset:3px}
+@media(max-width:700px){.gl-records{grid-template-columns:1fr}.gl-search input{width:100%;max-width:none}.gl-review{padding:16px}}

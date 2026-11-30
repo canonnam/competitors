@@ -1,0 +1,61 @@
+import base64
+from contextlib import closing
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+from http.server import ThreadingHTTPServer
+from threading import Thread
+from urllib.request import Request,urlopen
+from urllib.error import HTTPError
+import governance_library as lib
+import facility_access
+from test_facility_assets import QuietApp
+
+def payload(**kw):
+    return dict({'branch':'anyang','kind':'committee','recordKey':'2025-q4','year':2025,'documentDate':'2025-12-19','role':'minutes','expectedRevision':0,'title':'회의록','filename':'회의록.pdf','needsReview':True,'note':'문서 일자 대조','contentBase64':base64.b64encode(b'%PDF-1.4\noriginal').decode()},**kw)
+
+class GovernanceTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory();self.env=patch.dict(os.environ,{'GOVERNANCE_LIBRARY_DB_PATH':str(Path(self.temp.name)/'gov.db'),facility_access.HASH_ENV:facility_access.make_password_hash('fixture')});self.env.start()
+    def tearDown(self):self.env.stop();self.temp.cleanup()
+    def test_original_versions_idempotence_and_conflict(self):
+        one=lib.save(payload());self.assertTrue(lib.save(payload())['duplicate'])
+        two=lib.save(payload(expectedRevision=1,contentBase64=base64.b64encode(b'%PDF-1.4\nrevision').decode()))
+        self.assertEqual(two['document']['revision'],2)
+        with self.assertRaises(lib.api.ApiError):lib.save(payload(contentBase64=base64.b64encode(b'%PDF-1.4\nother').decode()))
+        with closing(lib.connect()) as db:self.assertEqual(db.execute('SELECT content FROM documents WHERE id=?',(one['document']['id'],)).fetchone()[0],b'%PDF-1.4\noriginal')
+        self.assertNotIn('contentBase64',json.dumps(lib.report()))
+    def test_separate_meetings_and_regulations(self):
+        for change in ({},{'recordKey':'2025-q3','documentDate':'2025-09'},{'branch':'incheon'},{'kind':'rules','role':'rules','recordKey':'latest'}):self.assertEqual(lib.save(payload(**change))['document']['revision'],1)
+        self.assertEqual(len(lib.report()['documents']),4)
+    def test_rejects_invalid_metadata_and_files(self):
+        for change in ({'branch':[]},{'documentDate':'2025-02-30'},{'documentDate':'2026-01'},{'year':True},{'recordKey':'../x'},{'role':'rules'},{'expectedRevision':-1},{'needsReview':'no'},{'filename':'evil.html'},{'contentBase64':'x'}):
+            with self.subTest(change=change),self.assertRaises(ValueError):lib.save(payload(**change))
+    def test_review_is_versioned_and_isolated_from_minutes(self):
+        body={'branch':'anyang','expectedRevision':0,'basis':'자료 기준','summary':'검토 요약','checks':[{'scope':'committee','status':'review','title':'안건','detail':'확인 필요'}]}
+        self.assertEqual(lib.save_review(body)['review']['revision'],1);self.assertTrue(lib.save_review(body)['duplicate'])
+        with self.assertRaises(lib.api.ApiError):lib.save_review(dict(body,summary='새 검토'))
+        self.assertEqual(lib.report()['documents'],[])
+    def test_authenticated_delivery_and_origin(self):
+        server=ThreadingHTTPServer(('127.0.0.1',0),QuietApp);Thread(target=server.serve_forever,daemon=True).start();url=f'http://127.0.0.1:{server.server_port}'
+        def call(path,body=None,auth=True,origin=None,method=None):
+            headers={'Content-Type':'application/json','Origin':origin or url}
+            if auth:headers['Cookie']=facility_access.COOKIE+'='+facility_access.issue_cookie()
+            req=Request(url+path,data=json.dumps(body).encode() if body else None,headers=headers,method=method)
+            try:r=urlopen(req,timeout=10)
+            except HTTPError as e:r=e
+            with r:return r.status,r.headers,r.read()
+        try:
+            self.assertEqual(call(lib.PREFIX,auth=False)[0],401)
+            for page in ('operating-regulations','operating-committee'):self.assertEqual(call('/'+page+'.html')[0],200)
+            self.assertEqual(call(lib.PREFIX,payload(),origin='https://evil.example')[0],403)
+            code,_,raw=call(lib.PREFIX,payload());self.assertEqual(code,201);d=json.loads(raw)['document']
+            code,headers,raw=call(d['downloadUrl']);self.assertEqual(raw,b'%PDF-1.4\noriginal');self.assertEqual(headers['Cache-Control'],'no-store, private')
+            self.assertEqual(call(d['downloadUrl'],auth=False)[0],401)
+            self.assertEqual(call(d['downloadUrl'],method='HEAD')[2],b'')
+        finally:server.shutdown();server.server_close()
+
+if __name__=='__main__':unittest.main()

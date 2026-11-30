@@ -1,0 +1,152 @@
+"""Original regulations and committee records with append-only revisions."""
+import hashlib
+import json
+import os
+import re
+import sqlite3
+import uuid
+from contextlib import closing
+from datetime import datetime
+from pathlib import Path
+from urllib.parse import quote, urlsplit
+
+import business_plan_library as files
+import facility_observation as api
+import wiki_chat
+
+PREFIX = '/api/governance-library'
+MAX_FILE = 64 * 1024 * 1024
+KINDS = {'rules': '운영규정', 'committee': '운영위원회'}
+ROLES = {'rules': '운영규정', 'minutes': '회의록', 'materials': '회의자료', 'resolution': '심의·의결 자료'}
+FIELDS = 'id,branch,kind,record_key,year,document_date,role,revision,title,filename,mime,sha256,size,note,needs_review,created_at'
+
+
+def db_path():
+    default = '/data/governance-library.db' if Path('/data').is_dir() else str(Path(__file__).parent / '.local' / 'governance-library.db')
+    return Path(os.getenv('GOVERNANCE_LIBRARY_DB_PATH', default))
+
+
+def connect():
+    path = db_path(); path.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(path, timeout=30); db.row_factory = sqlite3.Row
+    db.execute('''CREATE TABLE IF NOT EXISTS documents (
+      id TEXT PRIMARY KEY,branch TEXT NOT NULL,kind TEXT NOT NULL,record_key TEXT NOT NULL,
+      year INTEGER NOT NULL,document_date TEXT NOT NULL,role TEXT NOT NULL,revision INTEGER NOT NULL,
+      title TEXT NOT NULL,filename TEXT NOT NULL,mime TEXT NOT NULL,sha256 TEXT NOT NULL,
+      size INTEGER NOT NULL,note TEXT NOT NULL,needs_review INTEGER NOT NULL,created_at TEXT NOT NULL,content BLOB NOT NULL,
+      UNIQUE(branch,kind,record_key,revision),UNIQUE(branch,kind,record_key,sha256))''')
+    db.execute('''CREATE TABLE IF NOT EXISTS reviews (
+      branch TEXT NOT NULL,revision INTEGER NOT NULL,body TEXT NOT NULL,created_at TEXT NOT NULL,
+      PRIMARY KEY(branch,revision))''')
+    db.commit(); return db
+
+
+def metadata(row):
+    d = dict(row)
+    for old,new in [('record_key','recordKey'),('document_date','documentDate'),('needs_review','needsReview'),('created_at','createdAt')]:
+        d[new] = d.pop(old)
+    d['needsReview'] = bool(d['needsReview'])
+    d['downloadUrl'] = f"{PREFIX}/files/{d['id']}"
+    return d
+
+
+def report():
+    with closing(connect()) as db:
+        docs = [metadata(r) for r in db.execute(f'SELECT {FIELDS} FROM documents ORDER BY year DESC,document_date DESC,revision DESC')]
+        reviews = [dict(json.loads(r['body']), revision=r['revision'], createdAt=r['created_at']) for r in db.execute('SELECT * FROM reviews r WHERE revision=(SELECT MAX(revision) FROM reviews WHERE branch=r.branch)')]
+    return {'documents':docs,'reviews':reviews,'maxFileBytes':MAX_FILE}
+
+
+def validate_common(body):
+    if not isinstance(body,dict) or not isinstance(body.get('branch'),str) or body.get('branch') not in files.BRANCHES:
+        raise ValueError('지점을 선택해주세요.')
+    version=body.get('expectedRevision')
+    if type(version) is not int or version < 0:
+        raise ValueError('새로고침 후 등록해주세요.')
+    return body['branch'],version
+
+
+def save(body):
+    branch,version=validate_common(body)
+    kind=body.get('kind'); role=body.get('role')
+    if not isinstance(kind,str) or kind not in KINDS or not isinstance(role,str) or role not in ROLES or (kind=='rules') != (role=='rules'):
+        raise ValueError('자료 구분을 확인해주세요.')
+    key=files.clean_text(body.get('recordKey',''),80,'자료 식별자') or uuid.uuid4().hex
+    if not re.fullmatch(r'[a-zA-Z0-9_-]{1,80}',key):raise ValueError('자료 식별자를 확인해주세요.')
+    year=body.get('year'); date=body.get('documentDate','')
+    if type(year) is not int or not 2000<=year<=2100:raise ValueError('연도를 확인해주세요.')
+    if not isinstance(date,str) or (date and not re.fullmatch(r'\d{4}-\d{2}(?:-\d{2})?',date)):
+        raise ValueError('문서 일자는 YYYY-MM 또는 YYYY-MM-DD로 입력해주세요.')
+    if date:
+        try: datetime.strptime(date,'%Y-%m-%d' if len(date)==10 else '%Y-%m')
+        except ValueError:raise ValueError('존재하는 날짜를 입력해주세요.') from None
+        if int(date[:4])!=year:raise ValueError('문서 일자와 대상 연도를 맞춰주세요.')
+    title=files.clean_text(body.get('title'),150,'제목',True)
+    note=files.clean_text(body.get('note',''),3000,'메모')
+    review=body.get('needsReview',False)
+    if type(review) is not bool:raise ValueError('확인 상태를 확인해주세요.')
+    filename,mime,raw=files.file_data(body,MAX_FILE); digest=hashlib.sha256(raw).hexdigest()
+    with closing(connect()) as db,db:
+        db.execute('BEGIN IMMEDIATE'); scope=(branch,kind,key)
+        old=db.execute(f'SELECT {FIELDS} FROM documents WHERE branch=? AND kind=? AND record_key=? AND sha256=?',(*scope,digest)).fetchone()
+        if old:return {'document':metadata(old),'duplicate':True}
+        current=db.execute('SELECT COALESCE(MAX(revision),0) FROM documents WHERE branch=? AND kind=? AND record_key=?',scope).fetchone()[0]
+        if version!=current:raise api.ApiError(409,'다른 화면에서 자료가 등록되었습니다. 새로고침 후 확인해주세요.')
+        ident=uuid.uuid4().hex; stamp=datetime.now(files.KST).isoformat(timespec='seconds')
+        db.execute('INSERT INTO documents VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(ident,*scope,year,date,role,current+1,title,filename,mime,digest,len(raw),note,int(review),stamp,raw))
+        row=db.execute(f'SELECT {FIELDS} FROM documents WHERE id=?',(ident,)).fetchone()
+    return {'document':metadata(row),'duplicate':False}
+
+
+def save_review(body):
+    branch,version=validate_common(body)
+    clean={'branch':branch,'summary':files.clean_text(body.get('summary'),1500,'검토 요약',True),
+           'basis':files.clean_text(body.get('basis'),600,'자료 기준',True),'checks':[]}
+    checks=body.get('checks')
+    if not isinstance(checks,list) or len(checks)>30:raise ValueError('확인 항목을 확인해주세요.')
+    for c in checks:
+        if not isinstance(c,dict) or c.get('scope') not in ('rules','committee','plan') or c.get('status') not in ('matched','review'):
+            raise ValueError('확인 항목 구분을 확인해주세요.')
+        clean['checks'].append({'scope':c['scope'],'status':c['status'],'title':files.clean_text(c.get('title'),150,'항목',True),'detail':files.clean_text(c.get('detail'),2200,'확인 내용',True)})
+    encoded=json.dumps(clean,ensure_ascii=False)
+    with closing(connect()) as db,db:
+        db.execute('BEGIN IMMEDIATE')
+        old=db.execute('SELECT * FROM reviews WHERE branch=? ORDER BY revision DESC LIMIT 1',(branch,)).fetchone()
+        if old and old['body']==encoded:return {'review':dict(clean,revision=old['revision'],createdAt=old['created_at']),'duplicate':True}
+        if version!=(old['revision'] if old else 0):raise api.ApiError(409,'검토 내용이 변경되었습니다. 새로고침 후 확인해주세요.')
+        stamp=datetime.now(files.KST).isoformat(timespec='seconds')
+        db.execute('INSERT INTO reviews VALUES (?,?,?,?)',(branch,version+1,encoded,stamp))
+    return {'review':dict(clean,revision=version+1,createdAt=stamp),'duplicate':False}
+
+
+def download(handler,ident,head):
+    if not re.fullmatch(r'[a-f0-9]{32}',ident):raise api.ApiError(404,'자료를 찾지 못했습니다.')
+    with closing(connect()) as db:row=db.execute('SELECT filename,mime,content,sha256 FROM documents WHERE id=?',(ident,)).fetchone()
+    if not row:raise api.ApiError(404,'자료를 찾지 못했습니다.')
+    raw=row['content']
+    if hashlib.sha256(raw).hexdigest()!=row['sha256']:raise api.ApiError(503,'원본 확인에 실패했습니다.')
+    handler.send_response(200);handler.send_header('Content-Type',row['mime'])
+    handler.send_header('Content-Disposition','attachment; filename="document'+Path(row['filename']).suffix.lower()+'"; filename*=UTF-8\'\''+quote(row['filename'],safe=''))
+    handler.send_header('Content-Length',str(len(raw)));handler.send_header('Cache-Control','no-store, private');handler.end_headers()
+    if not head:handler.wfile.write(raw)
+
+
+def handle(handler,method):
+    path=urlsplit(handler.path).path
+    if path!=PREFIX and not path.startswith(PREFIX+'/'):return False
+    head=method=='HEAD'
+    try:
+        if path==PREFIX and method in ('GET','HEAD'):api.send(handler,200,report(),head)
+        elif path in (PREFIX,PREFIX+'/reviews') and method=='POST':
+            api.same_origin(handler)
+            if handler.headers.get('Content-Type','').split(';')[0]!='application/json':raise ValueError('등록 형식을 확인해주세요.')
+            review=path.endswith('/reviews')
+            body=wiki_chat.read_json(handler,100000 if review else MAX_FILE*4//3+40000)
+            result=save_review(body) if review else save(body)
+            api.send(handler,200 if result['duplicate'] else 201,result)
+        elif path.startswith(PREFIX+'/files/') and method in ('GET','HEAD'):download(handler,path[len(PREFIX+'/files/'):],head)
+        else:raise api.ApiError(405,'지원하지 않는 요청입니다.')
+    except (api.ApiError,wiki_chat.ChatError) as exc:api.send(handler,exc.status,{'error':exc.message if isinstance(exc,api.ApiError) else str(exc)},head)
+    except ValueError as exc:api.send(handler,400,{'error':str(exc)},head)
+    except (OSError,sqlite3.Error):api.send(handler,503,{'error':'자료함을 불러오거나 저장하지 못했습니다. 다시 시도해주세요.'},head)
+    return True
