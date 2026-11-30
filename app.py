@@ -24,6 +24,7 @@ import recipient_history
 import bank_transactions
 import card_updates
 import erp_longterm_verification
+import business_plan_library
 import aeo_missions
 import web_search_results
 import support_applications
@@ -37,7 +38,7 @@ ROOT = Path(__file__).resolve().parent
 # Every name here must also be COPY'd into the image. See test_static_pages.py.
 PUBLIC_PAGES = frozenset({
     "website-requests.html", "support-prep.html", "payroll.html", "claim-check.html",
-    "erp-longterm-verification.html",
+    "erp-longterm-verification.html", "business-plan-library.html",
     "index.html", "competitors.html", "competitor-uiux.html", "competitor-news.html",
     "agency-news.html", "ai-hub-data.html", "naver-ads.html", "search-visibility.html",
     "reputation-watch.html", "operating-costs.html", "borrowing-status.html",
@@ -117,6 +118,8 @@ class App(SimpleHTTPRequestHandler):
     def do_GET(self):
         if facility_access.handle(self, 'GET'):
             return
+        if business_plan_library.handle(self, 'GET'):
+            return
         if urllib.parse.urlsplit(self.path).path == '/api/card-updates':
             support_applications.send_json(self, 200, {'updatedAt': card_updates.recent(ROOT)})
             return
@@ -176,6 +179,8 @@ class App(SimpleHTTPRequestHandler):
 
     def do_HEAD(self):
         if facility_access.handle(self, 'HEAD'):
+            return
+        if business_plan_library.handle(self, 'HEAD'):
             return
         if urllib.parse.urlsplit(self.path).path == '/api/card-updates':
             support_applications.send_json(self, 200, {'updatedAt': card_updates.recent(ROOT)}, head=True)
@@ -434,6 +439,8 @@ class App(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         if facility_access.handle(self, 'POST'):
+            return
+        if business_plan_library.handle(self, 'POST'):
             return
         if recipient_history.handle(self, 'POST'):
             return

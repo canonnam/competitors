@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사업계획서·사업평가서 · 더비다 지식 창고</title>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/business-plan-library.css?v=20261130">
+<link rel="stylesheet" href="/assets/navigation.css?v=20260917-ui1"><link rel="stylesheet" href="/assets/wiki-chat.css">
+<link rel="stylesheet" href="/assets/ui-foundation.css?v=20260917-gnb2">
+<script src="/assets/news-badge.js?v=20261112-today" defer></script><script src="/assets/support-resources.js?v=20261112-today" defer></script><script src="/assets/navigation.js?v=20261130-plans" defer></script>
+</head><body data-feedback-page="business-plan-library">
+<header class="kb-header"><div class="kb-header-inner"><a class="kb-brand" href="/">더비다 지식 창고</a><nav class="kb-actions" aria-label="공통 메뉴"><span class="kb-site-links"><a class="kb-site-link" href="https://www.thevida.co.kr/" target="_blank" rel="noopener noreferrer" aria-label="홈페이지 (새 탭)"><span class="kb-menu-icon" style="--kb-icon:url(/assets/icons/line/website.svg)" aria-hidden="true"></span><span>홈페이지</span></a><a class="kb-site-link" href="https://admin.thevida.co.kr/" target="_blank" rel="noopener noreferrer" aria-label="관리자 (새 탭)"><span class="kb-menu-icon" style="--kb-icon:url(/assets/icons/settings.svg)" aria-hidden="true"></span><span>관리자</span></a></span><button class="kb-feedback-button" type="button" onclick="openFeedback()">개선요청</button></nav></div></header>
+<main><div class="kb-page-heading"><h1>사업계획서·사업평가서</h1></div>
+<p class="bp-intro">지점별 사업계획과 연간 평가 자료를 연도별로 관리합니다.</p>
+<p data-ui-help="자료 관리 안내" data-ui-help-target="h1">각 연도의 사업계획서와 사업평가서를 함께 확인하고 원본을 내려받을 수 있습니다. 수정본은 새 버전으로 등록되며 이전 파일도 보관됩니다. 등록 표시는 자료 보관 상태이며 내용의 승인 여부를 뜻하지 않습니다.</p>
+<div class="bp-toolbar"><div class="bp-filters"><label for="bp-branch">지점<select id="bp-branch"><option value="incheon">인천점</option><option value="anyang">안양점</option></select></label><label for="bp-year">연도<select id="bp-year"><option value="all">전체 연도</option></select></label></div><button type="button" class="ui-button ui-button--primary" id="bp-open">자료 등록</button></div>
+<p id="bp-message" class="ui-status" role="status" aria-live="polite">자료를 불러오고 있습니다.</p><button id="bp-retry" type="button" class="ui-button" hidden>다시 불러오기</button>
+<p id="bp-summary" class="bp-summary" aria-live="polite"></p><div id="bp-list"></div>
+</main>
+<dialog id="bp-dialog" class="bp-dialog" aria-labelledby="bp-dialog-title"><div class="bp-dialog-heading"><h2 id="bp-dialog-title">자료 등록</h2><button type="button" class="ui-button" id="bp-close" aria-label="자료 등록 창 닫기">닫기</button></div>
+<form id="bp-form"><div class="bp-form-grid">
+<label for="bp-form-branch">지점<select id="bp-form-branch"><option value="incheon">인천점</option><option value="anyang">안양점</option></select></label>
+<label for="bp-form-year">대상 연도<input id="bp-form-year" type="number" min="2000" max="2100" required></label>
+<label for="bp-form-kind" class="bp-wide">자료 구분<select id="bp-form-kind"><option value="plan">사업계획서</option><option value="evaluation">사업평가서</option></select></label>
+<label for="bp-form-title" class="bp-wide">자료 제목<input id="bp-form-title" maxlength="150" required></label>
+<label for="bp-form-file" class="bp-wide">원본 파일<input id="bp-form-file" type="file" accept=".hwp,.hwpx,.docx,.pdf" aria-describedby="bp-file-help" required></label>
+<span id="bp-file-help" class="bp-file-help bp-wide">HWP · HWPX · DOCX · PDF, 최대 15MB</span>
+<label for="bp-form-note" class="bp-wide">메모 <span class="bp-file-help">선택 사항</span><textarea id="bp-form-note" maxlength="1500" rows="3"></textarea></label>
+</div><p id="bp-form-context" class="bp-note"></p><p id="bp-form-message" class="ui-status" role="status" aria-live="polite" hidden></p>
+<div class="bp-actions"><button type="button" class="ui-button" id="bp-cancel">취소</button><button type="submit" class="ui-button ui-button--primary">등록</button></div></form></dialog>
+<script src="/assets/site.js" defer></script><script src="/assets/ui-help.js" defer></script><script src="/assets/business-plan-library.js?v=20261130" defer></script><script type="module" src="/assets/wiki-chat.js"></script>
+</body></html>

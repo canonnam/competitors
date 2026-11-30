@@ -7,6 +7,7 @@ import sqlite3
 
 import agency_news
 import bank_transactions
+import business_plan_library
 import claim_check
 import clarity_report
 import competitor_news
@@ -134,6 +135,7 @@ def recent(root, now=None):
         pass
 
     sources = {
+        'business-plan-library': lambda: sqlite_dates(business_plan_library.db_path(), 'SELECT MAX(created_at) FROM documents'),
         'erp-longterm-verification': lambda: [erp_longterm_verification.read_report().get('publishedAt')],
         'payroll-insurance': lambda: monthly_updates(payroll_insurance.root(), payroll_insurance.MONTH,
                                                     lambda report: [report['checkedAt']]),
