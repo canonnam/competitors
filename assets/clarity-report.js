@@ -4,6 +4,18 @@ const eventLabels={phone_click_incheon:'인천점 전화 클릭',phone_click_any
 const pageLabels={'/':'홈페이지','/contact':'방문상담 신청','/system':'시설 운영시스템','/locations/incheon':'인천점 소개','/locations/anyang':'안양점 소개','/services-guide':'서비스 안내','/rehabilitation':'재활프로그램','/cognitive':'인지프로그램','/birthday':'생신잔치','/facility-dashboard':'시설 맞춤 대시보드'};
 const valid=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0;
 const value=(n,suffix='')=>valid(n)?n.toLocaleString('ko-KR',{maximumFractionDigits:2})+suffix:'미조회';
+function pageVisits(items){
+  const totals=new Map();
+  for(const item of items){
+    try{
+      const url=new URL(item.url);
+      if(!['www.thevida.co.kr','thevida.co.kr'].includes(url.hostname))continue;
+      const previous=totals.has(url.pathname)?totals.get(url.pathname):0;
+      totals.set(url.pathname,valid(previous)&&valid(item.visitsCount)?previous+item.visitsCount:null);
+    }catch{/* Invalid links are never rendered. */}
+  }
+  return [...totals].sort((a,b)=>(b[1]??-1)-(a[1]??-1));
+}
 function dailyRows(history,days){
   if(!history.length)return[];
   const latest=history[history.length-1].day,byDay=new Map(history.map(row=>[row.day,row]));
@@ -34,7 +46,11 @@ function mount(win){
     const latest=payload.latest,sync=payload.sync,status=$('clarity-status');
     $('clarity-content').hidden=!latest;
     if(!latest){status.dataset.status=sync.error?'error':'warning';status.textContent=sync.error||(!sync.configured?'Clarity 연결 설정을 확인해 주세요.':'첫 분석 결과를 수집 중입니다. 잠시 후 저장 결과를 새로고침해 주세요.');$('clarity-window').textContent='';return;}
-    status.dataset.status=sync.error||sync.stale?'warning':'success';status.textContent=(sync.error?'이전 저장 결과 · '+sync.error:sync.stale?'이전 저장 결과 · 갱신이 지연되고 있습니다.':'분석 결과 저장 완료')+' · '+stamp(latest.collected);
+    status.dataset.status=sync.error||sync.stale?'warning':'success';
+    const partial=sync.error&&!sync.stale&&Date.parse(sync.last_attempt)===Date.parse(latest.collected);
+    const headline=sync.error?(partial?'일부 결과 저장 · ':'이전 저장 결과 · ')+sync.error
+      :sync.stale?'이전 저장 결과 · 갱신이 지연되고 있습니다.':'분석 결과 저장 완료';
+    status.textContent=headline+' · '+stamp(latest.collected);
     $('clarity-window').textContent='조회 구간 '+stamp(latest.window_start)+' ~ '+stamp(latest.window_end)+' (한국시간 · 최근 24시간)';
     const cards=[['Clarity 세션',metric('Traffic','totalSessionCount'),'개','Clarity 방문 통계 기준'],['방문자',metric('Traffic','distinctUserCount'),'명','Clarity에서 구분한 방문자'],['평균 스크롤 깊이',metric('ScrollDepth','averageScrollDepth'),'%','페이지 아래까지 본 정도'],['활성시간',metric('EngagementTime','activeTime'),'초','Clarity 활성시간 지표']];
     $('clarity-metrics').replaceChildren(...cards.map(([label,n,suffix,note])=>{const article=el('article',undefined,'cr-metric');article.append(el('span',label),el('strong',value(n,suffix)),el('small',note));return article;}));
@@ -44,8 +60,7 @@ function mount(win){
     $('clarity-event-errors').textContent=Object.values(latest.event_errors).length?'일부 이벤트가 미조회 상태입니다. 이전 관측 기록과 Clarity 상세를 확인하세요.':'';
     rows('clarity-intake',[['방문상담',value(latest.intake.visit,'건')],['무료체험',value(latest.intake.trial,'건')],['비용 문의',value(latest.intake.pricing,'건')],['전체 접수',value(latest.intake.total,'건')]]);
     $('clarity-intake-branches').textContent=latest.intake.status==='ok'?'방문상담 지점 · 인천 '+value(latest.intake.incheon,'건')+' / 안양 '+value(latest.intake.anyang,'건'):'실제 접수 집계를 불러오지 못했습니다.';
-    const pages=new Map();for(const item of latest.metrics.PopularPages||[]){try{const url=new URL(item.url);if(!['www.thevida.co.kr','thevida.co.kr'].includes(url.hostname))continue;const n=pages.get(url.pathname)||0;pages.set(url.pathname,n+(valid(item.visitsCount)?item.visitsCount:0));}catch{/* Invalid links are never rendered. */}}
-    rows('clarity-pages',[...pages].sort((a,b)=>b[1]-a[1]).map(([path,n])=>{const a=el('a',pageLabels[path]||path);a.href='https://www.thevida.co.kr'+path;a.target='_blank';a.rel='noopener noreferrer';return[a,value(n)];}));
+    rows('clarity-pages',pageVisits(latest.metrics.PopularPages||[]).map(([path,n])=>{const a=el('a',pageLabels[path]||path);a.href='https://www.thevida.co.kr'+path;a.target='_blank';a.rel='noopener noreferrer';return[a,value(n)];}));
     distribution('clarity-devices',latest.metrics.Device||[],{Mobile:'모바일',PC:'PC',Tablet:'태블릿',Other:'기타'});distribution('clarity-referrers',latest.metrics.ReferrerUrl||[],{Direct:'직접 방문'});
     rows('clarity-friction',[['DeadClickCount','반응 없는 클릭'],['RageClickCount','짧은 시간 반복 클릭'],['QuickbackClick','빠른 뒤로 가기'],['ExcessiveScroll','과도한 스크롤'],['ScriptErrorCount','스크립트 오류'],['ErrorClickCount','오류 클릭']].map(([key,label])=>[label,value(metric(key,'sessionsWithMetricPercentage'),'%')]));
     history();
@@ -55,5 +70,5 @@ function mount(win){
   doc.querySelectorAll('.cr-scroll').forEach(node=>{node.tabIndex=0;node.setAttribute('role','region');node.setAttribute('aria-label',node.closest('section')?.querySelector('h2')?.textContent||'분석 표');});
   load();
 }
-return{dailyRows,value,mount};
+return{dailyRows,pageVisits,value,mount};
 });

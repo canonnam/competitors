@@ -36,6 +36,12 @@ class SearchAccessLimited(ValueError):
     pass
 
 
+class WebResultLayoutError(ValueError):
+    def __init__(self, anchors, marked, valid):
+        super().__init__('Search result layout changed')
+        self.anchors, self.marked, self.valid = anchors, marked, valid
+
+
 def settings():
     config = json.loads((ROOT / 'data/search_visibility.json').read_text(encoding='utf-8'))
     config.update(json.loads(os.getenv('SEARCH_VISIBILITY_CONFIG_JSON', '{}')))
@@ -183,9 +189,11 @@ def search_url(keyword):
 
 def public_result_links(doc):
     # Naver marks ordinary web results as .link and indexed PDF results as .pdf.
-    links = [a for a in doc.all('a') if a.attrs.get('data-heatmap-target') in {'.link', '.pdf'} and safe_url(a.attrs.get('href'))]
+    anchors = list(doc.all('a'))
+    marked = [a for a in anchors if a.attrs.get('data-heatmap-target') in {'.link', '.pdf'}]
+    links = [a for a in marked if safe_url(a.attrs.get('href'))]
     if len(links) < 2:
-        raise ValueError('Search result layout changed')
+        raise WebResultLayoutError(len(anchors), len(marked), len(links))
     return links
 
 

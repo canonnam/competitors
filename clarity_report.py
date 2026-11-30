@@ -2,6 +2,7 @@
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
 import json
+import logging
 import math
 import os
 import re
@@ -22,6 +23,7 @@ EXPORT = 'https://www.clarity.ms/export-data/api/v1/project-live-insights?numOfD
 MCP = 'https://clarity.microsoft.com/mcp/dashboard/query'
 EVENTS = ('phone_click_incheon', 'phone_click_anyang', 'consultation_submitted')
 LOCK = threading.Lock()
+LOG = logging.getLogger(__name__)
 FIELDS = {
     'Traffic': ('totalSessionCount', 'totalBotSessionCount', 'distinctUserCount', 'pagesPerSessionPercentage'),
     'EngagementTime': ('totalTime', 'activeTime'), 'ScrollDepth': ('averageScrollDepth',),
@@ -90,7 +92,7 @@ def safe_url(value):
 def normalize_metrics(data):
     if not isinstance(data, list):
         raise CollectionError('Clarity 통계 응답 형식을 확인하지 못했습니다.')
-    result = {}
+    result, errors = {}, set()
     for metric in data:
         if not isinstance(metric, dict) or metric.get('metricName') not in FIELDS:
             continue
@@ -111,12 +113,19 @@ def normalize_metrics(data):
                 elif field == 'name':
                     item[field] = str(row[field])[:160]
                 else:
-                    item[field] = number(row[field])
+                    try:
+                        item[field] = number(row[field])
+                    except CollectionError:
+                        LOG.warning('Clarity export numeric field rejected: %s.%s (%s)',
+                                    key, field, type(row[field]).__name__)
+                        if key == 'Traffic' and field == 'totalSessionCount':
+                            raise
+                        errors.add(f'{key}.{field}')
             clean.append(item)
         result[key] = clean
     if not result.get('Traffic') or 'totalSessionCount' not in result['Traffic'][0]:
         raise CollectionError('방문 통계가 응답에 없습니다. 이전 결과를 유지합니다.')
-    return result
+    return result, sorted(errors)
 
 
 def fetch_json(url, token, body=None):
@@ -195,7 +204,7 @@ def collect_once(at=None, fetch=fetch_json):
             db.execute('INSERT INTO clarity_attempts(at) VALUES(?)', (at.isoformat(),))
         start = at - timedelta(days=1)
         try:
-            metrics = normalize_metrics(fetch(EXPORT, token))
+            metrics, metric_errors = normalize_metrics(fetch(EXPORT, token))
         except CollectionError as exc:
             with closing(connect()) as db, db:
                 db.execute('UPDATE clarity_attempts SET error=? WHERE at=?', (str(exc), at.isoformat()))
@@ -224,13 +233,16 @@ def collect_once(at=None, fetch=fetch_json):
             if counts[event] is not None and counts['all_non_bot'] is not None and counts[event] > counts['all_non_bot']:
                 counts[event], errors[event] = None, '조회 범위가 일치하지 않아 이벤트 집계를 확인해야 합니다.'
         payload = {'collected': at.isoformat(), 'window_start': start.isoformat(), 'window_end': at.isoformat(),
-                   'metrics': metrics, 'event_sessions': counts, 'event_errors': errors,
+                   'metrics': metrics, 'metric_errors': metric_errors, 'event_sessions': counts, 'event_errors': errors,
                    'intake': intake_counts(start, at)}
+        summary = '일부 방문 지표가 미조회 상태입니다.' if metric_errors else ''
+        if errors:
+            summary = ('일부 방문 지표와 이벤트 집계가 미조회 상태입니다.' if metric_errors
+                       else '일부 이벤트 집계가 미조회 상태입니다.')
         with closing(connect()) as db, db:
             db.execute('INSERT OR REPLACE INTO clarity_snapshots(day,collected,payload) VALUES(?,?,?)',
                 (at.astimezone(KST).date().isoformat(), at.isoformat(), json.dumps(payload, ensure_ascii=False)))
-            db.execute('UPDATE clarity_attempts SET error=? WHERE at=?',
-                ('일부 이벤트 집계가 미조회 상태입니다.' if errors else '', at.isoformat()))
+            db.execute('UPDATE clarity_attempts SET error=? WHERE at=?', (summary, at.isoformat()))
         return True
 
 

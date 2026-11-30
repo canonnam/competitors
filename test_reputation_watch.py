@@ -165,6 +165,15 @@ class ReputationTests(unittest.TestCase):
         self.assertNotIn('private error details', '\n'.join(logs.output))
         self.assertFalse(r.report(self.path, NOW)['sync']['complete'])
 
+    def test_layout_diagnostic_counts_marked_links_without_recording_content(self):
+        html = ('<div class="fds-web-doc-root">'
+                '<a data-heatmap-target=".link" href="https://example.test/private">private title</a>'
+                '<a href="https://example.test/unknown">unmarked</a></div>')
+        with self.assertRaises(r.visibility.WebResultLayoutError) as failure:
+            r.fetch_source(r.SOURCES[0], NOW, fetcher=lambda _: html)
+        self.assertEqual(r.source_failure_reason(failure.exception),
+                         'web_result_layout anchors=2 marked=1 valid=1')
+
     def test_classifier_failure_does_not_mean_no_negative_information(self):
         def failure(items):raise TimeoutError('private-key-like-detail')
         self.sync(classifier=failure)

@@ -97,6 +97,41 @@ class ReportTests(unittest.TestCase):
         self.assertIsNone(result['event_sessions']['phone_click_anyang'])
         self.assertEqual(result['event_sessions']['consultation_submitted'], 2)
 
+    def test_optional_export_errors_preserve_verified_metrics_and_keep_failures_unknown(self):
+        def fetch(url, token, body=None):
+            if body is not None:
+                return fixture_fetch(url, token, body)
+            return [
+                *EXPORT[:1],
+                {'metricName': 'ScrollDepth', 'information': [{'averageScrollDepth': None}]},
+                {'metricName': 'PopularPages', 'information': [
+                    {'url': 'https://www.thevida.co.kr/contact?name=private', 'visitsCount': 'private'},
+                ]},
+            ]
+        with self.assertLogs('clarity_report', level='WARNING') as log:
+            self.assertTrue(cr.collect_once(AT, fetch))
+        result = cr.report(AT)
+        latest = result['latest']
+        self.assertEqual(latest['metrics']['Traffic'][0]['totalSessionCount'], 12)
+        self.assertEqual(latest['event_sessions']['all_non_bot'], 9)
+        self.assertEqual(latest['metric_errors'], ['PopularPages.visitsCount', 'ScrollDepth.averageScrollDepth'])
+        self.assertNotIn('averageScrollDepth', latest['metrics']['ScrollDepth'][0])
+        self.assertEqual(latest['metrics']['PopularPages'], [{'url': 'https://www.thevida.co.kr/contact'}])
+        self.assertIn('미조회', result['sync']['error'])
+        self.assertIn('ScrollDepth.averageScrollDepth (NoneType)', '\n'.join(log.output))
+        self.assertNotIn('private', '\n'.join(log.output))
+        self.assertFalse(cr.due(AT + timedelta(minutes=15)))
+        self.assertTrue(cr.due(AT + timedelta(minutes=31)))
+
+    def test_invalid_total_sessions_retains_previous_snapshot(self):
+        self.assertTrue(cr.collect_once(AT, fixture_fetch))
+        prior = cr.report(AT)['latest']
+        bad_export = [{'metricName': 'Traffic', 'information': [{'totalSessionCount': None}]}]
+        with self.assertLogs('clarity_report', level='WARNING') as log:
+            self.assertFalse(cr.collect_once(AT + timedelta(days=1), lambda *_: bad_export))
+        self.assertEqual(cr.report(AT + timedelta(days=1))['latest'], prior)
+        self.assertIn('Traffic.totalSessionCount (NoneType)', '\n'.join(log.output))
+
     def test_recent_24_hour_budget_survives_restarts_and_read_only_report(self):
         calls = []
         def fetch(*args):
