@@ -12,6 +12,7 @@ import time
 import unittest
 from unittest.mock import patch
 import app
+import facility_access as access
 import support_projects as grants
 import support_applications as support
 
@@ -19,17 +20,25 @@ import support_applications as support
 class GrantTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
-        self.env=patch.dict(os.environ,{'SUPPORT_DB_PATH':str(Path(self.tmp.name)/'support.db'),'SUPPORT_ACCESS_KEY':'local-test-key'})
+        self.env=patch.dict(os.environ,{
+            'SUPPORT_DB_PATH':str(Path(self.tmp.name)/'support.db'),'SUPPORT_ACCESS_KEY':'local-test-key',
+            access.HASH_ENV:access.make_password_hash('grant-test-password'),
+            'SITE_ACCESS_DB_PATH':str(Path(self.tmp.name)/'site-access.db'),'RAILWAY_ENVIRONMENT_ID':'',
+        })
         self.env.start();self.addCleanup(self.env.stop)
         support.init_db();grants.init_db();self.pid='ax-2026-1-1-2'
         self.server=app.ThreadingHTTPServer(('127.0.0.1',0),app.App)
         threading.Thread(target=self.server.serve_forever,daemon=True).start()
         self.addCleanup(self.server.server_close);self.addCleanup(self.server.shutdown)
         self.cookie=''
+        self.site_cookie=''
+        status,_,cookie=self.request(access.PREFIX+'session',{'password':'grant-test-password'})
+        self.assertEqual(status,200)
+        self.site_cookie=cookie.split(';')[0]
     def request(self,path,body=None,auth=True,method=None):
         c=http.client.HTTPConnection('127.0.0.1',self.server.server_port)
-        headers={'Content-Type':'application/json'}
-        if auth and self.cookie:headers['Cookie']=self.cookie
+        headers={'Content-Type':'application/json','Origin':f'http://127.0.0.1:{self.server.server_port}'}
+        headers['Cookie']='; '.join(filter(None,(self.site_cookie,self.cookie if auth else '')))
         c.request(method or ('POST' if body is not None else 'GET'),path,json.dumps(body) if body is not None else None,headers)
         r=c.getresponse();data=r.read();status=r.status;cookie=r.getheader('Set-Cookie');c.close()
         return status,data,cookie
@@ -89,7 +98,8 @@ class GrantTests(unittest.TestCase):
         result,token=self.share(['files'],[f['id']]);row=grants.resolve_share(token)
         dt=datetime.fromtimestamp(row['expires'],grants.KST)
         self.assertEqual((dt.month,dt.day,dt.hour,dt.minute,dt.second),(12,31,23,59,59))
-        with patch.object(grants.time,'time',return_value=row['expires']+1):
+        with patch.object(grants,'time',wraps=time) as grant_clock:
+            grant_clock.time.return_value=row['expires']+1
             self.assertEqual(self.request('/api/project-share/'+token,auth=False)[0],410)
             self.assertEqual(self.request('/api/project-share/'+token+'/file?id='+f['id'],auth=False)[0],410)
         self.login();self.request('/api/support/projects/revoke',{'id':self.pid,'share_id':result['id']})
@@ -99,7 +109,7 @@ class GrantTests(unittest.TestCase):
         result=json.loads(self.request('/api/project-share/'+token,auth=False)[1]);self.assertEqual(result['data']['summary'],'최신 저장 요약')
     def test_cross_origin_mutation_denied(self):
         self.login();c=http.client.HTTPConnection('127.0.0.1',self.server.server_port)
-        c.request('POST','/api/support/projects/create',json.dumps({'title':'bad'}),{'Cookie':self.cookie,'Content-Type':'application/json','Origin':'https://evil.example'})
+        c.request('POST','/api/support/projects/create',json.dumps({'title':'bad'}),{'Cookie':self.site_cookie+'; '+self.cookie,'Content-Type':'application/json','Origin':'https://evil.example'})
         r=c.getresponse();self.assertEqual(r.status,403);r.read();c.close()
 
 if __name__=='__main__':unittest.main()

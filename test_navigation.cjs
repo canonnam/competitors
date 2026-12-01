@@ -11,6 +11,20 @@ test('directory covers every existing home card and deployable destination',()=>
   assert.equal(new Set(features.map(item=>item.id)).size,features.length);
   for(const item of features){assert.ok(fs.existsSync(item.href.slice(1)));assert.ok(categories.some(group=>group.id===item.category));}
 });
+test('each feature has one breadcrumb before its heading and links to its directory category', () => {
+  for (const feature of features) {
+    const html = fs.readFileSync(feature.href.slice(1), 'utf8');
+    const trails = [...html.matchAll(/<nav\b[^>]*class="kb-breadcrumb"[^>]*>([\s\S]*?)<\/nav>/g)];
+    assert.equal(trails.length, 1, feature.id);
+    const [trail] = trails;
+    const category = categories.find(group => group.id === feature.category);
+    assert.ok(trail.index > html.indexOf('<main') && trail.index < html.indexOf('<h1'), feature.id);
+    assert.ok(trail[0].includes('aria-label="메뉴 경로"'), feature.id);
+    assert.ok(trail[1].includes(`<a href="/?category=${category.id}">${category.title}</a>`), feature.id);
+    assert.ok(trail[1].includes(`<span aria-current="page">${feature.title}</span>`), feature.id);
+  }
+});
+
 test('aliases, Korean spacing and case insensitive multiword searches identify the right tool',()=>{
   for(const [query,id] of [['손익','operating-costs'],['월급','payroll'],['SEO','search-visibility'],['근로 계약서','payroll'],['ｓｅｏ','search-visibility'],['네이버 광고','naver-ads'],['UIUX','competitor-uiux'],['화면 비교','competitor-uiux'],['UXTEST','competitor-uiux']]) {
     assert.ok(matchFeatures(query).some(item=>item.id===id),query);
