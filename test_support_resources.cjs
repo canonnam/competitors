@@ -83,7 +83,10 @@ test('the stored notices keep both collection days without merging duplicates', 
   assert.ok(filterItems(rows, {site:'전국'}).every(entry => entry.sites.length === 1 && entry.sites[0] === '전국'));
   assert.equal(paginate(filterItems(rows, {site:'안양'}), PAGE_SIZE).total, filterItems(rows, {site:'안양'}).length);
   assert.equal(scheduleText(byId['kepco-happy-share']), '작품별, 공연일 2~20일 전 신청 가능');
+  assert.equal(byId['coad-autodoor'].deadline_note, '한 번 신청하면 매월 자동 심사 대상(매월 재신청 없음). 발표는 매월 25일 전후, 선정자에게 이메일 안내');
   assert.equal(scheduleText(byId['coad-autodoor']), byId['coad-autodoor'].deadline_note);
+  assert.equal(JSON.stringify(stored.items.find(entry => entry.id === 'coad-autodoor')).includes('WISH'), false);
+  assert.equal(JSON.stringify(stored.items.find(entry => entry.id === 'coad-autodoor')).includes('상시접수'), false);
   assert.equal(byId['coad-autodoor'].contact, '원문 미기재');
   assert.equal(byId['coad-autodoor'].url, 'https://coaddoor.com/about/csr');
   assert.equal(byId['coad-autodoor'].sources, undefined);
