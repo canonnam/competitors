@@ -30,6 +30,7 @@
     {id:'erp-longterm-verification', category:'evaluation', title:'ERP와 롱텀보고 검증', description:'케어포·공단 월별 점검 현황과 지적사항', keywords:'안양점 인천점 장기요양 점검 평가 입퇴소 외박 근무 기타자료 프로그램'},
     {id:'business-plan-library', category:'evaluation', title:'사업계획서·사업평가서', description:'지점·연도별 계획과 연간 평가, 원본·수정 이력 관리', keywords:'인천점 안양점 사업계획 사업평가 평가서 연간 계획서 HWP 한글 워드 문서 자료함'},
     {id:'operating-regulations', category:'evaluation', title:'운영규정', description:'지점별 최신 운영규정과 개정 이력', keywords:'인천점 안양점 운영규정 회의록 개정 전출금 문서 자료함'},
+    {id:'infection-guidelines', category:'evaluation', title:'감염병 지침', description:'지점별 감염병 대처 지침과 개정 이력', keywords:'인천점 안양점 감염병 감염관리 코로나 독감 결핵 옴 노로바이러스 소독 지침 자료함'},
     {id:'safety-plan-library', category:'evaluation', title:'안전관리계획서', description:'지점별 연간 안전관리계획과 수정 이력', keywords:'인천점 안양점 안전관리 연간 소방 재난 점검 훈련 소독 계획서'},
     {id:'operating-committee', category:'evaluation', title:'운영위원회', description:'지점별 회의록·회의자료와 안건 확인', keywords:'인천점 안양점 운영위원회 회의록 개정 전출금 문서 자료함'},
     {id:'competitors', category:'market', title:'경쟁사 분석', description:'ERP·AI·디지털 돌봄 서비스 비교', keywords:'시장 기능 가격 운영 모델'},

@@ -47,6 +47,18 @@ class GovernanceTests(unittest.TestCase):
     def test_safety_roles_cannot_be_used_for_minutes_or_rules(self):
         for kind,role in [('rules','safety'),('committee','safety'),('safety','rules'),('safety','minutes')]:
             with self.subTest(kind=kind,role=role),self.assertRaises(ValueError):lib.save(payload(kind=kind,role=role))
+    def test_infection_isolated_from_safety_and_keeps_year_revisions(self):
+        base=payload(kind='infection',role='infection',documentDate='2026-12-01',recordKey='arbitrary')
+        first=lib.save(base)['document']
+        self.assertEqual(first['recordKey'],'annual-infection-2025')
+        for change in ({'year':2026},{'branch':'incheon'},{'kind':'safety','role':'safety'}):
+            self.assertEqual(lib.save(dict(base,**change))['document']['revision'],1)
+        revision=lib.save(dict(base,expectedRevision=1,needsReview=False,contentBase64=base64.b64encode(b'%PDF-1.4\nconfirmed guideline').decode()))['document']
+        self.assertEqual(revision['revision'],2)
+        self.assertFalse(revision['needsReview'])
+        self.assertEqual(len(lib.report()['documents']),5)
+        for kind,role in [('infection','safety'),('safety','infection'),('committee','infection'),('rules','infection')]:
+            with self.subTest(kind=kind,role=role),self.assertRaises(ValueError):lib.save(payload(kind=kind,role=role))
     def test_rejects_invalid_metadata_and_files(self):
         for change in ({'branch':[]},{'documentDate':'2025-02-30'},{'documentDate':'2026-01'},{'year':True},{'recordKey':'../x'},{'role':'rules'},{'expectedRevision':-1},{'needsReview':'no'},{'filename':'evil.html'},{'contentBase64':'x'}):
             with self.subTest(change=change),self.assertRaises(ValueError):lib.save(payload(**change))
@@ -66,7 +78,7 @@ class GovernanceTests(unittest.TestCase):
             with r:return r.status,r.headers,r.read()
         try:
             self.assertEqual(call(lib.PREFIX,auth=False)[0],401)
-            for page in ('operating-regulations','operating-committee','safety-plan-library'):self.assertEqual(call('/'+page+'.html')[0],200)
+            for page in ('operating-regulations','operating-committee','safety-plan-library','infection-guidelines'):self.assertEqual(call('/'+page+'.html')[0],200)
             self.assertEqual(call(lib.PREFIX,payload(),origin='https://evil.example')[0],403)
             code,_,raw=call(lib.PREFIX,payload());self.assertEqual(code,201);d=json.loads(raw)['document']
             code,headers,raw=call(d['downloadUrl']);self.assertEqual(raw,b'%PDF-1.4\noriginal');self.assertEqual(headers['Cache-Control'],'no-store, private')

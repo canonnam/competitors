@@ -246,3 +246,7 @@ python -m unittest test_static_pages.py test_card_knowledge.py
 ## 안전관리계획서 연간 보관 (2026-12-01)
 
 기존 governance-library 저장소·인증·업로드 도구를 재사용한다. `kind/role=safety`, 식별자는 서버가 `annual-safety-{year}`로 정하여 지점·연도별 수정 이력을 묶는다. 대상 연도와 실제 작성·개정일은 달라도 된다. 기존 운영규정·운영위원회 날짜 검증은 유지한다. 추가 DB·환경 변수는 없다.
+
+## 감염병 지침 자료함 (2026-12-01)
+
+`kind/role=infection`을 기존 governance-library에 추가한다. 연간 관리 구분은 `ANNUAL_KINDS`로 공유하고, 서버가 `annual-infection-{year}`로 지점·연도별 이력을 구분한다. 안전계획 식별자와 기존 DB·인증·업로드 제한은 유지한다. 별도 패키지·환경 변수는 없다.
