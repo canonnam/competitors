@@ -86,4 +86,24 @@ class GovernanceTests(unittest.TestCase):
             self.assertEqual(call(d['downloadUrl'],method='HEAD')[2],b'')
         finally:server.shutdown();server.server_close()
 
+    def test_review_actions_year_and_sources_survive_revision_without_changing_originals(self):
+        document=lib.save(payload())['document']
+        check={'scope':'committee','status':'review','title':'집행 보고','detail':'근거 대조','year':2025,'action':'배포자료 확인','documentIds':[document['id']]}
+        body={'branch':'anyang','expectedRevision':0,'basis':'자료 기준','summary':'검토','checks':[check]}
+        first=lib.save_review(body)['review']
+        self.assertEqual(first['checks'],[check])
+        second=lib.save_review(dict(body,expectedRevision=1,checks=[dict(check,action='추가 첨부자료 확인')]))['review']
+        self.assertEqual(second['revision'],2)
+        self.assertEqual(lib.report()['documents'],[document])
+        with closing(lib.connect()) as db:
+            self.assertEqual(json.loads(db.execute('SELECT body FROM reviews WHERE revision=1').fetchone()[0])['checks'],[check])
+
+    def test_review_rejects_bad_year_unknown_or_cross_branch_source(self):
+        other=lib.save(payload(branch='incheon'))['document']
+        check={'scope':'committee','status':'review','title':'집행 보고','detail':'근거 대조'}
+        for extra in ({'year':True},{'year':'2026'},{'year':1999},{'action':''},{'documentIds':['../x']},{'documentIds':['a'*32]},{'documentIds':[other['id']]}):
+            with self.subTest(extra=extra),self.assertRaises(ValueError):
+                lib.save_review({'branch':'anyang','expectedRevision':0,'basis':'자료 기준','summary':'검토','checks':[dict(check,**extra)]})
+        self.assertEqual(lib.report()['reviews'],[])
+
 if __name__=='__main__':unittest.main()

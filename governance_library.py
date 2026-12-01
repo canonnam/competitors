@@ -110,10 +110,24 @@ def save_review(body):
     for c in checks:
         if not isinstance(c,dict) or c.get('scope') not in ('rules','committee','plan') or c.get('status') not in ('matched','review'):
             raise ValueError('확인 항목 구분을 확인해주세요.')
-        clean['checks'].append({'scope':c['scope'],'status':c['status'],'title':files.clean_text(c.get('title'),150,'항목',True),'detail':files.clean_text(c.get('detail'),2200,'확인 내용',True)})
+        item={'scope':c['scope'],'status':c['status'],'title':files.clean_text(c.get('title'),150,'항목',True),'detail':files.clean_text(c.get('detail'),2200,'확인 내용',True)}
+        if 'year' in c:
+            if type(c['year']) is not int or not 2000<=c['year']<=2100:raise ValueError('검토 대상 연도를 확인해주세요.')
+            item['year']=c['year']
+        if 'action' in c:item['action']=files.clean_text(c['action'],500,'확인할 일',True)
+        if 'documentIds' in c:
+            refs=c['documentIds']
+            if not isinstance(refs,list) or len(refs)>10 or any(not isinstance(x,str) or not re.fullmatch(r'[a-f0-9]{32}',x) for x in refs):
+                raise ValueError('검토 근거 자료를 확인해주세요.')
+            item['documentIds']=list(dict.fromkeys(refs))
+        clean['checks'].append(item)
     encoded=json.dumps(clean,ensure_ascii=False)
     with closing(connect()) as db,db:
         db.execute('BEGIN IMMEDIATE')
+        for item in clean['checks']:
+            for ident in item.get('documentIds',[]):
+                if not db.execute('SELECT 1 FROM documents WHERE id=? AND branch=?',(ident,branch)).fetchone():
+                    raise ValueError('해당 지점의 등록 자료만 검토 근거로 연결할 수 있습니다.')
         old=db.execute('SELECT * FROM reviews WHERE branch=? ORDER BY revision DESC LIMIT 1',(branch,)).fetchone()
         if old and old['body']==encoded:return {'review':dict(clean,revision=old['revision'],createdAt=old['created_at']),'duplicate':True}
         if version!=(old['revision'] if old else 0):raise api.ApiError(409,'검토 내용이 변경되었습니다. 새로고침 후 확인해주세요.')
