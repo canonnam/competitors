@@ -28,6 +28,9 @@ class OperatingReportTests(unittest.TestCase):
                 'competitors': '2026-11-11T15:00:00Z',
                 'payroll': '2026-11-12T00:00:01+09:00',
             },
+            'competitor_knowledge.json': {'items': [{'updatedAt': '2026-11-12'}]},
+            'statistics_knowledge.json': {'documents': [{'updatedAt': '2026-11-10'}],
+                                          'bookmarks': [{'updatedAt': '2026-11-12'}]},
             'operating_report.json': {},
             'trend_ideas.json': {'ideas': [{'updated': '2026-11-12'}]},
             'support_resources.json': {'updated': '2026-11-12', 'items': [{'collected_date': '2026-11-11'}]},
@@ -52,7 +55,7 @@ class OperatingReportTests(unittest.TestCase):
             before = updates.recent(ROOT, datetime.fromisoformat('2026-11-11T14:59:59+00:00'))
             midnight = updates.recent(ROOT, datetime.fromisoformat('2026-11-11T15:00:00+00:00'))
         self.assertEqual(set(before), {'statistics', 'support-resources'})
-        self.assertEqual(set(midnight), {'competitors', 'competitor-news', 'agency-news', 'trend'})
+        self.assertEqual(set(midnight), {'competitors', 'statistics', 'competitor-news', 'agency-news', 'trend'})
 
     def test_read_only_timestamp_lookup_uses_saved_dates_without_creating_a_database(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -83,6 +83,13 @@ def curated_dates(path, item_key):
         yield item.get('collected_date')
 
 
+def catalog_dates(path, *groups):
+    catalog = read_json(path)
+    for group in groups:
+        for item in catalog[group]:
+            yield item.get('updatedAt')
+
+
 def sqlite_dates(path, query):
     if path is None or not path.is_file():
         return
@@ -135,7 +142,19 @@ def recent(root, now=None):
     except (OSError, ValueError, AttributeError):
         pass
 
+    review_db = governance_library.db_path()
+    if review_db.is_file():
+        try:
+            with closing(sqlite3.connect(review_db.resolve().as_uri() + '?mode=ro', uri=True, timeout=2)) as db:
+                for review in governance_library.latest_reviews(db):
+                    keep('operating-regulations', review['sectionUpdatedAt']['rules'])
+                    keep('operating-committee', review['sectionUpdatedAt']['committee'])
+        except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
+            pass
+
     sources = {
+        'competitors': lambda: catalog_dates(data / 'competitor_knowledge.json', 'items'),
+        'statistics': lambda: catalog_dates(data / 'statistics_knowledge.json', 'documents', 'bookmarks'),
         'business-plan-library': lambda: sqlite_dates(business_plan_library.db_path(), 'SELECT MAX(created_at) FROM documents'),
         'operating-regulations': lambda: sqlite_dates(governance_library.db_path(), "SELECT MAX(created_at) FROM documents WHERE kind='rules'"),
         'infection-guidelines': lambda: sqlite_dates(governance_library.db_path(), "SELECT MAX(created_at) FROM documents WHERE kind='infection'"),

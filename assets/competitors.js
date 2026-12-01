@@ -27,6 +27,7 @@
     const updated = document.createElement('p');
     updated.className = 'card-updated';
     const date = recordDate(data[key]);
+    window.NewsBadge.appendToday(element.querySelector('h3'), date);
     updated.innerHTML = date ? `업데이트 <time datetime="${date}">${date.replaceAll('-', '.')}</time>` : '업데이트일 미기록';
     element.querySelector('.operator').after(updated);
     const institutions = document.createElement('div');
@@ -154,6 +155,7 @@
     // The dedicated price panel contains the later, explicitly conditioned price research.
     const facts = item.facts.filter(([label]) => label !== '가격');
     $('sheet').innerHTML = `<span class="tag">${escape(roles[roleOf[key]].name)} · ${escape(item.type)}</span><h2 id="detail-title">${escape(item.n)}</h2><p class="small">${escape(dateLabel(item))} · 이 분석 반영일</p><p class="small">근거: ${evidenceSources(item)}</p><dl class="facts">${facts.map(([label,value]) => `<dt>${escape(label)}</dt><dd>${escape(value)}</dd>`).join('')}</dl><section class="price-panel"><h3>가격과 도입 조건 · 50인 기준 검증</h3><p><strong>${escape(price.m)}</strong></p><p>${escape(price.o)}</p><p class="small">${escape(price.u)}</p><p class="price-basis">${escape(price.b)}</p><p class="small price-evidence">${priceEvidence(price)}</p></section><section class="revenue-detail"><h3>매출과 확인 근거</h3>${$('revenue-'+key).innerHTML}</section><h3>분석 메모</h3><p>${escape(item.note)}</p>${item.screenshot ? `<figure class="service-shot"><figcaption>서비스 화면 · 공식 사이트 캡처 (2026-09-07)</figcaption><a href="${escape(item.url)}" target="_blank" rel="noopener noreferrer"><img src="${escape(item.screenshot)}" alt="${escape(item.n)} 공식 사이트 화면" loading="lazy"></a></figure>` : '<p class="small">공식 서비스 화면 캡처 미수집</p>'}${item.functionShot ? `<figure class="function-shot"><figcaption>공개된 기능 사용 화면 · 공식 원본</figcaption><a href="${escape(item.functionShotSource)}" target="_blank" rel="noopener noreferrer"><img src="${escape(item.functionShot)}" alt="${escape(item.functionShotTitle)}" loading="lazy"></a></figure>` : ''}<p>${source(item.url,item.sources && key === 'junctionmed' ? '협약 보도 원문 열기' : '공식 사이트 열기')}</p>`;
+    window.NewsBadge.appendToday($('detail-title'), recordDate(item));
     const evidence = document.createElement('p');
     evidence.className = 'small institution-evidence';
     evidence.innerHTML = institutionEvidence(item);

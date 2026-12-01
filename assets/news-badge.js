@@ -28,6 +28,11 @@
     mark.setAttribute('aria-label',todayLabel);
     return mark;
   }
+  function appendToday(target, ...dates) {
+    const mark = todayMark(target.ownerDocument, ...dates);
+    if (mark) target.append(' ', mark);
+    return target;
+  }
   const articleMark=(doc, item)=>todayMark(doc,item.first_seen_at,item.collected_at,item.updated_at);
   if(root.document?.querySelectorAll&&root.setTimeout) {
     let day=koreaDayStart(Date.now()), timer;
@@ -88,7 +93,7 @@
     root.addEventListener('storage',event=>{if(event.key===null||event.key?.startsWith('vida-news-'))publish();});
     root.addEventListener('pageshow',publish);
   }
-  const api={create,createTracker,counts,subscribe,isToday,todayMark,articleMark,todayLabel};
+  const api={create,createTracker,counts,subscribe,isToday,todayMark,appendToday,articleMark,todayLabel};
   root.NewsBadge=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(globalThis);

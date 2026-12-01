@@ -1,11 +1,18 @@
 FROM node:22-alpine AS knowledge
 WORKDIR /build
-COPY assets/competitors-data.js ./assets/competitors-data.js
+COPY assets/competitors-data.js assets/news-badge.js ./assets/
 COPY scripts/build_competitor_knowledge.cjs ./scripts/build_competitor_knowledge.cjs
 RUN mkdir -p data && node scripts/build_competitor_knowledge.cjs
-COPY assets/statistics-data.js ./assets/statistics-data.js
+COPY assets/statistics-data.js ./assets/
 COPY scripts/build_service_catalogs.cjs ./scripts/build_service_catalogs.cjs
 RUN node scripts/build_service_catalogs.cjs
+COPY scripts/badge-qa/package*.json ./scripts/badge-qa/
+RUN npm ci --prefix scripts/badge-qa --ignore-scripts --no-audit --no-fund
+COPY scripts/badge-qa/verify.cjs ./scripts/badge-qa/
+COPY assets/*.js ./assets/
+COPY *.html test_navigation.cjs test_news_badge.cjs ./
+COPY data/card_updates.json ./data/
+RUN node --test test_navigation.cjs test_news_badge.cjs scripts/badge-qa/verify.cjs
 
 FROM python:3.13-alpine
 

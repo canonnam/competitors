@@ -67,6 +67,30 @@ class GovernanceTests(unittest.TestCase):
         self.assertEqual(lib.save_review(body)['review']['revision'],1);self.assertTrue(lib.save_review(body)['duplicate'])
         with self.assertRaises(lib.api.ApiError):lib.save_review(dict(body,summary='새 검토'))
         self.assertEqual(lib.report()['documents'],[])
+    def test_review_badges_follow_each_visible_section_and_check(self):
+        from datetime import datetime
+        import card_updates
+        old = '2026-11-30T13:00:00+09:00'
+        today = '2026-12-01T23:59:58+09:00'
+        rule = {'scope':'rules', 'status':'matched', 'title':'규정', 'detail':'동일'}
+        committee = dict(rule, scope='committee', title='회의록')
+        body = {'branch':'anyang', 'expectedRevision':0, 'basis':'공통 기준', 'summary':'검토', 'checks':[rule, committee]}
+        lib.save_review(body)
+        revised = dict(body, expectedRevision=1, checks=[rule, dict(committee, detail='변경')])
+        lib.save_review(revised)
+        self.assertTrue(lib.save_review(revised)['duplicate'])
+        with closing(lib.connect()) as db, db:
+            db.executemany('UPDATE reviews SET created_at=? WHERE revision=?', [(old, 1), (today, 2)])
+        review, = lib.report()['reviews']
+        self.assertEqual(review['sectionUpdatedAt'], {'rules':old, 'committee':today})
+        self.assertEqual([c['updatedAt'] for c in review['checks']], [old, today])
+        with patch.object(card_updates, 'read_json', return_value={}):
+            marks = card_updates.recent(Path(self.temp.name), datetime.fromisoformat(today))
+            self.assertIn('operating-committee', marks)
+            self.assertNotIn('operating-regulations', marks)
+            midnight = datetime.fromisoformat('2026-12-02T00:00:00+09:00')
+            self.assertNotIn('operating-committee', card_updates.recent(Path(self.temp.name), midnight))
+
     def test_authenticated_delivery_and_origin(self):
         server=ThreadingHTTPServer(('127.0.0.1',0),QuietApp);Thread(target=server.serve_forever,daemon=True).start();url=f'http://127.0.0.1:{server.server_port}'
         def call(path,body=None,auth=True,origin=None,method=None):

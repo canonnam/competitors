@@ -100,7 +100,9 @@
     document.querySelectorAll('[data-topic]').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.topic === state.topic)));
     $('results-count').textContent = `${state.documentId ? docs.get(state.documentId).title + ' · ' : ''}${isBookmarks ? '책갈피' : '자료'} ${items.length}개`;
     $('results-hint').textContent = isBookmarks ? '제목을 누르면 출처와 해석을 자세히 볼 수 있습니다.' : '원문 링크는 새 창에서 열립니다.';
-    $(isBookmarks ? 'bookmarks-view' : 'documents-view').innerHTML = items.map(isBookmarks ? bookmarkCard : documentCard).join('');
+    const list = $(isBookmarks ? 'bookmarks-view' : 'documents-view');
+    list.innerHTML = items.map(isBookmarks ? bookmarkCard : documentCard).join('');
+    items.forEach((item, index) => window.NewsBadge.appendToday(list.children[index].querySelector('h3'), item.updatedAt));
     $('empty-state').hidden = items.length !== 0;
     $('empty-message').textContent = state.savedOnly && !saved.size ? '마음에 드는 자료에서 저장 버튼을 눌러보세요. 이 브라우저에 보관됩니다.' : '검색어를 줄이거나 다른 주제를 선택해 보세요.';
     updateSavedButtons();
@@ -111,6 +113,7 @@
     activeBookmark = item;
     const doc = docs.get(item.documentId);
     $('capture-title').textContent = item.title;
+    window.NewsBadge.appendToday($('capture-title'), item.updatedAt);
     $('capture-topic').textContent = `${item.topic} · ${period(doc,item)}`;
     $('capture-content').innerHTML = `${item.rows ? reportTable(item,doc) : `<figure class="dialog-figure"><img src="${item.image}" alt="${escape(item.alt)}" width="${item.capture[2]-item.capture[0]}" height="${item.capture[3]-item.capture[1]}"><figcaption>${doc.author}, 「${doc.title}」, ${publication(doc)} ${doc.published}, ${publisher(doc)}.<br>본문 ${item.printedPage}쪽 ${item.figure} · PDF ${item.pdfPage}페이지 / ${doc.pdfPages}. 제목·단위·주석을 포함한 원문 발췌.</figcaption></figure>`}
       <div class="dialog-copy"><p class="insight">${item.insight}</p><div class="application"><strong>현장에서 살펴볼 점 · 더비다의 활용 아이디어</strong>${item.action}</div><p class="caveat">${item.caveat}</p><p class="dialog-document">${doc.scope}</p>${doc.format === 'viewer' ? `<p class="dialog-document">${publisher(doc)} · ${publication(doc)}<br>${sourceLocation(item,doc)}<br>국회도서관에서 ‘원문보기’를 누른 뒤 뷰어 쪽수를 입력하세요.</p>` : ''}${relatedSource(doc)}</div>
@@ -142,6 +145,10 @@
     const item = data.bookmarks.find(entry => entry.id === id), doc = docs.get(item.documentId);
     return `<button class="highlight" data-open="${id}"><small>${highlights[id]}</small><strong>${item.metric}</strong><span>${item.metricLabel}</span><em>${period(doc,item)} · 원문과 해석 보기 ↗</em></button>`;
   }).join('');
+  $('highlights').querySelectorAll('[data-open]').forEach(button => {
+    const item = data.bookmarks.find(entry => entry.id === button.dataset.open);
+    window.NewsBadge.appendToday(button.querySelector('small'), item.updatedAt);
+  });
   $('statistics-search').addEventListener('input', event => {state.query = event.target.value; state.documentId = ''; render();});
   document.addEventListener('click', event => {
     const open = event.target.closest('[data-open]'), save = event.target.closest('[data-save]'), topic = event.target.closest('[data-topic]'), doc = event.target.closest('[data-document]');

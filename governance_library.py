@@ -52,10 +52,40 @@ def metadata(row):
     return d
 
 
+def latest_reviews(db):
+    """Derive visible change dates from the saved revisions, including older databases."""
+    latest = {}
+    check_dates = {}
+    previous_sections = {}
+    for branch, revision, raw, stamp in db.execute(
+            'SELECT branch,revision,body,created_at FROM reviews ORDER BY branch,revision'):
+        review = json.loads(raw)
+        checks = review['checks']
+        sections = {
+            kind: (review['summary'], review['basis'],
+                   [c.copy() for c in checks if c['scope'] in (kind, 'plan')])
+            for kind in ('rules', 'committee')
+        }
+        section_dates = {}
+        for kind, section in sections.items():
+            key = (branch, kind)
+            section_dates[kind] = (latest[branch]['sectionUpdatedAt'][kind]
+                                   if previous_sections.get(key) == section else stamp)
+            previous_sections[key] = section
+        previous = check_dates.get(branch, {})
+        current = {}
+        for check in checks:
+            key = json.dumps(check, sort_keys=True, ensure_ascii=False)
+            check['updatedAt'] = current[key] = previous.get(key, stamp)
+        check_dates[branch] = current
+        latest[branch] = dict(review, revision=revision, createdAt=stamp, sectionUpdatedAt=section_dates)
+    return list(latest.values())
+
+
 def report():
     with closing(connect()) as db:
         docs = [metadata(r) for r in db.execute(f'SELECT {FIELDS} FROM documents ORDER BY year DESC,document_date DESC,revision DESC')]
-        reviews = [dict(json.loads(r['body']), revision=r['revision'], createdAt=r['created_at']) for r in db.execute('SELECT * FROM reviews r WHERE revision=(SELECT MAX(revision) FROM reviews WHERE branch=r.branch)')]
+        reviews = latest_reviews(db)
     return {'documents':docs,'reviews':reviews,'maxFileBytes':MAX_FILE}
 
 

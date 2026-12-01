@@ -1,5 +1,5 @@
 {
-  "sourceHash": "74f28c7e7fe0a8dc49c5f5c12f7dd5c315afc2deb3f0dcd597c0628c7435f61e",
+  "sourceHash": "e819eba0802d6d126897b5891af6410d4d8433b451ba7fb4da0d1b079bd40976",
   "reviewedAt": "2026-11-28",
   "portalUrl": "https://www.kihasa.re.kr/dataportal/kor/databank/DatabankList.html",
   "topics": [
@@ -14,6 +14,7 @@
   "documents": [
     {
       "id": "family-care-ltc-2026",
+      "updatedAt": "2026-11-28",
       "title": "장기요양급여 이용자 가족의 돌봄 실태와 정책 욕구",
       "author": "김세진",
       "publisher": "한국보건사회연구원",
@@ -35,6 +36,7 @@
     },
     {
       "id": "end-of-life-citizen-panel-2026",
+      "updatedAt": "2026-11-27",
       "title": "의료혁신 시민패널의 생애 말 의료·돌봄 공론화",
       "author": "의료혁신 시민패널 운영위원회",
       "publisher": "보건복지부 · 의료혁신추진단",
@@ -55,6 +57,7 @@
     },
     {
       "id": "social-services-survey-2025-release",
+      "updatedAt": "2026-11-27",
       "title": "2025년 사회서비스 실태조사 결과",
       "author": "보건복지부",
       "publisher": "보건복지부",
@@ -76,6 +79,7 @@
     },
     {
       "id": "integrated-care-plan-hearing-2026",
+      "updatedAt": "2026-11-20",
       "title": "지역사회 통합돌봄 기본계획안 수립 연구",
       "author": "이윤경 외 연구진",
       "publisher": "한국보건사회연구원 · 보건복지부 공개",
@@ -96,6 +100,7 @@
     },
     {
       "id": "adelaide-gp-2026",
+      "updatedAt": "2026-11-20",
       "title": "호주 애들레이드 요양시설 방문진료 면담 연구",
       "author": "Jolyn Johal 외 4명",
       "publisher": "Cambridge University Press",
@@ -116,6 +121,7 @@
     },
     {
       "id": "brookings-ltss-2026",
+      "updatedAt": "2026-11-20",
       "title": "미국과 유럽의 장기요양 재원·부담 비교",
       "author": "Joan Costa-Font·Richard G. Frank",
       "publisher": "Brookings Institution",
@@ -136,6 +142,7 @@
     },
     {
       "id": "ic-hand-hygiene-2026",
+      "updatedAt": "2026-11-19",
       "format": "journal",
       "title": "노인요양시설 손위생 교육과 수행률",
       "author": "Dong Hoon Shin 외 6명",
@@ -155,6 +162,7 @@
     },
     {
       "id": "kdi-skilled-nursing-2026",
+      "updatedAt": "2026-11-18",
       "title": "노인요양시설의 숙련 간호인력 확충 효과와 정책 방향",
       "author": "권정현",
       "publisher": "한국개발연구원(KDI)",
@@ -176,6 +184,7 @@
     },
     {
       "id": "kiri-care-annuity-2026",
+      "updatedAt": "2026-11-18",
       "title": "중산층 고령자를 위한 즉시형 장기요양연금 도입 필요성과 과제",
       "author": "송윤아",
       "publisher": "보험연구원(KIRI)",
@@ -196,6 +205,7 @@
     },
     {
       "id": "ltc-noncovered-2025",
+      "updatedAt": "2026-11-16",
       "format": "viewer",
       "title": "노인장기요양보험 비급여 운영현황과 관리방안",
       "author": "권진희·이정석·이호용·이희승·김현기",
@@ -215,6 +225,7 @@
     },
     {
       "id": "ltc-2025",
+      "updatedAt": "2026-09-18",
       "title": "2025년 장기요양실태조사",
       "author": "김세진·고은아·정찬우·이선희·이윤경·강은나·오미애",
       "publisher": "보건복지부·한국보건사회연구원",
@@ -238,6 +249,7 @@
     },
     {
       "id": "ltc-evaluation",
+      "updatedAt": "2026-09-08",
       "title": "노인장기요양보험 정책·사업 평가",
       "author": "손동희",
       "publisher": "국회예산정책처",
@@ -261,6 +273,7 @@
     },
     {
       "id": "ltc-safety",
+      "updatedAt": "2026-09-08",
       "title": "2022년 장기요양실태조사",
       "author": "이윤경·이선희·강은나·김세진·남궁은하·최유정",
       "publisher": "보건복지부·한국보건사회연구원",
@@ -280,6 +293,7 @@
     },
     {
       "id": "care",
+      "updatedAt": "2026-09-08",
       "title": "장기요양인정자의 일상생활과 장기요양서비스 개선 과제",
       "author": "강은나",
       "published": "2024.02",
@@ -298,6 +312,7 @@
     },
     {
       "id": "family",
+      "updatedAt": "2026-09-08",
       "title": "장기요양급여 이용자 가족의 서비스 이용 경험 및 서비스 개선 욕구",
       "author": "이선희",
       "published": "2024.02",
@@ -316,6 +331,7 @@
     },
     {
       "id": "quality",
+      "updatedAt": "2026-09-08",
       "title": "장기요양기관의 서비스 질 관리 현황과 과제",
       "author": "김세진",
       "published": "2024.02",
@@ -335,6 +351,7 @@
     },
     {
       "id": "workforce",
+      "updatedAt": "2026-09-08",
       "title": "장기요양요원의 근로 현황과 정책적 시사점",
       "author": "남궁은하",
       "published": "2024.02",
@@ -352,6 +369,7 @@
     },
     {
       "id": "housing",
+      "updatedAt": "2026-09-08",
       "title": "노인의 생활환경과 노후생활 인식",
       "author": "주보혜",
       "published": "2024.11",
@@ -370,6 +388,7 @@
     },
     {
       "id": "restraint-report-2026",
+      "updatedAt": "2026-09-28",
       "format": "article",
       "title": "요양시설 신체 구속 학대 판정과 신체억제대 사용 현황",
       "author": "이태호",
@@ -390,6 +409,7 @@
   "bookmarks": [
     {
       "id": "family-care-burden-2025",
+      "updatedAt": "2026-11-28",
       "documentId": "family-care-ltc-2026",
       "topic": "돌봄·품질",
       "title": "장기요양급여 이용자 가족이 느낀 돌봄 부담",
@@ -419,6 +439,7 @@
     },
     {
       "id": "family-return-intent-2025",
+      "updatedAt": "2026-11-28",
       "documentId": "family-care-ltc-2026",
       "topic": "입소·수요",
       "title": "건강이 호전되면 시설에서 집으로 모실 의향",
@@ -448,6 +469,7 @@
     },
     {
       "id": "citizen-panel-end-of-life-timing-2026",
+      "updatedAt": "2026-11-27",
       "documentId": "end-of-life-citizen-panel-2026",
       "topic": "돌봄·품질",
       "title": "연명의료 유보·중단 시점에 대한 시민패널 응답",
@@ -477,6 +499,7 @@
     },
     {
       "id": "citizen-panel-end-of-life-place-2026",
+      "updatedAt": "2026-11-27",
       "documentId": "end-of-life-citizen-panel-2026",
       "topic": "돌봄·품질",
       "title": "삶의 마지막 시기를 지내고 싶은 곳",
@@ -510,6 +533,7 @@
     },
     {
       "id": "social-service-provider-access-2025",
+      "updatedAt": "2026-11-27",
       "documentId": "social-services-survey-2025-release",
       "topic": "입소·수요",
       "title": "사회서비스 제공기관 선택 기준 1위는 접근성",
@@ -551,6 +575,7 @@
     },
     {
       "id": "social-service-digital-extra-payment-2025",
+      "updatedAt": "2026-11-27",
       "documentId": "social-services-survey-2025-release",
       "topic": "디지털 돌봄",
       "title": "사회서비스의 디지털 기술 활용에 추가 비용을 낼 의향",
@@ -588,6 +613,7 @@
     },
     {
       "id": "older-adult-care-nonuse-2025",
+      "updatedAt": "2026-11-26",
       "documentId": "social-services-survey-2025-release",
       "topic": "입소·수요",
       "title": "노인 돌봄이 필요했던 가구의 미이용 사유",
@@ -617,6 +643,7 @@
     },
     {
       "id": "integrated-care-service-linkage-2026",
+      "updatedAt": "2026-11-20",
       "documentId": "integrated-care-plan-hearing-2026",
       "topic": "입소·수요",
       "title": "지역사회 통합돌봄 신청과 서비스 연계",
@@ -646,6 +673,7 @@
     },
     {
       "id": "adelaide-gp-interviews-2026",
+      "updatedAt": "2026-11-20",
       "documentId": "adelaide-gp-2026",
       "topic": "돌봄·품질",
       "title": "요양시설 방문진료를 맡는 의사들의 경험",
@@ -679,6 +707,7 @@
     },
     {
       "id": "brookings-ltss-financing-comparison",
+      "updatedAt": "2026-11-20",
       "documentId": "brookings-ltss-2026",
       "topic": "비급여·비용",
       "title": "장기요양 비용 부담에 관한 미국·유럽 비교",
@@ -708,6 +737,7 @@
     },
     {
       "id": "hand-hygiene-training-compliance",
+      "updatedAt": "2026-11-19",
       "documentId": "ic-hand-hygiene-2026",
       "topic": "돌봄·품질",
       "title": "요양시설 손위생 교육과 수행률",
@@ -740,6 +770,7 @@
     },
     {
       "id": "kdi-nursing-utilization",
+      "updatedAt": "2026-11-18",
       "documentId": "kdi-skilled-nursing-2026",
       "topic": "인력·운영",
       "title": "간호사 비중과 입소자의 의료 이용·진료비",
@@ -761,6 +792,7 @@
     },
     {
       "id": "kdi-nursing-conditions",
+      "updatedAt": "2026-11-18",
       "documentId": "kdi-skilled-nursing-2026",
       "topic": "돌봄·품질",
       "title": "간호사 비중과 욕창·요로감염 관련 의료 이용",
@@ -782,6 +814,7 @@
     },
     {
       "id": "kiri-grade1-facility-cost",
+      "updatedAt": "2026-11-18",
       "documentId": "kiri-care-annuity-2026",
       "topic": "비급여·비용",
       "title": "장기요양 1등급 시설급여 비용의 변화",
@@ -803,6 +836,7 @@
     },
     {
       "id": "ltc-noncovered-monthly-cost",
+      "updatedAt": "2026-11-16",
       "documentId": "ltc-noncovered-2025",
       "topic": "비급여·비용",
       "title": "입소자 월 부담액에서 비급여가 차지한 비중",
@@ -832,6 +866,7 @@
     },
     {
       "id": "ltc-noncovered-item-costs",
+      "updatedAt": "2026-11-16",
       "documentId": "ltc-noncovered-2025",
       "topic": "비급여·비용",
       "title": "식사재료비·상급침실료 등 항목별 월 부담액",
@@ -865,6 +900,7 @@
     },
     {
       "id": "ltc-noncovered-facility-prices",
+      "updatedAt": "2026-11-16",
       "documentId": "ltc-noncovered-2025",
       "topic": "비급여·비용",
       "title": "시설이 응답한 식사재료비와 상급침실료",
@@ -902,6 +938,7 @@
     },
     {
       "id": "ltc-noncovered-family-disclosure",
+      "updatedAt": "2026-11-16",
       "documentId": "ltc-noncovered-2025",
       "topic": "비급여·비용",
       "title": "보호자가 필요하다고 본 비급여 비용 안내",
@@ -935,6 +972,7 @@
     },
     {
       "id": "restraint-abuse-victims",
+      "updatedAt": "2026-09-28",
       "documentId": "restraint-report-2026",
       "topic": "안전·사고",
       "title": "신체 구속·감금 학대 판정 피해자 수",
@@ -961,6 +999,7 @@
     },
     {
       "id": "restraint-use-facilities",
+      "updatedAt": "2026-09-28",
       "documentId": "restraint-report-2026",
       "topic": "안전·사고",
       "title": "신체억제대를 한 번 이상 사용한 시설",
@@ -987,6 +1026,7 @@
     },
     {
       "id": "facility-evaluation",
+      "updatedAt": "2026-09-08",
       "documentId": "ltc-evaluation",
       "topic": "기관평가",
       "title": "시설 평가등급은 어떤 분포였을까",
@@ -1010,6 +1050,7 @@
     },
     {
       "id": "facility-safety",
+      "updatedAt": "2026-09-08",
       "documentId": "ltc-safety",
       "topic": "안전·사고",
       "title": "안전사고를 경험한 기관은 얼마나 될까",
@@ -1032,6 +1073,7 @@
     },
     {
       "id": "fall-repeat",
+      "updatedAt": "2026-09-08",
       "documentId": "ltc-safety",
       "topic": "안전·사고",
       "title": "낙상은 발생 이후의 반복 양상도 살펴보기",
@@ -1054,6 +1096,7 @@
     },
     {
       "id": "accident-types",
+      "updatedAt": "2026-09-08",
       "documentId": "ltc-safety",
       "topic": "안전·사고",
       "title": "낙상 외에 어떤 사고를 함께 기록할까",
@@ -1076,6 +1119,7 @@
     },
     {
       "id": "accident-costs",
+      "updatedAt": "2026-09-08",
       "documentId": "ltc-safety",
       "topic": "안전·사고",
       "title": "사고 이후 기관 예산이 쓰이는 경우",
@@ -1098,6 +1142,7 @@
     },
     {
       "id": "choosing-a-home",
+      "updatedAt": "2026-09-08",
       "documentId": "care",
       "topic": "입소·수요",
       "title": "요양시설을 고를 때 가장 먼저 보는 것",
@@ -1120,6 +1165,7 @@
     },
     {
       "id": "family-priorities",
+      "updatedAt": "2026-09-08",
       "documentId": "family",
       "topic": "돌봄·품질",
       "title": "가족이 바라는 인력과 서비스의 변화",
@@ -1142,6 +1188,7 @@
     },
     {
       "id": "housing-preference",
+      "updatedAt": "2026-09-08",
       "documentId": "housing",
       "topic": "입소·수요",
       "title": "건강이 나빠졌을 때, 어디에서 살고 싶을까",
@@ -1164,6 +1211,7 @@
     },
     {
       "id": "meal-support",
+      "updatedAt": "2026-09-08",
       "documentId": "care",
       "topic": "돌봄·품질",
       "title": "식사 지원은 식단 종류부터 다릅니다",
@@ -1186,6 +1234,7 @@
     },
     {
       "id": "family-education",
+      "updatedAt": "2026-09-08",
       "documentId": "family",
       "topic": "돌봄·품질",
       "title": "보호자 안내에 어떤 내용을 담을까",
@@ -1208,6 +1257,7 @@
     },
     {
       "id": "extra-staffing",
+      "updatedAt": "2026-09-08",
       "documentId": "quality",
       "topic": "인력·운영",
       "title": "추가 채용 예산은 기관 규모와 함께 보기",
@@ -1230,6 +1280,7 @@
     },
     {
       "id": "leave-coverage",
+      "updatedAt": "2026-09-08",
       "documentId": "workforce",
       "topic": "인력·운영",
       "title": "휴가를 쓰기 어려운 이유, 대체인력",
@@ -1252,6 +1303,7 @@
     },
     {
       "id": "staff-rest",
+      "updatedAt": "2026-09-08",
       "documentId": "workforce",
       "topic": "인력·운영",
       "title": "직원이 쉴 공간과 연락 대응 체계",
@@ -1274,6 +1326,7 @@
     },
     {
       "id": "digital-care",
+      "updatedAt": "2026-09-08",
       "documentId": "quality",
       "topic": "디지털 돌봄",
       "title": "디지털 돌봄 도입, 어디부터 검토할까",
@@ -1296,6 +1349,7 @@
     },
     {
       "id": "home-safety",
+      "updatedAt": "2026-09-08",
       "documentId": "housing",
       "topic": "디지털 돌봄",
       "title": "안전 설비는 설치 여부와 필요성을 따로 보기",
@@ -1318,6 +1372,7 @@
     },
     {
       "id": "recipient-age",
+      "updatedAt": "2026-09-18",
       "documentId": "ltc-2025",
       "topic": "입소·수요",
       "title": "85세 이상 수급자는 얼마나 될까",
@@ -1340,6 +1395,7 @@
     },
     {
       "id": "living-alone",
+      "updatedAt": "2026-09-18",
       "documentId": "ltc-2025",
       "topic": "입소·수요",
       "title": "재가 이용자 가운데 혼자 사는 비율",
@@ -1362,6 +1418,7 @@
     },
     {
       "id": "stay-at-home",
+      "updatedAt": "2026-09-18",
       "documentId": "ltc-2025",
       "topic": "입소·수요",
       "title": "건강이 나빠져도 집에 있고 싶은 재가 이용자",
@@ -1384,6 +1441,7 @@
     },
     {
       "id": "facility-choice-2025",
+      "updatedAt": "2026-09-18",
       "documentId": "ltc-2025",
       "topic": "입소·수요",
       "title": "시설을 고를 때 가장 먼저 보는 것",
@@ -1406,6 +1464,7 @@
     },
     {
       "id": "family-system-satisfaction",
+      "updatedAt": "2026-09-18",
       "documentId": "ltc-2025",
       "topic": "돌봄·품질",
       "title": "가족이 제도 전반을 어떻게 평가할까",
@@ -1428,6 +1487,7 @@
     },
     {
       "id": "family-facility-needs",
+      "updatedAt": "2026-09-18",
       "documentId": "ltc-2025",
       "topic": "돌봄·품질",
       "title": "시설 가족이 우선 바꾸길 바라는 점",
@@ -1450,6 +1510,7 @@
     },
     {
       "id": "facility-safety-2025",
+      "updatedAt": "2026-09-18",
       "documentId": "ltc-2025",
       "topic": "안전·사고",
       "title": "시설에서 안전사고를 경험한 기관",
@@ -1472,6 +1533,7 @@
     },
     {
       "id": "accident-types-2025",
+      "updatedAt": "2026-09-18",
       "documentId": "ltc-2025",
       "topic": "안전·사고",
       "title": "시설에서 가장 많이 보고된 사고 유형",
@@ -1494,6 +1556,7 @@
     },
     {
       "id": "operating-difficulty",
+      "updatedAt": "2026-09-18",
       "documentId": "ltc-2025",
       "topic": "인력·운영",
       "title": "기관이 가장 어렵다고 한 운영 과제",
@@ -1516,6 +1579,7 @@
     },
     {
       "id": "worker-age",
+      "updatedAt": "2026-09-18",
       "documentId": "ltc-2025",
       "topic": "인력·운영",
       "title": "장기요양요원은 어느 연령대가 많을까",
@@ -1538,6 +1602,7 @@
     },
     {
       "id": "pay-improvement",
+      "updatedAt": "2026-09-18",
       "documentId": "ltc-2025",
       "topic": "인력·운영",
       "title": "종사자가 가장 먼저 꼽은 처우 개선",
@@ -1560,6 +1625,7 @@
     },
     {
       "id": "digital-care-2025",
+      "updatedAt": "2026-09-18",
       "documentId": "ltc-2025",
       "topic": "디지털 돌봄",
       "title": "시설의 돌봄 기술, 어디에 쓰이고 있을까",

@@ -17,6 +17,18 @@ const items = Object.entries(context.window.competitorData).map(([id, row]) => (
   ...(row.sources ? {sources: row.sources} : {}),
 }));
 if (!items.length || items.some(row => !row.name || !row.price50?.checked)) throw new Error('Invalid competitor data');
+// These original entries predate item-level dates. Do not display a guessed update.
+const undatedOriginals = new Set([
+  'allcare', 'jipangi', 'salary', 'planner', 'well', 'aicareplus', 'maeum', 'yoyangsys',
+  'hyodol', 'happy', 'skt', 'caredoc', 'cleverus', 'inzinious', 'spacebank'
+]);
+const {isToday} = require('../assets/news-badge.js');
+for (const row of items) {
+  if (row.updatedAt === null && undatedOriginals.has(row.id)) continue;
+  if (!isToday(row.updatedAt, Date.parse(row.updatedAt + 'T00:00:00+09:00'))) {
+    throw Error(row.id + ': record the actual analysis update date as YYYY-MM-DD in updatedAt');
+  }
+}
 const output = JSON.stringify({schemaVersion: 1, sourceHash: crypto.createHash('sha256').update(source).digest('hex'), items}, null, 2) + '\n';
 const destination = path.join(root, 'data/competitor_knowledge.json');
 if (process.argv.includes('--check')) {

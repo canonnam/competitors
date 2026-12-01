@@ -108,6 +108,7 @@
     const newsBadge=win.NewsBadge;
     let updatedAt={};
     function membersFor(id){
+      if(id==='dashboard-news')return matchFeatures('뉴스');
       return id==='all'?features:id==='favorites'?features.filter(item=>preferences.get().favorites.includes(item.id)):features.filter(item=>item.category===id||item.id===id);
     }
     function newMark(id){
@@ -120,6 +121,18 @@
       }
       mark.hidden=true;
       return mark;
+    }
+    function markFeatureLinks(anchors) {
+      const now = Date.now();
+      for (const anchor of anchors) {
+        const item = features.find(feature => feature.href === anchor.pathname);
+        const id = item?.id || (anchor.dataset.dashKey === 'metric-news' ? 'dashboard-news' : null);
+        if (!id || anchor.querySelector('[data-kb-updated]')) continue;
+        const title = anchor.querySelector(':scope > span:first-child, :scope > strong:first-child') || anchor;
+        const mark = newMark(id);
+        mark.hidden = !membersFor(id).some(member => newsBadge?.isToday(updatedAt[member.id], now));
+        title.append(' ', mark);
+      }
     }
     function syncNewsMarkers(){
       const now=Date.now();
@@ -184,7 +197,7 @@
       const views=el('div','kb-view-controls');views.setAttribute('aria-label','표시 방식');['cards','list'].forEach(view=>{const control=button(view==='cards'?'카드':'목록','kb-control');control.dataset.kbView=view;control.addEventListener('click',()=>{preferences.view(view);render();});views.append(control);});toolbar.append(heading,views);
       grid.before(homeTools,favoritesSection,toolbar);
       if(hasDashboard){
-        dashboard=win.HomeDashboard.mount(win,el('section'));homeTools.after(dashboard);
+        dashboard=win.HomeDashboard.mount(win,el('section'),markFeatureLinks);homeTools.after(dashboard);
       }
       empty=el('div','kb-empty');empty.hidden=true;const emptyText=el('p','', '검색 결과가 없습니다. 검색어나 선택한 업무를 확인해 주세요.');
       const reset=button('전체 기능 보기','kb-control');reset.addEventListener('click',()=>{category='all';query='';homeSearch.value='';updateHomeURL();render();homeSearch.focus();});empty.append(emptyText,reset);grid.after(empty);
@@ -289,11 +302,9 @@
     // Reveal the home only after the category/search UI has transformed the
     // legacy card markup, preventing the old three-column grid from flashing.
     if(home) doc.body.classList.add('kb-navigation-ready');
-    dashboard?.querySelectorAll('.dash-panel-head > a[href]').forEach(anchor=>{
-      const item=features.find(feature=>feature.href===anchor.getAttribute('href'));
-      if(item)anchor.append(' ',newMark(item.id));
-    });
-    let loadingUpdates=false;
+    markFeatureLinks(doc.querySelectorAll('[data-kb-feature-links] a[href]'));
+    if(dashboard)markFeatureLinks(dashboard.querySelectorAll('.dash-panel-head > a[href], .dash-shortcut-grid > a[href]'));
+    let loadingUpdates=false, refreshAfterSave=false;
     async function refreshUpdateMarks(){
       if(loadingUpdates||doc.hidden)return;
       loadingUpdates=true;
@@ -301,8 +312,15 @@
         const response=await win.fetch('/api/card-updates',{cache:'no-store',signal:win.AbortSignal.timeout(15000)});
         if(response.ok)updatedAt=(await response.json()).updatedAt||{};
       }catch(_){}
-      finally{loadingUpdates=false;syncNewsMarkers();}
+      finally{
+        loadingUpdates=false;syncNewsMarkers();
+        if(refreshAfterSave){refreshAfterSave=false;refreshUpdateMarks();}
+      }
     }
+    win.addEventListener('kb-feature-published',()=>{
+      if(loadingUpdates)refreshAfterSave=true;
+      else refreshUpdateMarks();
+    });
     refreshUpdateMarks();win.setInterval(refreshUpdateMarks,300000);
     win.addEventListener('news-day-change',syncNewsMarkers);
     win.addEventListener('pageshow',refreshUpdateMarks);

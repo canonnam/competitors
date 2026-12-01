@@ -68,7 +68,7 @@
       ]
     };
   }
-  function mount(win,container) {
+  function mount(win,container,markFeatureLinks) {
     const doc=win.document;
     const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const badge=(text,tone='')=>`<span class="ui-status"${tone?` data-status="${tone===true?'warning':esc(tone)}"`:''}>${esc(text)}</span>`;
@@ -127,6 +127,7 @@
       const view=snapshot(state,counts);
       container.querySelector('.dash-date').textContent=new Date().toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',weekday:'long'});
       slot('metrics',view.metrics.map(item=>`<a class="dash-metric" href="${item.href}" data-dash-key="metric-${item.id}"${item.warning?' data-warning="true"':''}><span>${esc(item.title)}</span><strong>${esc(item.value)}</strong><small>${esc(item.note)}</small></a>`).join(''));
+      markFeatureLinks?.(container.querySelectorAll('.dash-metric'));
       const claim=state.claims?.data;
       const branches=claim?.branches||[],laborMonths=[...new Set(branches.map(branch=>branch.laborCost?.benefitMonth).filter(Boolean))];
       slot('branches',claim?`<p class="dash-meta">청구 ${esc(claim.benefitMonth)} · 인건비 ${esc(laborMonths.join(', ')||'미조회')} 조회분</p>${state.claims.error?'<p class="dash-warning">연결 확인 필요 · 아래는 이전 조회 결과입니다.</p>':''}<div class="dash-table-wrap"><table class="dash-branch-table"><caption class="dash-sr-only">지점별 청구 접수 및 연간 인건비 비율</caption><thead><tr><th scope="col">지점</th><th scope="col">청구</th><th scope="col">연간 인건비</th></tr></thead><tbody>${branches.map(branch=>{

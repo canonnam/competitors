@@ -11,6 +11,16 @@ test('directory covers every existing home card and deployable destination',()=>
   assert.equal(new Set(features.map(item=>item.id)).size,features.length);
   for(const item of features){assert.ok(fs.existsSync(item.href.slice(1)));assert.ok(categories.some(group=>group.id===item.category));}
 });
+test('every feature can announce its own publication, including before the first data import', () => {
+  const releases = require('./data/card_updates.json');
+  const {isToday} = require('./assets/news-badge.js');
+  assert.deepEqual(Object.keys(releases).sort(), features.map(item => item.id).sort(),
+    'Register each feature ID and its actual publication date in data/card_updates.json');
+  for (const [id, stamp] of Object.entries(releases)) {
+    const instant = Date.parse(stamp.length === 10 ? stamp + 'T00:00:00+09:00' : stamp);
+    assert.ok(isToday(stamp, instant), id + ' needs a valid KST date or timestamp with zone');
+  }
+});
 test('each feature has one breadcrumb before its heading and links to its directory category', () => {
   for (const feature of features) {
     const html = fs.readFileSync(feature.href.slice(1), 'utf8');
@@ -65,6 +75,12 @@ test('every internal page loads shared navigation; external share links stay sco
     const html=fs.readFileSync(file,'utf8');
     if(file==='support-share.html'||file==='staff-eval-session.html'||file==='facility-map-login.html'){assert.ok(!html.includes('/assets/navigation.js'));assert.ok(!html.includes('/assets/navigation.css'));continue;}
     assert.ok(html.includes('/assets/navigation.js'),file);assert.ok(html.includes('/assets/navigation.css'),file);
+    const scripts = [...html.matchAll(/<script\b[^>]*src="(\/assets\/[^"?]+)(?:\?[^"]*)?"/g)].map(match => match[1]);
+    const badgeAt = scripts.indexOf('/assets/news-badge.js');
+    assert.ok(badgeAt >= 0 && badgeAt < scripts.indexOf('/assets/navigation.js'), file);
+    for (const src of scripts.slice(0, badgeAt)) {
+      assert.doesNotMatch(fs.readFileSync('.' + src, 'utf8'), /\bNewsBadge\b/, file + ': load news-badge.js before ' + src);
+    }
     assert.equal((html.match(/\/assets\/navigation.js/g)||[]).length,1,file);
   }
 });

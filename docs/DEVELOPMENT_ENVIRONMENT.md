@@ -1,5 +1,9 @@
 # 더비다 지식 창고 개발 환경
 
+## N 표시 배포 검사 (2026-12-02)
+
+Docker의 기존 Node 단계에서 기능 등록일, 통계·경쟁사 항목 날짜, 실제 HTML의 스크립트 순서와 화면 렌더링을 검사한다. DOM 검사용 jsdom은 `scripts/badge-qa/package-lock.json`에 버전을 고정하고 빌드 단계에만 설치한다. 로컬에서는 저장소 루트에서 `npm ci --prefix scripts/badge-qa` 후 `node --test test_navigation.cjs test_news_badge.cjs scripts/badge-qa/verify.cjs`로 같은 화면 검사를 실행한다.
+
 ## 사업계획서·사업평가서 자료함 (2026-11-30)
 
 - 기존 Python 앱·Railway 배포에 `business_plan_library.py`와 상세 화면을 추가한다. 별도 라이브러리나 인증 수단은 필요 없다.

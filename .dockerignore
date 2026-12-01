@@ -8,3 +8,4 @@ __pycache__
 *.db
 *.db-*
 .railway
+scripts/badge-qa/node_modules/

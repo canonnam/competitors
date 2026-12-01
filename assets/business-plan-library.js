@@ -33,7 +33,7 @@
     }
     function fileView(item, history=false) {
       const block=node('div',history?'bp-history-item':'');
-      block.append(node('p','bp-title',item.title));
+      block.append(win.NewsBadge.appendToday(node('p','bp-title',item.title), item.createdAt));
       const size=item.size>=1024*1024?(item.size/1024/1024).toFixed(1)+' MB':Math.max(1,Math.round(item.size/1024))+' KB';
       block.append(node('p','bp-meta',item.filename+' · '+size));
       const stamp=new Date(item.createdAt).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'});
@@ -113,6 +113,7 @@
         payload.contentBase64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(Error('파일을 읽지 못했습니다.'));reader.readAsDataURL(file);});
         const response=await win.fetch(endpoint,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
         const body=await response.json();if(!response.ok)throw Error(body.error || '자료 등록에 실패했습니다.');
+        if(!body.duplicate)win.dispatchEvent(new win.Event('kb-feature-published'));
         saved=true;documents=documents.filter(item=>item.id!==body.document.id).concat(body.document);
         $('bp-branch').value=payload.branch;renderYears('all');render();
         status($('bp-message'),body.duplicate?'같은 파일이 이미 등록되어 있습니다.':'자료를 등록했습니다.','success');

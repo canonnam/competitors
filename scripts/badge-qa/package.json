@@ -1,0 +1,7 @@
+{
+  "name": "knowledge-badge-tests",
+  "private": true,
+  "dependencies": {
+    "jsdom": "26.1.0"
+  }
+}

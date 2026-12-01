@@ -22,7 +22,7 @@
 - 검증된 자료만 기존 자료/책갈피 구조로 추가한다. 해석과 더비다의 활용 아이디어를 구분하고, 자료별 대상·기간과 주의점을 표시한다.
 - 원문 PDF는 `.local/statistics/`에 보관한다. `data/statistics_sources.json`에 SHA-256·PDF 페이지 수·발췌 좌표를 기록한다. 전체 원문을 Git·배포 이미지에 넣지 않는다.
 - `python scripts/build_statistics_captures.py --document 문서ID`로 캡처를 만들고 전체 해당 페이지와 발췌 이미지의 표 제목·열·단위·주석을 눈으로 대조한다.
-- `assets/statistics-data.js`, 정적 화면의 자료 수·확인일과 `STATISTICS_LIBRARY.md`를 갱신하고 `node scripts/build_service_catalogs.cjs`로 질문 검색용 자료를 다시 만든다. `data/card_updates.json`에는 실제 반영 시각을 기록한다.
+- `assets/statistics-data.js`, 정적 화면의 자료 수·확인일과 `STATISTICS_LIBRARY.md`를 갱신하고 `node scripts/build_service_catalogs.cjs`로 질문 검색용 자료를 다시 만든다. 추가하거나 내용을 바꾼 문서·책갈피에는 각각 `updatedAt`을 실제 반영일로 기록한다. 같은 자료를 다시 확인한 날은 기존 날짜를 유지한다. `data/card_updates.json`에는 기능 자체의 공개·변경 시각을 기록한다.
 - `node --test test_statistics.cjs`, `node scripts/build_service_catalogs.cjs --check`, `python -m unittest test_ui_consistency.py test_static_pages.py test_card_knowledge.py`와 변경 범위에 맞는 기존 검사를 실행한다.
 - 원격 petdev의 최신 변경을 보존해 기존 Railway 흐름으로 배포한다. 배포 성공, 실행 파일·캡처 해시와 운영 화면의 검색·자료 수·책갈피·확대/원문 링크를 확인한다. 로그인 불가 등 화면 확인의 한계가 있으면 실제 확인 범위와 함께 남긴다.
 

@@ -1,0 +1,125 @@
+// Run in the Node build stage against the same HTML and scripts shipped to visitors.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const {JSDOM} = require('jsdom');
+
+const today = '2026-12-01';
+const yesterday = '2026-11-30';
+const midnight = Date.parse('2026-12-02T00:00:00+09:00');
+const featuresToday = Object.fromEntries(
+  ['business-plan-library', 'operating-regulations', 'operating-committee', 'safety-plan-library',
+    'infection-guidelines', 'competitor-news', 'website-requests'].map(id => [id, today])
+);
+
+async function page(t, name, scripts, payload, prepare) {
+  const dom = new JSDOM(fs.readFileSync(name + '.html', 'utf8'), {
+    url: 'https://example.test/' + name + '.html', runScripts: 'outside-only', pretendToBeVisual: true
+  });
+  const w = dom.window;
+  t.after(() => w.close());
+  w.Date.now = () => midnight - 2000;
+  w.fetch = async url => ({ok: true, json: async () => url === '/api/card-updates' ? {updatedAt: featuresToday} : payload});
+  w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  w.HTMLDialogElement.prototype.close = function () { this.open = false; };
+  for (const element of w.document.scripts) {
+    const file = new URL(element.src || w.location.href).pathname;
+    if (!scripts.includes(file.split('/').pop())) continue;
+    w.eval(fs.readFileSync('.' + file, 'utf8'));
+    prepare?.(file, w);
+  }
+  await new Promise(resolve => setImmediate(resolve));
+  return w;
+}
+function expire(w) {
+  w.Date.now = () => midnight;
+  w.dispatchEvent(new w.Event('pageshow'));
+  assert.equal(w.document.querySelectorAll('[data-news-day], [data-kb-updated]:not([hidden])').length, 0);
+}
+
+const libraries = {
+  'business-plan-library':'plan', 'operating-regulations':'rules', 'operating-committee':'committee',
+  'safety-plan-library':'safety', 'infection-guidelines':'infection'
+};
+for (const [name, kind] of Object.entries(libraries)) {
+  test(name + ' shows only today’s version next to its title and expires it with navigation', async t => {
+    const documents = [yesterday, today].map((createdAt, index) => ({
+      id:'doc' + index, title:'원본 ' + index, branch:'incheon', year:2025, kind, revision:index+1, createdAt,
+      role:kind === 'committee' ? 'minutes' : kind, recordKey:'one', documentDate:'2025-01-01',
+      size:100, filename:'doc.pdf', downloadUrl:'/fixture.pdf'
+    }));
+    const review = {branch:'incheon', revision:2, summary:'검토', basis:'근거', createdAt:today,
+      sectionUpdatedAt:{committee:today, rules:yesterday}, checks:[yesterday,today].map((updatedAt, index) => ({
+        scope:'committee', title:'확인 ' + index, detail:'근거', status:'review', updatedAt
+      }))};
+    const w = await page(t, name, ['news-badge.js', 'navigation.js', 'governance-library.js', 'business-plan-library.js'],
+      {documents, reviews:[review]});
+    const doc = w.document;
+    assert.equal(doc.querySelector('#bp-list .bp-title .news-new-mark')?.parentNode.textContent, '원본 1 N');
+    assert.equal(doc.querySelectorAll('#bp-list .bp-title .news-new-mark').length, 1);
+    const marks = selector => doc.querySelectorAll(selector + ' [data-kb-updated="' + name + '"]:not([hidden])');
+    assert.ok(marks('#kb-navigation').length);
+    assert.equal(marks('[data-kb-feature-links]').length, 1);
+    if (kind === 'rules') assert.equal(doc.querySelectorAll('#gl-review [data-news-day]').length, 0);
+    if (kind === 'committee') {
+      assert.equal(doc.querySelectorAll('#gl-review h2 [data-news-day]').length, 1);
+      assert.equal(doc.querySelector('#gl-review h3 [data-news-day]').parentNode.textContent, '확인 1 N');
+      assert.equal(doc.querySelectorAll('#gl-review h3 [data-news-day]').length, 1);
+    }
+    expire(w);
+  });
+}
+
+test('catalog cards, saved statistics and competitor detail share their item timestamp', async t => {
+  const w = await page(t, 'statistics', ['statistics-data.js', 'news-badge.js', 'statistics.js'], null, (file, win) => {
+    if (file.endsWith('/statistics-data.js')) {
+      const data = win.STATISTICS_LIBRARY;
+      for (const record of [...data.documents, ...data.bookmarks]) record.updatedAt = yesterday;
+      data.bookmarks[0].updatedAt = today;
+      data.documents[0].updatedAt = today;
+    }
+  });
+  const doc = w.document;
+  const title = doc.querySelector('#bookmarks-view h3');
+  assert.ok(title.querySelector('[data-news-day]'));
+  title.closest('article').querySelector('[data-save]').click();
+  title.querySelector('button').click();
+  assert.ok(doc.querySelector('#capture-title [data-news-day]'));
+  doc.querySelector('#close-capture').click();
+  doc.querySelector('#documents-tab').click();
+  assert.equal(doc.querySelectorAll('#documents-view h3 [data-news-day]').length, 1);
+  expire(w);
+
+  const market = await page(t, 'competitors', ['competitors-data.js', 'news-badge.js', 'competitors.js'], null, (file, win) => {
+    if (file.endsWith('/competitors-data.js')) {
+      const records = Object.values(win.competitorData);
+      for (const record of records) record.updatedAt = yesterday;
+      records[0].updatedAt = today;
+    }
+  });
+  const cards = market.document.querySelectorAll('#cards h3 [data-news-day]');
+  assert.equal(cards.length, 1);
+  for (const mark of cards) {
+    const card = mark.closest('.card');
+    assert.equal(market.competitorData[card.dataset.key].updatedAt, today);
+    market.openDetail(card.dataset.key);
+    assert.ok(market.document.querySelector('#detail-title [data-news-day]'));
+  }
+  expire(market);
+});
+
+test('dashboard shortcuts and refreshed metrics use the same dates as categories and home cards', async t => {
+  const w = await page(t, 'index', ['news-badge.js', 'dashboard.js', 'navigation.js']);
+  const doc = w.document;
+  const metric = () => doc.querySelector('[data-dash-key="metric-news"] [data-kb-updated]:not([hidden])');
+  assert.ok(metric());
+  w.HomeDashboard.update('agency', {sources:[], support:{}});
+  assert.ok(metric());
+  assert.ok(doc.querySelector('.dash-shortcut-grid [data-kb-updated="website-requests"]:not([hidden])'));
+  assert.equal(doc.querySelectorAll('.dash-shortcut-grid [data-kb-updated="payroll-insurance"]:not([hidden])').length, 0);
+  assert.ok(doc.querySelector('[data-kb-category="evaluation"] [data-kb-updated]:not([hidden])'));
+  doc.querySelector('[data-kb-category="all"]').click();
+  assert.ok(doc.querySelector('[data-kb-feature="infection-guidelines"] [data-kb-updated]:not([hidden])'));
+  expire(w);
+});
+
