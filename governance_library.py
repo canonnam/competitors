@@ -16,8 +16,9 @@ import wiki_chat
 
 PREFIX = '/api/governance-library'
 MAX_FILE = 64 * 1024 * 1024
-KINDS = {'rules': '운영규정', 'committee': '운영위원회'}
-ROLES = {'rules': '운영규정', 'minutes': '회의록', 'materials': '회의자료', 'resolution': '심의·의결 자료'}
+KINDS = {'rules': '운영규정', 'committee': '운영위원회', 'safety': '안전관리계획서'}
+ROLES = {'rules': '운영규정', 'minutes': '회의록', 'materials': '회의자료', 'resolution': '심의·의결 자료', 'safety': '안전관리계획서'}
+KIND_ROLES = {'rules': ('rules',), 'committee': ('minutes', 'materials', 'resolution'), 'safety': ('safety',)}
 FIELDS = 'id,branch,kind,record_key,year,document_date,role,revision,title,filename,mime,sha256,size,note,needs_review,created_at'
 
 
@@ -69,18 +70,19 @@ def validate_common(body):
 def save(body):
     branch,version=validate_common(body)
     kind=body.get('kind'); role=body.get('role')
-    if not isinstance(kind,str) or kind not in KINDS or not isinstance(role,str) or role not in ROLES or (kind=='rules') != (role=='rules'):
+    if not isinstance(kind,str) or kind not in KINDS or not isinstance(role,str) or role not in KIND_ROLES[kind]:
         raise ValueError('자료 구분을 확인해주세요.')
     key=files.clean_text(body.get('recordKey',''),80,'자료 식별자') or uuid.uuid4().hex
     if not re.fullmatch(r'[a-zA-Z0-9_-]{1,80}',key):raise ValueError('자료 식별자를 확인해주세요.')
     year=body.get('year'); date=body.get('documentDate','')
     if type(year) is not int or not 2000<=year<=2100:raise ValueError('연도를 확인해주세요.')
+    if kind=='safety':key=f'annual-safety-{year}'
     if not isinstance(date,str) or (date and not re.fullmatch(r'\d{4}-\d{2}(?:-\d{2})?',date)):
         raise ValueError('문서 일자는 YYYY-MM 또는 YYYY-MM-DD로 입력해주세요.')
     if date:
         try: datetime.strptime(date,'%Y-%m-%d' if len(date)==10 else '%Y-%m')
         except ValueError:raise ValueError('존재하는 날짜를 입력해주세요.') from None
-        if int(date[:4])!=year:raise ValueError('문서 일자와 대상 연도를 맞춰주세요.')
+        if kind!='safety' and int(date[:4])!=year:raise ValueError('문서 일자와 대상 연도를 맞춰주세요.')
     title=files.clean_text(body.get('title'),150,'제목',True)
     note=files.clean_text(body.get('note',''),3000,'메모')
     review=body.get('needsReview',False)

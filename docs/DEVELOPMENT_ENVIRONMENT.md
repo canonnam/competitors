@@ -242,3 +242,7 @@ python -m unittest test_static_pages.py test_card_knowledge.py
 - 기존 Python/static·Railway 환경을 유지한다. `/data/governance-library.db`에 원본 파일과 검토 이력을 보관하며 `GOVERNANCE_LIBRARY_DB_PATH`로 로컬 경로를 지정할 수 있다.
 - 원본은 최대 64MB로 기존 사업계획 자료함의 15MB 제한과 구분한다. 공통 인증과 동일 Origin 검사를 그대로 사용한다.
 - 관리자 등록 도구와 API 세부사항은 [GOVERNANCE_LIBRARY.md](GOVERNANCE_LIBRARY.md)를 참고한다. 문서·manifest·검토 내용은 Git에 포함하지 않는다.
+
+## 안전관리계획서 연간 보관 (2026-12-01)
+
+기존 governance-library 저장소·인증·업로드 도구를 재사용한다. `kind/role=safety`, 식별자는 서버가 `annual-safety-{year}`로 정하여 지점·연도별 수정 이력을 묶는다. 대상 연도와 실제 작성·개정일은 달라도 된다. 기존 운영규정·운영위원회 날짜 검증은 유지한다. 추가 DB·환경 변수는 없다.

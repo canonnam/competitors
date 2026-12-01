@@ -31,6 +31,22 @@ class GovernanceTests(unittest.TestCase):
     def test_separate_meetings_and_regulations(self):
         for change in ({},{'recordKey':'2025-q3','documentDate':'2025-09'},{'branch':'incheon'},{'kind':'rules','role':'rules','recordKey':'latest'}):self.assertEqual(lib.save(payload(**change))['document']['revision'],1)
         self.assertEqual(len(lib.report()['documents']),4)
+    def test_safety_years_and_branches_keep_independent_revisions(self):
+        base=payload(kind='safety',role='safety',documentDate='2026-12-01',recordKey='arbitrary')
+        first=lib.save(base)['document']
+        self.assertEqual(first['recordKey'],'annual-safety-2025')
+        second=lib.save(dict(base,year=2026))['document']
+        other=lib.save(dict(base,branch='incheon'))['document']
+        changed=base64.b64encode(b'%PDF-1.4\nupdated safety plan').decode()
+        revision=lib.save(dict(base,recordKey='different-key',expectedRevision=1,contentBase64=changed))['document']
+        self.assertEqual(revision['revision'],2)
+        self.assertEqual((second['revision'],other['revision']),(1,1))
+        with self.assertRaises(lib.api.ApiError):
+            lib.save(dict(base,recordKey='new-random-key',contentBase64=base64.b64encode(b'%PDF-1.4\nconflicting plan').decode()))
+        self.assertEqual(len(lib.report()['documents']),4)
+    def test_safety_roles_cannot_be_used_for_minutes_or_rules(self):
+        for kind,role in [('rules','safety'),('committee','safety'),('safety','rules'),('safety','minutes')]:
+            with self.subTest(kind=kind,role=role),self.assertRaises(ValueError):lib.save(payload(kind=kind,role=role))
     def test_rejects_invalid_metadata_and_files(self):
         for change in ({'branch':[]},{'documentDate':'2025-02-30'},{'documentDate':'2026-01'},{'year':True},{'recordKey':'../x'},{'role':'rules'},{'expectedRevision':-1},{'needsReview':'no'},{'filename':'evil.html'},{'contentBase64':'x'}):
             with self.subTest(change=change),self.assertRaises(ValueError):lib.save(payload(**change))
@@ -50,7 +66,7 @@ class GovernanceTests(unittest.TestCase):
             with r:return r.status,r.headers,r.read()
         try:
             self.assertEqual(call(lib.PREFIX,auth=False)[0],401)
-            for page in ('operating-regulations','operating-committee'):self.assertEqual(call('/'+page+'.html')[0],200)
+            for page in ('operating-regulations','operating-committee','safety-plan-library'):self.assertEqual(call('/'+page+'.html')[0],200)
             self.assertEqual(call(lib.PREFIX,payload(),origin='https://evil.example')[0],403)
             code,_,raw=call(lib.PREFIX,payload());self.assertEqual(code,201);d=json.loads(raw)['document']
             code,headers,raw=call(d['downloadUrl']);self.assertEqual(raw,b'%PDF-1.4\noriginal');self.assertEqual(headers['Cache-Control'],'no-store, private')
