@@ -2,27 +2,6 @@
   "updated": "2026-12-01",
   "items": [
     {
-      "id": "happygiver-donghaeng-2026",
-      "updated": "2026-11-05",
-      "title": "제1회 해피기버 합창단 정기연주회 『동행』 시설·단체 무료 관람 티켓 지원",
-      "org": "사단법인 해피기버",
-      "type": "무료공연·문화",
-      "summary": "복지시설 이용자·종사자 대상 합창 정기연주회 무료 초청(선정 기관에 티켓 교부)",
-      "target": "문화 소외계층·지역사회 복지시설(기관 단위), 강북·도봉·노원·성북 등 인접 지역 우선",
-      "region": "공연 서울 강북구 엔아트센터(전국 배제 문구 없음)",
-      "apply_start": null,
-      "deadline": "2026-11-06",
-      "deadline_note": "18:00",
-      "event_date": "2026-11-28 15:00",
-      "how_to_apply": "구글폼 https://forms.gle/GjJyUSZ6nF5MNM4C8",
-      "contact": "070-4432-5155",
-      "url": "https://www.happygiver.or.kr/client/sub2/sub2_news3_view.asp?Idx=132&page=1",
-      "collected_date": "2026-11-03",
-      "sites": [
-        "전국"
-      ]
-    },
-    {
       "id": "anyang-city-choir",
       "updated": "2026-11-05",
       "title": "안양시립합창단 찾아가는 음악회",
@@ -123,76 +102,6 @@
       ]
     },
     {
-      "id": "gf-sponsor-activity",
-      "updated": "2026-11-05",
-      "title": "[지파운데이션] 후원자 활동 참여기관 모집(미용/베이킹/요리)",
-      "org": "지파운데이션",
-      "type": "재능기부",
-      "summary": "미용·베이킹·요리 후원자 활동 참여기관 모집",
-      "target": "원문 미기재(상세는 회원 로그인 필요)",
-      "region": "원문 미기재(상세는 회원 로그인 필요)",
-      "apply_start": "2026-10-27",
-      "deadline": "2026-11-04",
-      "deadline_note": null,
-      "how_to_apply": "지파운데이션 사업신청 게시판",
-      "contact": "02-6335-0100",
-      "url": "https://withgf.org/bbs/board.php?bo_table=B01&wr_id=561",
-      "collected_date": "2026-11-03",
-      "sites": [
-        "전국"
-      ]
-    },
-    {
-      "id": "munhwabapsang-2026",
-      "updated": "2026-11-05",
-      "title": "문화밥상 – 찾아가는 공연·문화프로그램 기관 공모",
-      "org": "슬기로운사회적협동조합",
-      "type": "무료공연·문화",
-      "summary": "조이 챔버오케스트라 찾아가는 공연(11~12월 중 토요일 오전 10시, 8명, 60분, 기관 내 공간), 리코더 음악여행(인천 복지시설 대상), 아코디언 이야기. 모두 60분, 참여자에 어르신 포함",
-      "target": "인천·경기 지역 복지시설 및 관련 기관·단체",
-      "region": "인천·경기",
-      "apply_start": null,
-      "deadline": "2026-11-10",
-      "deadline_note": "모집 마감, 11/20 선정 발표(개별 통보)",
-      "how_to_apply": "기관공모신청서(hwp) 작성 후 제출",
-      "contact": "010-6311-1801, abccab@naver.com",
-      "url": "https://www.bokji.net/not/biz/01_01.bokji?BOARDIDX=33197",
-      "collected_date": "2026-11-04",
-      "sites": [
-        "인천",
-        "안양"
-      ]
-    },
-    {
-      "id": "handon-kimchi-2026",
-      "updated": "2026-11-05",
-      "title": "2026 한돈 김장 나눔 캠페인",
-      "org": "한돈자조금관리위원회",
-      "type": "후원품",
-      "summary": "수육용 한돈 1인당 250g, 약 400곳·총 5톤 지원, 배송 11/10~12/6. 원문에 '노인' 명시 없음",
-      "target": "장애인·아동 등 복지대상자 10인 이상 상시 거주 사회복지시설, 김장 나눔 행사 비영리단체. 원문에 '노인' 명시 없음",
-      "region": "전국",
-      "apply_start": "2026-10-23",
-      "deadline": "2026-11-05",
-      "deadline_note": "(목)",
-      "how_to_apply": "한돈닷컴 공지사항의 온라인 신청서",
-      "contact": "원문 미기재",
-      "url": "https://www.yna.co.kr/view/AKR20261023069600030",
-      "collected_date": "2026-11-04",
-      "sources": [
-        {
-          "id": "handon-kimchi-2026-official",
-          "title": "2026 한돈 김장 나눔 캠페인",
-          "org": "한돈자조금관리위원회",
-          "url": "https://porkboard.han-don.com/board/notices/7020",
-          "collected_date": "2026-11-04"
-        }
-      ],
-      "sites": [
-        "전국"
-      ]
-    },
-    {
       "id": "coad-autodoor",
       "updated": "2026-11-05",
       "title": "코아드 '함께 여는 자동문' 무상 설치 사회공헌",
@@ -208,15 +117,6 @@
       "contact": "원문 미기재",
       "url": "https://coaddoor.com/about/csr",
       "collected_date": "2026-11-04",
-      "sources": [
-        {
-          "id": "coad-autodoor-wish",
-          "title": "코아드 '함께 여는 자동문' 무상 설치 사회공헌",
-          "org": "코아드",
-          "url": "https://wish.welfare.seoul.kr/swflmsfront/board/boardr.do?bmno=10017&opno=0&bno=111371",
-          "collected_date": "2026-11-04"
-        }
-      ],
       "sites": [
         "전국"
       ]
@@ -266,24 +166,6 @@
           "url": "https://kakdang.or.kr/wp-content/uploads/2024/08/각당복지재단연극신청양식-1.docx",
           "collected_date": "2026-11-06"
         }
-      ]
-    },
-    {
-      "id": "wooyang-kimchi-2026",
-      "title": "2026년 우양재단 김장김치 공모사업 신청 안내",
-      "org": "우양재단",
-      "type": "후원품",
-      "summary": "저소득 어르신 1인당 김장김치 10kg 1박스를 지원한다. 기관은 10명 또는 20명분만 신청할 수 있고, 선정 기관으로 택배가 발송된다(어르신 개별 발송 불가).",
-      "target": "만 60세 이상 저소득 어르신(수급자, 차상위, 소득하위 70% 미만)을 관리하는 전국 어르신 관련 복지기관·시설. 기존 서비스에서 빠졌거나 작년과 올해 김장김치를 받지 못한 어르신 우선. 장애인복지관·종합복지관·센터도 해당 어르신을 관리하면 신청 가능",
-      "region": "전국",
-      "apply_start": null,
-      "deadline": "2026-11-27",
-      "deadline_note": "23:59, 선정 발표 2026-12-04, 배송 12월 2~3주(변동 가능)",
-      "how_to_apply": "구글폼 온라인 접수(https://forms.gle/o5eq6ghKaYwepchZ8). 서류는 신청서, 개인정보동의서, 고유번호증 또는 사업자등록증(신청공문은 선택). 선정 기관은 지역 언론이나 SNS에 필수 키워드(우양재단, 어르신, 김장김치)로 1회 이상 홍보",
-      "url": "https://www.wooyang.org/News/?bmode=view&idx=175608461",
-      "collected_date": "2026-11-20",
-      "sites": [
-        "전국"
       ]
     },
     {

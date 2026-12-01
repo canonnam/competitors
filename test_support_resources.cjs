@@ -44,65 +44,56 @@ const sample = {updated: TODAY, items: [
 test('the stored notices keep both collection days without merging duplicates', () => {
   const rows = prepareItems(stored, TODAY);
   const byId = Object.fromEntries(rows.map(entry => [entry.id, entry]));
-  const added = ['wooyang-you-artist-2026', 'wooyang-kimchi-2026', 'kakdang-welldying-theater-2026', 'anyang-lifelong-donate', 'munhwabapsang-2026', 'handon-kimchi-2026', 'coad-autodoor'];
   assert.equal(stored.updated, '2026-12-01');
-  assert.equal(stored.items.length, 14);
-  assert.equal(rows.length, 14);
-  assert.deepEqual(rows.map(entry => entry.id).slice(0, 7), added);
-  assert.deepEqual(rows.map(entry => entry.id).slice(7), [
-    'happygiver-donghaeng-2026', 'anyang-city-choir', 'ggac-welfare-performance',
-    'kepco-happy-share', 'anyang-volunteer-1365', 'anyang-foodbank', 'gf-sponsor-activity'
+  assert.equal(stored.items.length, 9);
+  assert.equal(rows.length, 9);
+  assert.deepEqual(rows.map(entry => entry.id), [
+    'wooyang-you-artist-2026', 'kakdang-welldying-theater-2026', 'anyang-lifelong-donate', 'coad-autodoor',
+    'anyang-city-choir', 'ggac-welfare-performance', 'kepco-happy-share', 'anyang-volunteer-1365', 'anyang-foodbank'
   ]);
   assert.equal(byId['anyang-lifelong-donate'].collectedDate, '2026-11-05');
   assert.equal(byId['anyang-lifelong-donate'].closed, false);
-  assert.ok(['munhwabapsang-2026', 'handon-kimchi-2026', 'coad-autodoor'].every(id => byId[id].collectedDate === '2026-11-04' && !byId[id].closed));
-  assert.equal(rows.filter(entry => entry.type === '무료공연·문화').length, 6);
-  assert.equal(rows.filter(entry => entry.type === '재능기부').length, 3);
-  assert.equal(rows.filter(entry => entry.type === '후원품').length, 4);
+  assert.equal(byId['coad-autodoor'].collectedDate, '2026-11-04');
+  assert.equal(byId['coad-autodoor'].closed, false);
+  assert.equal(rows.filter(entry => entry.type === '무료공연·문화').length, 4);
+  assert.equal(rows.filter(entry => entry.type === '재능기부').length, 2);
+  assert.equal(rows.filter(entry => entry.type === '후원품').length, 2);
   assert.equal(rows.filter(entry => entry.type === '기타(문화예술 프로그램 사업비 지원)').length, 1);
   assert.equal(rows.filter(entry => entry.deadline === null).length, 8);
   assert.equal(rows.some(entry => entry.id === 'bupyeong-handbell-yeowoo'), false);
+  for (const id of ['wooyang-kimchi-2026', 'handon-kimchi-2026', 'munhwabapsang-2026', 'happygiver-donghaeng-2026', 'gf-sponsor-activity']) {
+    assert.equal(rows.some(entry => entry.id === id), false);
+  }
   const expectedSites = {
     'anyang-city-choir': ['안양'],
     'anyang-volunteer-1365': ['안양'],
     'anyang-foodbank': ['안양'],
     'anyang-lifelong-donate': ['안양'],
     'ggac-welfare-performance': ['안양'],
-    'munhwabapsang-2026': ['인천', '안양'],
-    'happygiver-donghaeng-2026': ['전국'],
     'kepco-happy-share': ['전국'],
-    'gf-sponsor-activity': ['전국'],
-    'handon-kimchi-2026': ['전국'],
     'coad-autodoor': ['전국'],
     'kakdang-welldying-theater-2026': ['전국'],
-    'wooyang-kimchi-2026': ['전국'],
     'wooyang-you-artist-2026': ['전국']
   };
   assert.deepEqual(Object.fromEntries(rows.map(entry => [entry.id, entry.sites])), expectedSites);
   assert.deepEqual(normalizeSites(['전국', '안양', '기타']), ['전국']);
-  assert.ok(filterItems(rows, {site:'안양'}).some(entry => entry.id === 'munhwabapsang-2026'));
-  assert.ok(filterItems(rows, {site:'안양'}).some(entry => entry.id === 'happygiver-donghaeng-2026'));
+  assert.ok(filterItems(rows, {site:'안양'}).some(entry => entry.id === 'anyang-lifelong-donate'));
+  assert.ok(filterItems(rows, {site:'안양'}).some(entry => entry.id === 'kepco-happy-share'));
   assert.equal(filterItems(rows, {site:'인천'}).some(entry => entry.id === 'anyang-city-choir'), false);
   assert.ok(filterItems(rows, {site:'전국'}).every(entry => entry.sites.length === 1 && entry.sites[0] === '전국'));
   assert.equal(paginate(filterItems(rows, {site:'안양'}), PAGE_SIZE).total, filterItems(rows, {site:'안양'}).length);
-  assert.equal(scheduleText(byId['happygiver-donghaeng-2026']), '마감 2026-11-06 18:00 · D-3');
-  assert.equal(byId['happygiver-donghaeng-2026'].event_date, '2026-11-28 15:00');
-  assert.equal(byId['happygiver-donghaeng-2026'].contact, '070-4432-5155');
   assert.equal(scheduleText(byId['kepco-happy-share']), '작품별, 공연일 2~20일 전 신청 가능');
-  assert.equal(scheduleText(byId['gf-sponsor-activity']), '접수 2026-10-27 ~ 2026-11-04 · D-1');
-  assert.equal(byId['gf-sponsor-activity'].target, byId['gf-sponsor-activity'].region);
-  assert.equal(scheduleText(byId['munhwabapsang-2026']), '마감 2026-11-10 모집 마감, 11/20 선정 발표(개별 통보) · D-7');
-  assert.equal(scheduleText(byId['handon-kimchi-2026']), '접수 2026-10-23 ~ 2026-11-05 (목) · D-2');
-  assert.equal(byId['handon-kimchi-2026'].contact, '원문 미기재');
-  assert.match(byId['handon-kimchi-2026'].summary, /노인/);
   assert.equal(scheduleText(byId['coad-autodoor']), byId['coad-autodoor'].deadline_note);
   assert.equal(byId['coad-autodoor'].contact, '원문 미기재');
+  assert.equal(byId['coad-autodoor'].url, 'https://coaddoor.com/about/csr');
+  assert.equal(byId['coad-autodoor'].sources, undefined);
+  assert.equal(JSON.stringify(stored.items.find(entry => entry.id === 'coad-autodoor')).includes('wish.welfare.seoul.kr'), false);
   assert.equal(byId['anyang-lifelong-donate'].deadline, null);
   assert.equal(scheduleText(byId['anyang-lifelong-donate']), '연 2회, 수시 신청');
   assert.equal(byId['anyang-lifelong-donate'].contact, '원문 미기재');
-  assert.equal(new Set(rows.map(entry => canonicalUrl(entry.url))).size, 14);
+  assert.equal(new Set(rows.map(entry => canonicalUrl(entry.url))).size, 9);
   assert.ok(rows.every(entry => safeHref(entry.url)));
-  assert.equal(homeMeta(stored, TODAY), '최근 수집 2026. 12. 01 · 14건');
+  assert.equal(homeMeta(stored, TODAY), '최근 수집 2026. 12. 01 · 9건');
   assert.equal(rows[0].id, 'wooyang-you-artist-2026');
   assert.deepEqual(byId['wooyang-you-artist-2026'].sites, ['전국']);
   assert.equal(byId['wooyang-you-artist-2026'].collectedDate, '2026-12-01');
@@ -111,12 +102,6 @@ test('the stored notices keep both collection days without merging duplicates', 
   assert.equal(scheduleText(byId['wooyang-you-artist-2026']), '접수 2026-11-16 ~ 2026-12-09 선정 발표와 사업비 송금 2026-12-18까지, 사업 2026-12-20~2027-04-20, 결과보고 2027-04-20~04-30, 전시 2027년 5월(선정 단체와 조율) · D-36');
   assert.match(copyBlocks([byId['wooyang-you-artist-2026']]), /^\[전국\] 2026 문화예술지원사업 <당신,예술가>\nhttps:\/\/www\.wooyang\.org\/News\/\?bmode=view&idx=175658475\n마감 2026-12-09$/);
   assert.equal(filterItems(rows, {type:'기타(문화예술 프로그램 사업비 지원)'}).length, 1);
-  assert.deepEqual(byId['wooyang-kimchi-2026'].sites, ['전국']);
-  assert.equal(byId['wooyang-kimchi-2026'].collectedDate, '2026-11-20');
-  assert.equal(byId['wooyang-kimchi-2026'].deadline, '2026-11-27');
-  assert.equal(byId['wooyang-kimchi-2026'].contact, '');
-  assert.equal(scheduleText(byId['wooyang-kimchi-2026']), '마감 2026-11-27 23:59, 선정 발표 2026-12-04, 배송 12월 2~3주(변동 가능) · D-24');
-  assert.match(copyBlocks([byId['wooyang-kimchi-2026']]), /^\[전국\] 2026년 우양재단 김장김치 공모사업 신청 안내\nhttps:\/\/www\.wooyang\.org\/News\/\?bmode=view&idx=175608461\n마감 2026-11-27 23:59$/);
   assert.deepEqual(byId['kakdang-welldying-theater-2026'].sites, ['전국']);
   assert.equal(byId['kakdang-welldying-theater-2026'].collectedDate, '2026-11-06');
   assert.equal(scheduleText(byId['kakdang-welldying-theater-2026']), '상시(원문에 마감일 미기재)');
@@ -243,16 +228,23 @@ test('confirming support notices clears only that browser and a new id returns',
 test('more button pages the filtered support list and a filter starts over', () => {
   assert.equal(PAGE_SIZE, 10);
   const items = prepareItems(stored, '2026-11-05');
-  assert.ok(items.length > PAGE_SIZE);
+  assert.equal(items.length, 9);
+  const only = paginate(items, PAGE_SIZE);
+  assert.equal(only.shown, items.length);
+  assert.equal(only.hasMore, false);
+  const paged = items.concat([
+    item({id:'extra-page', title:'추가 페이지', url:'https://example.com/extra', collected_date:'2026-11-05'}),
+    item({id:'extra-page-2', title:'추가 페이지 2', url:'https://example.com/extra-2', collected_date:'2026-11-04'})
+  ]);
   let shown = PAGE_SIZE;
-  const first = paginate(items, shown);
+  const first = paginate(paged, shown);
   assert.equal(first.shown, 10);
   assert.equal(first.hasMore, true);
-  assert.equal(moreLabel(first), `더보기 (10/${items.length})`);
-  assert.equal(first.items[0].id, items[0].id);
+  assert.equal(moreLabel(first), `더보기 (10/${paged.length})`);
+  assert.equal(first.items[0].id, paged[0].id);
   shown += PAGE_SIZE;
-  const second = paginate(items, shown);
-  assert.equal(second.shown, items.length);
+  const second = paginate(paged, shown);
+  assert.equal(second.shown, paged.length);
   assert.equal(second.hasMore, false);
   assert.ok(second.items.filter(item => item.closed).every(item => item.deadlineInfo));
   const open = filterItems(items, {includeClosed:false});
