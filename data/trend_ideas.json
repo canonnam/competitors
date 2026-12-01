@@ -1,6 +1,71 @@
 {
-  "updated": "2026-11-30",
+  "updated": "2026-12-01",
   "ideas": [
+    {
+      "id": "newsletter-program-board",
+      "updated": "2026-12-01",
+      "title": "소식지·프로그램표",
+      "summary": "월간 프로그램 계획표를 다음 달이 시작되기 전에 게시판에 올려 보호자가 일정을 보게 하는 아이디어",
+      "tags": [
+        "가족소통",
+        "프로그램"
+      ],
+      "articles": [
+        {
+          "title": "2026년 12월 프로그램 계획표 입니다",
+          "source": "효자의집",
+          "date": "2026-11-30",
+          "url": "http://www.hoseowelfare.co.kr/bbs/board.php?bo_table=hyo_noti&wr_id=1282",
+          "verified": "ok"
+        },
+        {
+          "title": "[소식지] 2026년 11월 소식지 / [일정표] 2026년 11월 프로그램 안내",
+          "source": "인천사랑노인요양원",
+          "date": "2026-11-02",
+          "url": "https://www.icsarang.or.kr/main/sub.html?Mode=view&boardID=www14&num=1540&page=&keyfield=&key=&bCate=",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-11-30"
+    },
+    {
+      "id": "meringue-roll-bake",
+      "updated": "2026-12-01",
+      "title": "머랭롤케이크",
+      "summary": "어르신이 재료를 계량하고 머랭롤케이크를 구워 자르는 베이킹 활동 아이디어",
+      "tags": [
+        "프로그램"
+      ],
+      "articles": [
+        {
+          "title": "11월 베이킹 프로그램 | 머랭롤케이크 만들기",
+          "source": "창인요양원",
+          "date": "2026-11-30",
+          "url": "http://changinwon.or.kr/bbs/board.php?bo_table=m25&wr_id=756",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-11-30"
+    },
+    {
+      "id": "admission-contract-check",
+      "updated": "2026-12-01",
+      "title": "입소계약 확인",
+      "summary": "입소 계약서에서 계약자, 기간, 제공 돌봄, 급여·비급여 단가, 응급 이송, 중도 퇴소 정산을 서명 전에 확인하는 아이디어",
+      "tags": [
+        "가족소통"
+      ],
+      "articles": [
+        {
+          "title": "요양원 입소 계약서에서 서명 전에 확인할 항목",
+          "source": "X",
+          "date": "2026-11-30",
+          "url": "https://x.com/Cat013M79501/status/2127518500445098290",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-11-30"
+    },
     {
       "id": "jajang-truck-share",
       "updated": "2026-11-30",
@@ -20,6 +85,46 @@
         }
       ],
       "last_date": "2026-11-29"
+    },
+    {
+      "id": "dose-handover-check",
+      "updated": "2026-12-01",
+      "title": "투약 인수인계",
+      "summary": "주기가 다른 약은 서류 표시만으로 넘기지 않고, 전임자가 현장에서 인수인계한 뒤 새 직원의 투약을 확인하는 아이디어",
+      "tags": [
+        "가족소통",
+        "홍보"
+      ],
+      "articles": [
+        {
+          "title": "특수 복용 주기 약의 인수인계가 문제 된 판결 보도",
+          "source": "의약뉴스",
+          "date": "2026-11-28",
+          "url": "http://www.newsmp.com/news/articleView.html?idxno=259589",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-11-28"
+    },
+    {
+      "id": "guardian-satisfaction-share",
+      "updated": "2026-12-01",
+      "title": "만족도 결과 공개",
+      "summary": "하반기 보호자 만족도 조사 결과를 홈페이지 공지로 올려 보여주는 아이디어",
+      "tags": [
+        "가족소통",
+        "홍보"
+      ],
+      "articles": [
+        {
+          "title": "2026년 하반기 보호자 만족도 결과",
+          "source": "효자의집",
+          "date": "2026-11-28",
+          "url": "http://www.hoseowelfare.co.kr/bbs/board.php?bo_table=hyo_noti&wr_id=1281",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-11-28"
     },
     {
       "id": "arch-goal-roll",
@@ -466,6 +571,26 @@
           "source": "뉴스N제주",
           "date": "2026-11-21",
           "url": "https://www.newsnjeju.com/news/articleView.html?idxno=305215",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-11-21"
+    },
+    {
+      "id": "custom-evac-manual",
+      "updated": "2026-12-01",
+      "title": "맞춤 피난 매뉴얼",
+      "summary": "보행 능력별로 대피 순서와 전담 직원을 정하고, 야간을 포함한 실전 대피 훈련과 매일 아침 안전 점검을 하는 아이디어",
+      "tags": [
+        "가족소통",
+        "홍보"
+      ],
+      "articles": [
+        {
+          "title": "여주 신륵사노인요양원, ‘제25회 대한민국안전대상’ 소방청장상 수상 영예",
+          "source": "경기일보",
+          "date": "2026-11-21",
+          "url": "https://www.kyeonggi.com/article/20261121580105",
           "verified": "ok"
         }
       ],
@@ -1227,26 +1352,6 @@
           "source": "경북일보",
           "date": "2026-10-28",
           "url": "https://www.kyongbuk.co.kr/news/articleView.html?idxno=4088764",
-          "verified": "ok"
-        }
-      ],
-      "last_date": "2026-11-02"
-    },
-    {
-      "id": "newsletter-program-board",
-      "updated": "2026-11-06",
-      "title": "소식지·프로그램표",
-      "summary": "매월 초에 소식지와 월간 프로그램 계획표를 같은 게시판에 올려 보호자가 한눈에 일정을 보게 하는 아이디어",
-      "tags": [
-        "가족소통",
-        "프로그램"
-      ],
-      "articles": [
-        {
-          "title": "[소식지] 2026년 11월 소식지 / [일정표] 2026년 11월 프로그램 안내",
-          "source": "인천사랑노인요양원",
-          "date": "2026-11-02",
-          "url": "https://www.icsarang.or.kr/main/sub.html?Mode=view&boardID=www14&num=1540&page=&keyfield=&key=&bCate=",
           "verified": "ok"
         }
       ],
