@@ -1762,6 +1762,72 @@ Object.assign(price50, {
   }
 });
 
+Object.assign(d, {
+  careguide: {
+    n: '케어가이드',
+    type: 'AI 업무보조 · 음성 돌봄기록',
+    src: '전자신문 · 발행 2026-11-30',
+    url: 'https://www.etnews.com/20261130000039',
+    sources: [['전자신문 · 2026-11-30', 'https://www.etnews.com/20261130000039']],
+    screenshot: null,
+    updatedAt: '2026-12-01',
+    facts: [
+      ['운영', '그린엉클스. 기사는 대표 윤동원. 법인명·사업자번호는 이 기사에 없다. 기자 메일은 적지 않음'],
+      ['형태', '돌봄 종사자 앱, 관리자 대시보드, 보호자 앱. 음성이나 버튼으로 식사·수면·행동·복약을 넣으면 AI가 항목별 초안을 만들고, 직원이 확인·수정해 확정. 관리자는 확인하고 승인한 뒤 양식으로 출력. 보호자는 관리자가 승인한 범위만 열람'],
+      ['일본', '2026 글로벌 피우다프로젝트로 오사카에서 돌봄 관계자와 일반 이용자에게 시연·면담. 음성 기록과 가족 공유에 관심이 있었고, 기관마다 기록 항목·담당자 배정이 다르며 기존 시스템 연계가 중요하다는 점을 확인했다고 기사가 적는다. 일본 진출이 끝났다는 문장은 없다'],
+      ['계획', '음성과 버튼 입력을 병행하고 기관별 기록 항목을 설정. 관리자 원격 로그아웃과 계정 비활성화도 보완한다고 적는다. 일본 방문개호기관 스미레 헬퍼스테이션과 후속 현장 테스트를 협의 중. 효율과 활용 검증은 앞으로의 방침'],
+      ['미확인', '공단 연동과 ERP 연동은 기사에 없다. 요금, 출시일, 사용 기관 수도 없다. 기존 시스템 연계가 중요하다는 문장은 현지에서 들은 점이지 연동 기능이 있다는 뜻이 아니다'],
+      ['고객수', '미확인'],
+      ['출시일', '기사 발행 2026-11-30, 지면 2026-12-01 19면. 서비스 출시일은 없음'],
+      ['직영 기관 운영', '확인 필요'],
+      ['기능 확인일', '2026-12-01 · 전자신문']
+    ],
+    note: '음성 초안을 직원이 확정하고 관리자가 승인한 뒤 보호자에게 여는 기록 도구다. ERP가 아니다. 분석(공급사 주장 아님): 더비다는 기록 초안과 사람 확정, 보호자 공개 범위를 이 흐름과 견줄 수 있다. 일본 테스트는 협의 단계다.'
+  },
+  caredosa: {
+    n: '케어도사',
+    type: 'AI 업무보조 · 음성 요양일지',
+    src: '케어도사 홈 · 2026-12-01 확인',
+    url: 'https://caredosa.com/',
+    sources: [['케어도사', 'https://caredosa.com/']],
+    screenshot: null,
+    updatedAt: '2026-12-01',
+    facts: [
+      ['운영', '홈은 요양보호사·병원동행·사회복지사 자격을 가진 예비창업자가 만든다고 적는다. 이름·법인명·사업자번호는 이 페이지에 없다. 문의 메일은 적지 않음. AI도사들과 다른 서비스'],
+      ['현재 기능', '도사야라고 부르거나 빨간 버튼을 누르면 녹음. 짧게 말한 내용이 요양일지 칸에 들어간다. 홈은 10초 메모라고 적고 측정 기준은 없다. 필수 칸은 빨간색, 필수가 아닌 칸은 노란색. 요양보호사가 고치고 확정. 확정 기록은 복사해 공단 앱에 붙인다. 자동 연동 문장은 없다'],
+      ['기록 원칙', '말한 내용만 넣고 말하지 않은 내용은 만들지 않는다고 홈이 적는다. 의료기기가 아니고 진단·판정하지 않는다. 확정 전 기록은 확정 전으로 남는다. 음성은 휴대폰 안에서 글자가 되고, 현재 앱은 음성과 기록을 서버로 보내지 않는다고 적는다'],
+      ['준비 중', '사진 기록, 근무·일정·휴가, 숙소 매칭, 요양시설 매칭, 인력 매칭은 준비 중이고 아직 쓸 수 없다고 홈이 적는다'],
+      ['제공', '안드로이드 13 이상 시제품 앱. 컴퓨터·아이폰은 바로 열기. 테스트할 사람만 받으라고 적는다. 화면은 연습 기록'],
+      ['페이지 표기', '특허출원 24건, 상표출원 7건, 도메인 15개. 등록 완료는 이 문장에 없다. 2026 모두의 창업 2기 2라운드 진행 중. 설문은 12월 13일까지'],
+      ['고객수', '미확인'],
+      ['출시일', '정식 출시일 없음. 시제품'],
+      ['직영 기관 운영', '확인 필요'],
+      ['기능 확인일', '2026-12-01 · 홈']
+    ],
+    note: '요양보호사 개인용 음성 일지다. 확정본은 공단 앱에 복사한다. 분석(공급사 주장 아님): 직접 연동이 아니라 공단 앱 위의 입력 보조다. 더비다는 기록 누락 표시와 사람 확정을 견주되, 서버로 보내지 않는다는 문장은 홈의 설명이다. AI도사들 카드와 합치지 않는다.'
+  }
+});
+Object.assign(price50, {
+  careguide: {
+    m: '50인 요금 없음',
+    o: '기사에 이용 요금이 없다',
+    u: '돌봄 기록 앱. 기관 50인 월 요금이 아님',
+    b: '공개 단가가 없어 계산하지 않음',
+    v: '전자신문 확인 · 요금 미공개',
+    s: 'https://www.etnews.com/20261130000039',
+    checked: '2026-12-01'
+  },
+  caredosa: {
+    m: '50인 요금 없음',
+    o: '홈에 이용 요금이 없다. 시제품',
+    u: '요양보호사 음성 일지. 기관 50인 월 요금이 아님',
+    b: '공개 단가가 없어 계산하지 않음',
+    v: '홈 확인 · 요금 미공개',
+    s: 'https://caredosa.com/',
+    checked: '2026-12-01'
+  }
+});
+
 const functionShots={ecm:['ecm.png','EcM Web 업무관리 화면'],angel:['angel.png','CMS 자동이체 기능 소개 화면'],planner:['planner.png','AI 급여제공계획서 작성 화면'],maeum:['maeum.png','마음손ERP 대시보드 화면'],yoyangsys:['yoyangsys.png','요양시스 서비스 기능 화면'],hyodol:['hyodol.png','효돌 기관용 모니터링 시스템 화면'],happy:['happy.png','행복커넥트 관리자 관제 시스템 화면'],skt:['skt.jpg','누구 오팔 이용 통계 기능 화면'],caredoc:['caredoc.png','SHOS 경영 관리 기능 화면']};
 
 Object.entries(d).forEach(([key,value])=>{if(value.screenshot!==null)value.screenshot=`/assets/screenshots/${key}.png`;value.price50=price50[key];value.facts.push(['가격',value.price50.m+' · '+value.price50.u]);if(functionShots[key]){value.functionShot=`/assets/function-screens/${functionShots[key][0]}`;value.functionShotTitle=functionShots[key][1];value.functionShotSource=value.url}});
@@ -1820,7 +1886,9 @@ const institutionResearch = {
   ltcopilot: [['homecare'], '홈은 방문요양 또는 장기요양 기관 담당자를 대상으로 적는다. 요양원 제외 문장은 없고, 예시 행에 주야간이 있어 주야간 전용 제품으로 넣지 않는다.', [['롱텀 코파일럿','https://longterm-copilot.co.kr/']]],
   helloon: [['facility','housing'], '전자신문은 요양시설과 시니어 레지던스다. 요양병원·낙상 감지는 기사에 없다.', [['전자신문 · 2026-11-25','https://www.etnews.com/20261123000515']]],
   argos: [['facility','daycare','homecare','visiting'], '제품 페이지는 요양시설, 주야간보호, 방문요양·목욕·간호를 나눈다. 요양병원은 파트너 이름에만 있어 지원 유형으로 넣지 않는다.', [['아르고스케어','http://www.esct.co.kr/argos2/index.php']]],
-  ansimi: [['unknown'], '요양보호사 교육 챗봇이다. 기관 급여 유형을 지원한다고 기사가 적지 않는다.', [['여성경제신문 · 2026-11-26','https://www.womaneconomy.co.kr/news/articleView.html?idxno=261599']]]
+  ansimi: [['unknown'], '요양보호사 교육 챗봇이다. 기관 급여 유형을 지원한다고 기사가 적지 않는다.', [['여성경제신문 · 2026-11-26','https://www.womaneconomy.co.kr/news/articleView.html?idxno=261599']]],
+  careguide: [['unknown'], '기사는 돌봄 종사자와 기관을 적고 한국 급여 유형은 나누지 않는다. 일본 협의 대상은 방문개호기관이다.', [['전자신문 · 2026-11-30','https://www.etnews.com/20261130000039']]],
+  caredosa: [['homecare'], '지금 기능은 요양보호사 요양일지를 공단 앱에 복사하는 장기요양 기록이다. 요양시설 매칭은 준비 중이라 시설 제품으로 넣지 않는다.', [['케어도사','https://caredosa.com/']]]
 };
 Object.entries(d).forEach(([key, item]) => {
   const [institutions, note, sources] = institutionResearch[key];
@@ -1845,5 +1913,7 @@ d.easy.institutionEvidence.checked = '2026-11-26';
 d.helloon.institutionEvidence.checked = '2026-11-26';
 d.argos.institutionEvidence.checked = '2026-11-30';
 d.ansimi.institutionEvidence.checked = '2026-11-30';
+d.careguide.institutionEvidence.checked = '2026-12-01';
+d.caredosa.institutionEvidence.checked = '2026-12-01';
 window.competitorInstitutionTypes = institutionTypes;
 window.competitorData = d;
