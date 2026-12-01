@@ -1,5 +1,13 @@
 # 더비다 지식 창고 개발 환경
 
+## 접속 IP 관리 (2026-12-02)
+
+- 직접 주소 `/access-ips.html`에서 공통 사이트 로그인 후 지식 문서 관리의 기존 `CHAT_ADMIN_TOKEN`으로 연다. 조회와 변경 API 모두 서버에서 두 권한을 검사한다. 관리자 키는 페이지 메모리에만 두며 잠금·페이지 이탈 시 기록과 함께 지운다.
+- `access_ips.py`는 로그인 처리 전에 차단 목록을 조회한다. Railway에서는 공통 로그인 모듈이 검증한 `X-Real-IP`를 사용하고, 헤더가 없는 내부 트래픽은 방문자로 기록하지 않는다. 로컬에서는 직접 연결한 주소를 사용한다. 차단한 IP에는 정적 파일·API·기존 로그인 세션 요청도 403을 반환한다. 차단 목록을 읽을 수 없으면 503으로 응답한다.
+- `ACCESS_IP_DB_PATH` 기본값은 Railway 볼륨의 `/data/access-ips.db`, 로컬의 `.local/access-ips.db`다. 한국 날짜별 IP·첫/최근 요청 시각·건수를 집계한다. 요청 시 최근 30일을 벗어난 날짜를 삭제하며 차단 목록은 관리자가 해제할 때까지 보관한다. 표의 첫 접속과 최근 접속은 조회 기간 안의 값이다. 원본 URL·쿼리·계정·비밀번호는 이 DB에 저장하지 않는다.
+- Docker의 지리 자료 단계가 실행될 때 DB-IP City Lite 최신 월간판(월초 배포 전에는 전월판)을 받아 이미지에 포함한다. 데이터 파일을 교체해 재시작하거나 해당 빌드 단계의 캐시를 갱신하면 새 기준을 적용한다. 개발 시 `python scripts/fetch_access_geoip.py .local/dbip-city-lite.mmdb`로 설치하며 선택 변수 `ACCESS_IP_GEO_DB`로 경로를 바꿀 수 있다. DB가 없으면 위치 미확인으로 표시하며 조회와 차단은 계속 동작한다. IP 위치를 조회하는 외부 API 호출은 없다.
+- 지도는 자체 제공 Leaflet 1.9.4와 브라우저의 OpenStreetMap 배경 타일을 사용한다. 배경 타일 URL에는 접속 기록의 IP를 포함하지 않는다. [DB-IP 데이터와 이용 조건](https://db-ip.com/db/download/ip-to-city-lite) · [OpenStreetMap 타일 정책](https://operations.osmfoundation.org/policies/tiles/)
+
 ## N 표시 배포 검사 (2026-12-02)
 
 Docker의 기존 Node 단계에서 기능 등록일, 통계·경쟁사 항목 날짜, 실제 HTML의 스크립트 순서와 화면 렌더링을 검사한다. DOM 검사용 jsdom은 `scripts/badge-qa/package-lock.json`에 버전을 고정하고 빌드 단계에만 설치한다. 로컬에서는 저장소 루트에서 `npm ci --prefix scripts/badge-qa` 후 `node --test test_navigation.cjs test_news_badge.cjs scripts/badge-qa/verify.cjs`로 같은 화면 검사를 실행한다.

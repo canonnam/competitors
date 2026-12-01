@@ -41,6 +41,24 @@ const libraries = {
   'business-plan-library':'plan', 'operating-regulations':'rules', 'operating-committee':'committee',
   'safety-plan-library':'safety', 'infection-guidelines':'infection'
 };
+test('IP administration dates and records are visible only after unlocking', async t => {
+  const payload = {items: [today, yesterday].map((day, i) => ({
+    ip: '192.0.2.' + (i + 1), firstSeen: Date.parse(day + 'T12:00:00+09:00') / 1000,
+    lastSeen: Date.parse(day + 'T12:00:00+09:00') / 1000, hits: 1
+  })), fromDate: yesterday, asOf: midnight / 1000 - 2, geoAvailable: false};
+  const w = await page(t, 'access-ips', ['news-badge.js','access-ips.js'], payload);
+  const doc = w.document;
+  assert.equal(doc.querySelectorAll('#ip-rows tr').length, 0);
+  doc.querySelector('#admin-key').value = 'fixture';
+  doc.querySelector('#key-form').dispatchEvent(new w.Event('submit', {cancelable:true}));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(doc.querySelectorAll('#ip-rows tr').length, 2);
+  assert.equal(doc.querySelectorAll('#ip-rows .news-new-mark').length, 1);
+  expire(w);
+  doc.querySelector('#lock').click();
+  assert.equal(doc.querySelectorAll('#ip-rows tr').length, 0);
+  assert.equal(doc.querySelector('#workspace').hidden, true);
+});
 for (const [name, kind] of Object.entries(libraries)) {
   test(name + ' shows only today’s version next to its title and expires it with navigation', async t => {
     const documents = [yesterday, today].map((createdAt, index) => ({

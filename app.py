@@ -18,6 +18,7 @@ import facility_observation
 import facility_collection
 import facility_projects
 import facility_access
+import access_ips
 import liability_insurance
 import resident_movement
 import recipient_history
@@ -40,7 +41,7 @@ ROOT = Path(__file__).resolve().parent
 PUBLIC_PAGES = frozenset({
     "website-requests.html", "support-prep.html", "payroll.html", "claim-check.html",
     "erp-longterm-verification.html", "business-plan-library.html", "operating-regulations.html", "operating-committee.html", "safety-plan-library.html", "infection-guidelines.html", "budget-library.html",
-    "index.html", "competitors.html", "competitor-uiux.html", "competitor-news.html",
+    "index.html", "access-ips.html", "competitors.html", "competitor-uiux.html", "competitor-news.html",
     "agency-news.html", "ai-hub-data.html", "naver-ads.html", "search-visibility.html",
     "reputation-watch.html", "operating-costs.html", "borrowing-status.html",
     "nearby-facilities.html", "statistics.html", "knowledge.html",
@@ -78,6 +79,12 @@ def post_json(url, payload, headers=None):
 
 
 class App(SimpleHTTPRequestHandler):
+    def parse_request(self):
+        return super().parse_request() and access_ips.allow_request(self)
+
+    def entry_handled(self):
+        return facility_access.handle(self, self.command) or access_ips.handle(self, self.command)
+
     def log_message(self, fmt, *args):
         path = urllib.parse.urlsplit(self.path).path
         if path.startswith('/api/project-share/') or path.startswith('/api/staff-eval/') or path.startswith('/api/facility-observation/') or path.startswith('/api/facility-map-access/') or path.startswith('/api/site-access/'):
@@ -117,7 +124,7 @@ class App(SimpleHTTPRequestHandler):
         super().end_headers()
 
     def do_GET(self):
-        if facility_access.handle(self, 'GET'):
+        if self.entry_handled():
             return
         if governance_library.handle(self, 'GET'):
             return
@@ -181,7 +188,7 @@ class App(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_HEAD(self):
-        if facility_access.handle(self, 'HEAD'):
+        if self.entry_handled():
             return
         if governance_library.handle(self, 'HEAD'):
             return
@@ -433,7 +440,7 @@ class App(SimpleHTTPRequestHandler):
         return super().send_head()
 
     def do_DELETE(self):
-        if facility_access.handle(self, 'DELETE'):
+        if self.entry_handled():
             return
         if recipient_history.handle(self, 'DELETE'):
             return
@@ -443,7 +450,7 @@ class App(SimpleHTTPRequestHandler):
             self.send_error(405)
 
     def do_POST(self):
-        if facility_access.handle(self, 'POST'):
+        if self.entry_handled():
             return
         if governance_library.handle(self, 'POST'):
             return

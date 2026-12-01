@@ -6,3 +6,4 @@ python-docx==1.2.0
 openpyxl==3.1.5
 xlrd==2.0.2
 pypdf==6.7.0
+maxminddb==3.3.0

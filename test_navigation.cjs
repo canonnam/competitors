@@ -14,7 +14,8 @@ test('directory covers every existing home card and deployable destination',()=>
 test('every feature can announce its own publication, including before the first data import', () => {
   const releases = require('./data/card_updates.json');
   const {isToday} = require('./assets/news-badge.js');
-  assert.deepEqual(Object.keys(releases).sort(), features.map(item => item.id).sort(),
+  assert.ok(!features.some(item => item.id === 'access-ips'), 'IP administration stays out of the directory');
+  assert.deepEqual(Object.keys(releases).sort(), [...features.map(item => item.id), 'access-ips'].sort(),
     'Register each feature ID and its actual publication date in data/card_updates.json');
   for (const [id, stamp] of Object.entries(releases)) {
     const instant = Date.parse(stamp.length === 10 ? stamp + 'T00:00:00+09:00' : stamp);

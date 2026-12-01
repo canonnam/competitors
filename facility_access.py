@@ -87,22 +87,28 @@ def require(handler, head=False):
     return False
 
 
-def client_key(handler):
+def client_ip(handler, *, allow_proxy_fallback=True):
     address = handler.client_address[0]
     if os.getenv('RAILWAY_ENVIRONMENT_ID'):
         # Railway's documented client header is X-Real-IP. Live ingress forwards
         # a caller's X-Forwarded-For unchanged, so never use it for lockout identity.
         values = handler.headers.get_all('X-Real-IP', []) if hasattr(handler.headers, 'get_all') else [handler.headers.get('X-Real-IP', '')]
         value = ','.join(values).split(',')[-1].strip()
-        if value:
-            try:
-                address = str(ipaddress.ip_address(value))
-            except ValueError:
-                pass
+        try:
+            if '%' in value:
+                raise ValueError('Scoped address')
+            address = str(ipaddress.ip_address(value))
+        except ValueError:
+            if not allow_proxy_fallback:
+                return None
     address = ipaddress.ip_address(address)
     if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped:
         address = address.ipv4_mapped
-    return hmac.new(setting().encode(), ('site-login-ip:' + str(address)).encode(), hashlib.sha256).hexdigest()
+    return str(address)
+
+
+def client_key(handler):
+    return hmac.new(setting().encode(), ('site-login-ip:' + client_ip(handler)).encode(), hashlib.sha256).hexdigest()
 
 
 def attempt_store():

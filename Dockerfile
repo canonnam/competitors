@@ -1,3 +1,7 @@
+FROM python:3.13-alpine AS access_geo
+COPY scripts/fetch_access_geoip.py /tmp/
+RUN python /tmp/fetch_access_geoip.py /geoip/dbip-city-lite.mmdb
+
 FROM node:22-alpine AS knowledge
 WORKDIR /build
 COPY assets/competitors-data.js assets/news-badge.js ./assets/
@@ -27,13 +31,15 @@ COPY payroll_insurance.py payroll-insurance.html /app/
 COPY severance.py severance.html /app/
 COPY templates /app/templates
 COPY facility_observation.py facility_collection.py facility_projects.py facility_access.py facility-map-login.html /app/
+COPY access_ips.py access-ips.html /app/
+COPY --from=access_geo /geoip /app/geoip
 COPY liability_insurance.py liability-insurance.html /app/
 COPY resident_movement.py /app/
 COPY recipient_history.py recipient-history.html /app/
 COPY bank_transactions.py bank-transactions.html /app/
 COPY card_updates.py /app/
 COPY erp_longterm_verification.py erp-longterm-verification.html /app/
-COPY business_plan_library.py business-plan-library.html governance_library.py operating-regulations.html operating-committee.html safety-plan-library.html infection-guidelines.html /app/
+COPY business_plan_library.py business-plan-library.html governance_library.py operating-regulations.html operating-committee.html safety-plan-library.html infection-guidelines.html budget-library.html /app/
 COPY robots.txt favicon.ico /app/
 COPY data /app/data
 COPY service_knowledge.py /app/

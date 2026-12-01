@@ -1,0 +1,33 @@
+.ip-main [hidden] { display: none !important; }
+.ip-heading, .ip-section-head, .ip-paging { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.ip-panel { padding: 24px; margin: 0 0 20px; border: 1px solid var(--ui-border); border-radius: var(--ui-card-radius); background: var(--ui-surface); min-width: 0; }
+.ip-panel h2 { margin: 0; font-size: 1.25rem; }
+.ip-panel p { margin: 4px 0 12px; color: var(--ui-muted); }
+.ip-panel .ip-note { margin: 8px 0 0; font-size: .875rem; }
+.ip-note a { color: var(--ui-primary); }
+.ip-panel label { font-size: .9rem; font-weight: 600; }
+.ip-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0; }
+.ip-controls label { display: grid; gap: 4px; }
+.ip-controls :is(input,select) { box-sizing: border-box; width: 100%; max-width: 22rem; min-height: var(--ui-control-height); padding: 8px 12px; border: 1px solid var(--ui-border); border-radius: var(--ui-control-radius); font-size: 1rem; }
+#ip-map { height: clamp(270px,36vw,460px); margin-top: 12px; border: 1px solid var(--ui-border); border-radius: var(--ui-card-radius); background: #e2edf2; isolation: isolate; }
+.ip-marker { display: grid; place-items: center; box-sizing: border-box; border: 2px solid white; border-radius: 50%; background: var(--ui-primary); color: white; font: 700 14px var(--ui-font); box-shadow: 0 1px 5px #17283f66; }
+.ip-table-scroll { overflow-x: auto; margin: 16px 0 8px; }
+.ip-main table { border-collapse: collapse; width: 100%; font-size: .9rem; text-align: left; }
+.ip-main :is(td, th) { padding: 10px 12px; border-bottom: 1px solid var(--ui-border); white-space: nowrap; }
+.ip-main th { background: var(--ui-page); }
+.ip-main td:first-child { font-variant-numeric: tabular-nums; }
+.ip-main .ip-self { display: block; color: var(--ui-muted); font-size: .8rem; }
+.ip-paging { margin: 12px 0; font-size: .9rem; }
+#message { color: var(--ui-muted); }
+#message[data-error] { color: var(--ui-error); }
+@media (max-width: 640px) {
+  .ip-panel { padding: 16px; }
+  .ip-section-head { align-items: start; }
+  .ip-section-head > button { flex: none; }
+  .ip-controls label, .ip-controls input { max-width: 100%; min-width: 0; }
+  .ip-paging { flex-wrap: wrap; }
+}
+
+.ip-main td:nth-child(2) { min-width: 7rem; max-width: 13rem; white-space: normal; overflow-wrap: anywhere; }
+.ip-main .ip-date { display: block; }
+.ip-main .ip-time { color: var(--ui-muted); }

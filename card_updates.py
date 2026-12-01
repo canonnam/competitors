@@ -131,7 +131,8 @@ def recent(root, now=None):
     data = root / 'data'
     try:
         for feature, value in read_json(data / 'card_updates.json').items():
-            keep(feature, value)
+            if feature != 'access-ips':  # Direct-link administrator page has no navigation entry.
+                keep(feature, value)
     except (OSError, ValueError, AttributeError):
         pass
 
