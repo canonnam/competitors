@@ -7,7 +7,7 @@
   'use strict';
   const categories = [
     {id:'operations', title:'운영·인사·회계'},
-    {id:'evaluation', title:'평가'},
+    {id:'evaluation', title:'평가, 지도점검'},
     {id:'facility', title:'시설 인수·개설'},
     {id:'marketing', title:'홍보·상담·영업'},
     {id:'support', title:'정책·지원사업'},
