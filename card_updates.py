@@ -158,6 +158,7 @@ def recent(root, now=None):
         'business-plan-library': lambda: sqlite_dates(business_plan_library.db_path(), 'SELECT MAX(created_at) FROM documents'),
         'operating-regulations': lambda: sqlite_dates(governance_library.db_path(), "SELECT MAX(created_at) FROM documents WHERE kind='rules'"),
         'infection-guidelines': lambda: sqlite_dates(governance_library.db_path(), "SELECT MAX(created_at) FROM documents WHERE kind='infection'"),
+        'budget-library': lambda: sqlite_dates(governance_library.db_path(), "SELECT MAX(created_at) FROM documents WHERE kind='budget'"),
         'safety-plan-library': lambda: sqlite_dates(governance_library.db_path(), "SELECT MAX(created_at) FROM documents WHERE kind='safety'"),
         'operating-committee': lambda: sqlite_dates(governance_library.db_path(), "SELECT MAX(created_at) FROM documents WHERE kind='committee'"),
         'erp-longterm-verification': lambda: [erp_longterm_verification.read_report().get('publishedAt')],

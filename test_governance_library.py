@@ -18,6 +18,30 @@ def payload(**kw):
     return dict({'branch':'anyang','kind':'committee','recordKey':'2025-q4','year':2025,'documentDate':'2025-12-19','role':'minutes','expectedRevision':0,'title':'회의록','filename':'회의록.pdf','needsReview':True,'note':'문서 일자 대조','contentBase64':base64.b64encode(b'%PDF-1.4\noriginal').decode()},**kw)
 
 class GovernanceTests(unittest.TestCase):
+    def test_budget_xlsx_is_scoped_and_annual_revisions_are_preserved(self):
+        from io import BytesIO
+        import zipfile
+        buf=BytesIO()
+        with zipfile.ZipFile(buf,'w') as archive:
+            for name in ['[Content_Types].xml','xl/workbook.xml','xl/worksheets/sheet1.xml']:
+                archive.writestr(name,'<fixture/>')
+        raw=buf.getvalue()
+        body=payload(kind='budget',role='budget',year=2027,documentDate='2026-12-02',filename='예산안.xlsx',contentBase64=base64.b64encode(raw).decode())
+        first=lib.save(body)['document']
+        self.assertEqual(first['recordKey'],'annual-budget-2027')
+        self.assertEqual(first['mime'],'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+        self.assertTrue(lib.save(body)['duplicate'])
+        self.assertEqual(lib.save(dict(body,branch='incheon'))['document']['revision'],1)
+        for kind,role in [('committee','minutes'),('safety','safety'),('rules','rules')]:
+            with self.subTest(kind=kind),self.assertRaises(ValueError):
+                lib.save(dict(body,kind=kind,role=role,documentDate='2027-01-01'))
+        with self.assertRaises(ValueError):lib.files.file_data(body)
+        with self.assertRaises(ValueError):lib.save(dict(body,contentBase64=base64.b64encode(b'%PDF-1.4').decode()))
+        with self.assertRaises(ValueError):lib.save(dict(body,role='minutes'))
+        revised=lib.save(dict(body,expectedRevision=1,filename='예산안.pdf',contentBase64=base64.b64encode(b'%PDF-1.4\nrevision').decode()))['document']
+        self.assertEqual(revised['revision'],2)
+        self.assertEqual(len(lib.report()['documents']),3)
+
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.env=patch.dict(os.environ,{'GOVERNANCE_LIBRARY_DB_PATH':str(Path(self.temp.name)/'gov.db'),facility_access.HASH_ENV:facility_access.make_password_hash('fixture')});self.env.start()
     def tearDown(self):self.env.stop();self.temp.cleanup()

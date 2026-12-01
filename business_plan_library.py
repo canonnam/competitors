@@ -55,13 +55,16 @@ def clean_text(value, maximum, label, required=False):
     return value
 
 
-def file_data(body, maximum=None):
+def file_data(body, maximum=None, *, allow_spreadsheet=False):
     maximum = MAX_FILE if maximum is None else maximum
     limit = max(1, maximum // (1024 * 1024))
     name = clean_text(body.get('filename'), 180, '파일명', True)
     ext = Path(name).suffix.lower()
-    if '/' in name or '\\' in name or ':' in name or '\n' in name or '\r' in name or ext not in MIMES:
-        raise ValueError('HWP, HWPX, DOCX, PDF 파일을 선택해주세요.')
+    mimes = dict(MIMES)
+    if allow_spreadsheet:
+        mimes['.xlsx'] = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    if '/' in name or '\\' in name or ':' in name or '\n' in name or '\r' in name or ext not in mimes:
+        raise ValueError(('XLSX, ' if allow_spreadsheet else '') + 'HWP, HWPX, DOCX, PDF 파일을 선택해주세요.')
     encoded = body.get('contentBase64')
     if not isinstance(encoded, str) or len(encoded) > maximum * 4 // 3 + 4:
         raise ValueError(f'파일은 {limit}MB 이하여야 합니다.')
@@ -80,13 +83,16 @@ def file_data(body, maximum=None):
         try:
             with zipfile.ZipFile(BytesIO(raw)) as archive:
                 names = set(archive.namelist())
-                valid = ({'word/document.xml', '[Content_Types].xml'} <= names if ext == '.docx'
-                         else {'Contents/content.hpf', 'mimetype'} <= names)
+                if ext == '.xlsx':
+                    valid = {'xl/workbook.xml', '[Content_Types].xml'} <= names and any(n.startswith('xl/worksheets/') and n.endswith('.xml') for n in names) and 'xl/vbaProject.bin' not in names
+                else:
+                    valid = ({'word/document.xml', '[Content_Types].xml'} <= names if ext == '.docx'
+                             else {'Contents/content.hpf', 'mimetype'} <= names)
         except (zipfile.BadZipFile, ValueError):
             pass
     if not valid:
         raise ValueError('확장자와 실제 문서 형식이 일치하는지 확인해주세요.')
-    return name, MIMES[ext], raw
+    return name, mimes[ext], raw
 
 
 FIELDS = 'id,branch,year,kind,revision,title,filename,mime,sha256,size,note,created_at'

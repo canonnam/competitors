@@ -1,7 +1,7 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root.document)api.mount(root);})(typeof window==='undefined'?globalThis:window,function(){
  'use strict';
- const annualKinds=new Set(['safety','infection']);
- const endpoint='/api/governance-library',branches={incheon:'인천점',anyang:'안양점'},roles={rules:'운영규정',minutes:'회의록',materials:'회의자료',resolution:'심의·의결 자료',safety:'안전관리계획서',infection:'감염병 지침'},kindRoles={rules:['rules'],committee:['minutes','materials','resolution'],safety:['safety'],infection:['infection']},kindLabels={rules:'운영규정',committee:'운영위원회',safety:'안전관리계획서',infection:'감염병 지침'};
+ const annualKinds=new Set(['safety','infection','budget']);
+ const endpoint='/api/governance-library',branches={incheon:'인천점',anyang:'안양점'},roles={rules:'운영규정',minutes:'회의록',materials:'회의자료',resolution:'심의·의결 자료',safety:'안전관리계획서',infection:'감염병 지침',budget:'예산서·예산안'},kindRoles={rules:['rules'],committee:['minutes','materials','resolution'],safety:['safety'],infection:['infection'],budget:['budget']},kindLabels={rules:'운영규정',committee:'운영위원회',safety:'안전관리계획서',infection:'감염병 지침',budget:'예산서·예산안'};
  function latest(docs){const found=new Map();for(const d of docs){const key=[d.branch,d.kind,d.recordKey].join(':');if(!found.has(key)||found.get(key).revision<d.revision)found.set(key,d);}return [...found.values()];}
  function select(docs,branch,kind,year='all',search=''){const q=search.trim().toLowerCase();return latest(docs).filter(d=>d.branch===branch&&d.kind===kind&&(year==='all'||d.year===Number(year))&&(!q||[d.title,d.filename,d.note].join(' ').toLowerCase().includes(q))).sort((a,b)=>b.year-a.year||b.documentDate.localeCompare(a.documentDate)||b.createdAt.localeCompare(a.createdAt));}
  function reviewItems(review,kind,year='all'){return (review?.checks||[]).filter(c=>c.scope===kind&&(year==='all'||c.year===undefined||c.year===Number(year)));}

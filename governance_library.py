@@ -16,10 +16,10 @@ import wiki_chat
 
 PREFIX = '/api/governance-library'
 MAX_FILE = 64 * 1024 * 1024
-KINDS = {'rules': '운영규정', 'committee': '운영위원회', 'safety': '안전관리계획서', 'infection': '감염병 지침'}
-ROLES = {'rules': '운영규정', 'minutes': '회의록', 'materials': '회의자료', 'resolution': '심의·의결 자료', 'safety': '안전관리계획서', 'infection': '감염병 지침'}
-KIND_ROLES = {'rules': ('rules',), 'committee': ('minutes', 'materials', 'resolution'), 'safety': ('safety',), 'infection': ('infection',)}
-ANNUAL_KINDS = frozenset(('safety', 'infection'))
+KINDS = {'rules': '운영규정', 'committee': '운영위원회', 'safety': '안전관리계획서', 'infection': '감염병 지침', 'budget': '예산서·예산안'}
+ROLES = {'rules': '운영규정', 'minutes': '회의록', 'materials': '회의자료', 'resolution': '심의·의결 자료', 'safety': '안전관리계획서', 'infection': '감염병 지침', 'budget': '예산서·예산안'}
+KIND_ROLES = {'rules': ('rules',), 'committee': ('minutes', 'materials', 'resolution'), 'safety': ('safety',), 'infection': ('infection',), 'budget': ('budget',)}
+ANNUAL_KINDS = frozenset(('safety', 'infection', 'budget'))
 FIELDS = 'id,branch,kind,record_key,year,document_date,role,revision,title,filename,mime,sha256,size,note,needs_review,created_at'
 
 
@@ -118,7 +118,7 @@ def save(body):
     note=files.clean_text(body.get('note',''),3000,'메모')
     review=body.get('needsReview',False)
     if type(review) is not bool:raise ValueError('확인 상태를 확인해주세요.')
-    filename,mime,raw=files.file_data(body,MAX_FILE); digest=hashlib.sha256(raw).hexdigest()
+    filename,mime,raw=files.file_data(body,MAX_FILE,allow_spreadsheet=kind=='budget'); digest=hashlib.sha256(raw).hexdigest()
     with closing(connect()) as db,db:
         db.execute('BEGIN IMMEDIATE'); scope=(branch,kind,key)
         old=db.execute(f'SELECT {FIELDS} FROM documents WHERE branch=? AND kind=? AND record_key=? AND sha256=?',(*scope,digest)).fetchone()

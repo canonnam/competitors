@@ -28,6 +28,7 @@
     {id:'facility-3d', category:'facility', title:'시설 3D 지도', description:'이미지·PDF 자동 구성·공간 이름 연결·다층 건물 보기', keywords:'3D 3차원 입체 공간 건물 지도 도면 평면도 층 생활실 침대 5층 건축 PDF OCR 자동 공간 이름 추가 삭제'},
     {id:'claim-check', category:'operations', title:'지점별 청구 점검', description:'급여 청구 여부와 처리상태 확인', keywords:'공단 장기근속장려금 접수 안양 인천'},
     {id:'erp-longterm-verification', category:'evaluation', title:'ERP와 롱텀보고 검증', description:'케어포·공단 월별 점검 현황과 지적사항', keywords:'안양점 인천점 장기요양 점검 평가 입퇴소 외박 근무 기타자료 프로그램'},
+    {id:'budget-library', category:'evaluation', title:'예산서', description:'지점·연도별 세입·세출 예산서와 차년도 예산안', keywords:'인천점 안양점 예산 예산서 예산안 추경 본예산 세입 세출 엑셀 XLSX'},
     {id:'business-plan-library', category:'evaluation', title:'사업계획서·사업평가서', description:'지점·연도별 계획과 연간 평가, 원본·수정 이력 관리', keywords:'인천점 안양점 사업계획 사업평가 평가서 연간 계획서 HWP 한글 워드 문서 자료함'},
     {id:'operating-regulations', category:'evaluation', title:'운영규정', description:'지점별 최신 운영규정과 개정 이력', keywords:'인천점 안양점 운영규정 회의록 개정 전출금 문서 자료함'},
     {id:'infection-guidelines', category:'evaluation', title:'감염병 지침', description:'지점별 감염병 대처 지침과 개정 이력', keywords:'인천점 안양점 감염병 감염관리 코로나 독감 결핵 옴 노로바이러스 소독 지침 자료함'},
