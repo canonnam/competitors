@@ -10,6 +10,7 @@ COPY scripts/badge-qa/package*.json ./scripts/badge-qa/
 RUN npm ci --prefix scripts/badge-qa --ignore-scripts --no-audit --no-fund
 COPY scripts/badge-qa/verify.cjs ./scripts/badge-qa/
 COPY assets/*.js ./assets/
+COPY assets/vendor/ ./assets/vendor/
 COPY *.html test_navigation.cjs test_news_badge.cjs ./
 COPY data/card_updates.json ./data/
 RUN node --test test_navigation.cjs test_news_badge.cjs scripts/badge-qa/verify.cjs

@@ -122,4 +122,3 @@ test('dashboard shortcuts and refreshed metrics use the same dates as categories
   assert.ok(doc.querySelector('[data-kb-feature="infection-guidelines"] [data-kb-updated]:not([hidden])'));
   expire(w);
 });
-
