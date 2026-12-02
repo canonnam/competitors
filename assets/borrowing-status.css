@@ -55,3 +55,16 @@
   .principal-record summary { grid-template-columns: 1fr; }
   .principal-amount { margin-left: 14px; }
 }
+
+.payee-table { width: 100%; min-width: 0; margin-top: 12px; border-collapse: collapse; }
+.payee-table :is(th, td) { padding: 8px 4px; font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; white-space: normal; }
+.payee-table th:first-child { text-align: left; overflow-wrap: anywhere; }
+.payee-table tfoot { border-top: 1px solid var(--ui-border); font-weight: 700; }
+.payment-details { border-top: 1px solid var(--ui-border); font-size: 14px; }
+.payment-details summary { cursor: pointer; padding: 12px 0; }
+.payment-details h4 { margin: 12px 0 4px; }
+.filing-line { display: grid; grid-template-columns: 1fr auto; gap: 5px; padding: 12px 0; border-top: 1px solid var(--ui-border); }
+.filing-line p { grid-column: 1 / -1; margin: 0; line-height: 1.6; }
+@media (max-width: 480px) {
+  .payee-table :is(th, td) { font-size: 12px; padding: 7px 2px; }
+}

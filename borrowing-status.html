@@ -24,13 +24,21 @@
   <main>
     <section class="kb-page-heading">
       <nav class="kb-breadcrumb" aria-label="메뉴 경로"><a href="/?category=evaluation">평가 · 지도점검</a><span aria-hidden="true">/</span><span aria-current="page">차입금 현황</span></nav>
-      <div class="kb-heading-row"><div><p class="kb-eyebrow">더비다요양원 · 안양점 & 인천점</p><h1>차입금 현황</h1><p class="kb-description" data-ui-help="화면 이용 안내" data-ui-help-target="main h1">지점별 잔액 아래에서 차입처를 펼치면 차입 원금, 대조한 상환 거래와 근거 자료를 볼 수 있습니다.</p></div></div>
+      <div class="kb-heading-row"><div><p class="kb-eyebrow">더비다요양원 · 안양점 & 인천점</p><h1>차입금 현황</h1><p class="kb-description" data-ui-help="화면 이용 안내" data-ui-help-target="main h1">차입처별 잔액, 실제 수취인에게 지급한 원금·이자, 시·군·구 신고서 금액을 확인할 수 있습니다.</p></div></div>
     </section>
     <section class="section principal-section" aria-labelledby="principal-title">
       <div class="section-heading"><h2 id="principal-title">지점별 원금 잔액</h2><span id="balance-date" class="small muted"></span></div>
       <p id="balance-status" role="status" class="notice">차입 원금 자료를 불러오고 있습니다.</p>
       <button type="button" id="balance-retry" hidden>원금 자료 다시 불러오기</button>
       <div id="balance-branches" class="branch-grid"></div>
+    </section>
+    <section id="payee-section" class="section principal-section" aria-labelledby="payee-title" hidden>
+      <div class="section-heading"><h2 id="payee-title">수취인별 원금·이자 지급</h2></div>
+      <div id="payee-branches" class="branch-grid"></div>
+    </section>
+    <section id="filing-section" class="section principal-section" aria-labelledby="filing-title" hidden>
+      <div class="section-heading"><h2 id="filing-title">시·군·구 차입금 신고서</h2></div>
+      <div id="filing-branches" class="branch-grid"></div>
     </section>
     <p id="status" role="status" class="notice">차입금 자료를 불러오고 있습니다.</p>
     <button id="retry" type="button" hidden>다시 불러오기</button>

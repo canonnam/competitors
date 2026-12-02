@@ -65,6 +65,79 @@
     return card;
   }
 
+  function reportCard(branch, subtitle) {
+    const card = element('article', 'branch-card principal-card ' + branch.id);
+    card.append(element('h3', 'location', branch.name), element('p', 'principal-caption', subtitle));
+    return card;
+  }
+
+  function payeeView(branch) {
+    const card = reportCard(branch, branch.paymentPeriod + ' · 은행 거래 기준');
+    const table = element('table', 'payee-table');
+    const header = table.createTHead().insertRow();
+    for (const label of ['실제 수취인', '원금', '순이자']) {
+      const th = element('th', '', label);
+      th.scope = 'col';
+      header.append(th);
+    }
+    const body = table.createTBody();
+    const notes = element('details', 'payment-details');
+    notes.append(element('summary', '', '거래일·적요 및 분류 근거'));
+    let principal = 0, interest = 0;
+    for (const party of branch.payees) {
+      const row = body.insertRow();
+      const name = element('th', '', party.name);
+      name.scope = 'row';
+      window.NewsBadge.appendToday(name, party.updatedAt);
+      row.append(name);
+      let p = 0, i = 0;
+      for (const t of party.transactions) {
+        if (t.kind === '원금') p += t.amount;
+        if (t.kind === '이자') i += t.amount;
+      }
+      row.insertCell().textContent = won(p);
+      row.insertCell().textContent = won(i);
+      principal += p;
+      interest += i;
+      notes.append(element('h4', '', party.name));
+      if (party.note) notes.append(element('p', '', party.note));
+      if (party.transactions.length) {
+        const list = element('ul', 'principal-payments');
+        for (const t of party.transactions) {
+          list.append(element('li', '', t.date + ' · ' + t.memo + ' · ' + t.kind + ' ' + won(t.amount)));
+        }
+        notes.append(list);
+      }
+    }
+    const total = table.createTFoot().insertRow();
+    total.append(element('th', '', '지점 합계'));
+    total.insertCell().textContent = won(principal);
+    total.insertCell().textContent = won(interest);
+    table.setAttribute('aria-label', branch.name + ' 실제 수취인별 지급액');
+    card.append(table, element('p', 'principal-note', branch.paymentNote), notes);
+    return card;
+  }
+
+  function filingView(branch) {
+    const card = reportCard(branch, branch.authority + ' · 신고서 기재 원금 합계');
+    const amount = branch.filings.reduce((sum, record) => sum + record.amount, 0);
+    card.append(element('strong', 'principal-total', won(amount)), element('p', 'principal-review', branch.filingStatus));
+    for (const record of branch.filings) {
+      const line = element('div', 'filing-line');
+      const heading = element('strong', '', record.lender);
+      window.NewsBadge.appendToday(heading, record.updatedAt);
+      line.append(heading, element('span', 'principal-amount', won(record.amount)),
+        element('p', 'principal-caption', record.date + ' · ' + record.kind + ' · ' + record.source));
+      card.append(line);
+    }
+    return card;
+  }
+
+  function showReports(id, branches, render) {
+    document.getElementById(id + '-branches').replaceChildren(...branches.map(render));
+    document.getElementById(id + '-section').hidden = !branches.length;
+  }
+
   async function load() {
     retry.hidden = true;
     status.hidden = false;
@@ -77,6 +150,8 @@
       const views = snapshot.branches.map(branchView);
       document.getElementById('balance-date').textContent = snapshot.asOf.replaceAll('-', '.') + ' 거래 기준';
       list.replaceChildren(...views);
+      showReports('payee', snapshot.branches.filter(b => b.payees?.length), payeeView);
+      showReports('filing', snapshot.branches.filter(b => b.filings?.length), filingView);
       const linked = document.getElementById(location.hash.slice(1));
       if (linked && list.contains(linked)) linked.scrollIntoView();
       status.hidden = true;

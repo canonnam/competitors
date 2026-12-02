@@ -146,8 +146,9 @@ def recent(root, now=None):
 
     try:
         for branch in borrowing_balances.read_snapshot()['branches']:
-            for loan in branch['loans']:
-                keep('borrowing-status', loan.get('updatedAt'))
+            for records in ('loans', 'payees', 'filings'):
+                for record in branch.get(records, []):
+                    keep('borrowing-status', record.get('updatedAt'))
     except (OSError, ValueError, KeyError, TypeError):
         pass
 

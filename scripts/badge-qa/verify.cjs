@@ -146,12 +146,22 @@ test('borrowing subtotal includes matched principal only and marks revised lende
     repayments:[{date:'2026-09-01',amount:2000}], updatedAt:today, note:'', source:'원장'};
   const pending = {...loan, lender:'대조 보류', principal:null, include:false, updatedAt:yesterday};
   const data = {asOf:'2026-10-31', branches:[
-    {id:'incheon', name:'인천점', label:'대조 소계', description:'', loans:[loan,pending]}]};
+    {id:'incheon', name:'인천점', label:'대조 소계', description:'', loans:[loan,pending],
+     payees:[{name:'수취인',updatedAt:today,transactions:[
+       {date:today,kind:'원금',amount:2000,memo:'원금 반환'},
+       {date:today,kind:'이자',amount:500,memo:'이자 지급'},
+       {date:today,kind:'이자',amount:-100,memo:'중복 반환'}]}],
+     filings:[{kind:'법인',lender:'신고자',amount:8000,date:yesterday,source:'신고서',updatedAt:today}]}]};
   const w = await page(t, 'borrowing-status', ['news-badge.js','borrowing-balances.js'], data);
   const doc = w.document;
   assert.equal(doc.querySelector('.principal-total').textContent,'6,000원');
   assert.equal(doc.querySelectorAll('.principal-record').length,2);
   assert.equal(doc.querySelectorAll('.principal-record [data-news-day]').length,1);
   assert.equal(doc.querySelectorAll('.principal-amount')[1].textContent,'잔액 확인 필요');
+  assert.equal(doc.querySelector('#payee-section').hidden,false);
+  assert.deepEqual([...doc.querySelectorAll('.payee-table tfoot td')].map(n=>n.textContent),['2,000원','400원']);
+  assert.ok(doc.querySelector('.payee-table [data-news-day]'));
+  assert.ok(doc.querySelector('.filing-line [data-news-day]'));
+  assert.equal(doc.querySelector('#filing-branches .principal-total').textContent,'8,000원');
   expire(w);
 });
