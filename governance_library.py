@@ -62,15 +62,17 @@ def latest_reviews(db):
         review = json.loads(raw)
         checks = review['checks']
         sections = {
-            kind: (review['summary'], review['basis'],
-                   [c.copy() for c in checks if c['scope'] in (kind, 'plan')])
-            for kind in ('rules', 'committee')
+            'rules': [c.copy() for c in checks if c['scope'] == 'rules'],
+            'committee': (review['summary'], review['basis'],
+                          [c.copy() for c in checks if c['scope'] in ('committee', 'plan')]),
         }
         section_dates = {}
         for kind, section in sections.items():
             key = (branch, kind)
-            section_dates[kind] = (latest[branch]['sectionUpdatedAt'][kind]
-                                   if previous_sections.get(key) == section else stamp)
+            if key in previous_sections and previous_sections[key] == section:
+                section_dates[kind] = latest[branch]['sectionUpdatedAt'][kind]
+            else:
+                section_dates[kind] = stamp if section or key in previous_sections else None
             previous_sections[key] = section
         previous = check_dates.get(branch, {})
         current = {}

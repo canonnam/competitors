@@ -100,14 +100,16 @@ class GovernanceTests(unittest.TestCase):
         committee = dict(rule, scope='committee', title='회의록')
         body = {'branch':'anyang', 'expectedRevision':0, 'basis':'공통 기준', 'summary':'검토', 'checks':[rule, committee]}
         lib.save_review(body)
-        revised = dict(body, expectedRevision=1, checks=[rule, dict(committee, detail='변경')])
+        revised = dict(body, expectedRevision=1, summary='전출금 요약', basis='원장',
+                       checks=[rule, dict(committee, detail='변경'),
+                               dict(rule, scope='plan', title='사업계획 대조')])
         lib.save_review(revised)
         self.assertTrue(lib.save_review(revised)['duplicate'])
         with closing(lib.connect()) as db, db:
             db.executemany('UPDATE reviews SET created_at=? WHERE revision=?', [(old, 1), (today, 2)])
         review, = lib.report()['reviews']
         self.assertEqual(review['sectionUpdatedAt'], {'rules':old, 'committee':today})
-        self.assertEqual([c['updatedAt'] for c in review['checks']], [old, today])
+        self.assertEqual([c['updatedAt'] for c in review['checks']], [old, today, today])
         with patch.object(card_updates, 'read_json', return_value={}):
             marks = card_updates.recent(Path(self.temp.name), datetime.fromisoformat(today))
             self.assertIn('operating-committee', marks)

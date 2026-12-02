@@ -70,6 +70,14 @@ for (const [name, kind] of Object.entries(libraries)) {
       sectionUpdatedAt:{committee:today, rules:yesterday}, checks:[yesterday,today].map((updatedAt, index) => ({
         scope:'committee', title:'확인 ' + index, detail:'근거', status:'review', updatedAt
       }))};
+    if (kind === 'rules') {
+      review.summary = '운영위원회 전출금 요약';
+      review.basis = '회계 원장';
+      review.checks.push(
+        {scope:'rules', title:'경조사 의결서', detail:'회의일과 서명', status:'review', updatedAt:yesterday},
+        {scope:'plan', title:'사업계획 전출금', detail:'원장 대조', status:'review', updatedAt:today}
+      );
+    }
     const w = await page(t, name, ['news-badge.js', 'navigation.js', 'governance-library.js', 'business-plan-library.js'],
       {documents, reviews:[review]});
     const doc = w.document;
@@ -78,7 +86,13 @@ for (const [name, kind] of Object.entries(libraries)) {
     const marks = selector => doc.querySelectorAll(selector + ' [data-kb-updated="' + name + '"]:not([hidden])');
     assert.ok(marks('#kb-navigation').length);
     assert.equal(marks('[data-kb-feature-links]').length, 1);
-    if (kind === 'rules') assert.equal(doc.querySelectorAll('#gl-review [data-news-day]').length, 0);
+    if (kind === 'rules') {
+      const reviewBlock = doc.querySelector('#gl-review');
+      assert.equal(reviewBlock.querySelectorAll('[data-news-day]').length, 0);
+      assert.equal(reviewBlock.querySelector('h2').textContent, '운영규정 확인 필요 1건');
+      assert.equal(reviewBlock.querySelector('summary').textContent, '확인 필요 · 경조사 의결서');
+      assert.doesNotMatch(reviewBlock.textContent, /전출금|회계 원장/);
+    }
     if (kind === 'committee') {
       assert.equal(doc.querySelectorAll('#gl-review h2 [data-news-day]').length, 1);
       assert.equal(doc.querySelector('#gl-review h3 [data-news-day]').parentNode.textContent, '확인 1 N');

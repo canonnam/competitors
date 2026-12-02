@@ -20,9 +20,23 @@
    const evidence=(c)=>{const details=node('details','gl-evidence');details.append(node('summary','','금액·근거 보기'),node('p','',c.detail));
     const refs=(c.documentIds||[]).map(id=>documents.find(d=>d.id===id&&d.branch===branch)).filter(Boolean);
     if(refs.length){const links=node('div','bp-actions');for(const d of refs){const a=node('a','ui-button',d.title+' 원본');a.href=d.downloadUrl;a.download=d.filename;links.append(a);}details.append(links);}return details;};
-   if(kind!=='committee'){
-    block.append(marked('h2','','문서 대조 결과',r.sectionUpdatedAt?.[kind]),node('p','',r.summary),node('p','bp-meta',r.basis));
-    for(const c of r.checks.filter(c=>c.scope===kind||c.scope==='plan')){const details=node('details','');const summary=marked('summary','',(c.status==='review'?'확인 필요 · ':'대조됨 · ')+c.title,c.updatedAt);summary.dataset.status=c.status;details.append(summary,node('p','',c.detail));block.append(details);}
+   if(kind==='rules'){
+    const checks=reviewItems(r,kind,year);
+    if(!checks.length){block.hidden=true;return;}
+    const pending=checks.filter(c=>c.status==='review');
+    block.append(marked('h2','','운영규정 확인 필요 '+pending.length+'건',r.sectionUpdatedAt?.rules));
+    for(const c of [...pending,...checks.filter(c=>c.status==='matched')]){
+     const details=node('details','');
+     const summary=marked('summary','',(c.status==='review'?'확인 필요 · ':'대조됨 · ')+c.title,c.updatedAt);
+     summary.dataset.status=c.status;
+     details.append(summary,node('p','',c.detail));
+     block.append(details);
+    }
+    if(r.sectionUpdatedAt?.rules){
+     const stamp=new Date(r.sectionUpdatedAt.rules).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'});
+     block.append(node('p','bp-meta','운영규정 검토 '+stamp));
+    }
+    return;
    }else{
     const checks=reviewItems(r,kind,year),pending=checks.filter(c=>c.status==='review'),matched=checks.filter(c=>c.status==='matched');
     block.append(marked('h2','','확인할 사항 '+pending.length+'건',r.sectionUpdatedAt?.[kind]),node('p','bp-meta',branches[branch]+' · '+(year==='all'?'전체 연도':year+'년')+' · 연도 공통 항목 포함'));if(year==='all')block.append(node('p','',r.summary));block.append(node('p','bp-meta',r.basis));
