@@ -1,6 +1,123 @@
 {
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "ideas": [
+    {
+      "id": "kimchi-guardian-party",
+      "updated": "2026-12-02",
+      "title": "김장·수육 파티",
+      "summary": "어르신이 직접 김치를 담그고 수육을 나누거나, 지역 단체·보호자·봉사자를 초청해 김장 일손을 받는 행사 아이디어",
+      "tags": [
+        "프로그램",
+        "가족소통"
+      ],
+      "articles": [
+        {
+          "title": "한국자유총연맹 칠곡군지회…연꽃피는집 노인요양원 김장봉사활동",
+          "source": "매일신문",
+          "date": "2026-12-01",
+          "url": "https://www.imaeil.com/page/view/2026120108393709263",
+          "verified": "ok"
+        },
+        {
+          "title": "사회봉사 국민공모제로 요양원 김장 일손을 지원한 보도",
+          "source": "매일신문",
+          "date": "2026-11-25",
+          "url": "https://www.imaeil.com/page/view/2026112416414823115",
+          "verified": "ok"
+        },
+        {
+          "title": "청주시노인종합복지관, 어르신과 함께하는 사랑의 김장 나눔행사 진행",
+          "source": "청주일보",
+          "date": "2026-11-18",
+          "url": "http://www.cj-ilbo.com/news/articleView.html?idxno=1187495",
+          "verified": "ok"
+        },
+        {
+          "title": "간호전문한결요양원 특별 프로그램 지원 자원봉사자 모집",
+          "source": "러뷰",
+          "date": "2026-11-11",
+          "url": "https://www.lovu.co.kr/detail.html?id=1365_3537887",
+          "verified": "ok"
+        },
+        {
+          "title": "동행재활요양병원 김장데이 봉사자 모집",
+          "source": "러뷰",
+          "date": "2026-11-11",
+          "url": "https://www.lovu.co.kr/detail.html?id=1365_3546294",
+          "verified": "ok"
+        },
+        {
+          "title": "청주보호관찰소, 시온요양원 김장 350포기 일손 지원",
+          "source": "동양일보",
+          "date": "2026-11-10",
+          "url": "https://www.dynews.co.kr/news/articleView.html?idxno=873438",
+          "verified": "ok"
+        },
+        {
+          "title": "영동보호관찰소, 지역 어르신 위한 따뜻한 김장봉사",
+          "source": "에이타임즈",
+          "date": "2026-11-10",
+          "url": "http://m.atimes.kr/news/articleView.html?idxno=89951",
+          "verified": "ok"
+        },
+        {
+          "title": "대전 골든메디컬케어, 어르신 위한 '2026 아삭아삭 김장 담그기' 행사 개최",
+          "source": "e-빠른뉴스",
+          "date": "2026-11-09",
+          "url": "http://www.e-fastnews.com/news/articleView.html?idxno=33610",
+          "verified": "ok"
+        },
+        {
+          "title": "슬슬 김장 얘기가 나오기 시작했네요...",
+          "source": "케어런츠",
+          "date": "2026-11-02",
+          "url": "https://carents.co.kr/freeBoardView?freeboard_id=2478",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-01"
+    },
+    {
+      "id": "emergency-protocol-page",
+      "updated": "2026-12-02",
+      "title": "응급 시 이렇게",
+      "summary": "응급 때 조치, 보호자 통지, 기록 순서를 홈에 사실대로 올리는 안내. 진료·입원 조치와 통지·기록 위반 제재안은 발의된 상태이며 통과된 의무로 쓰지 않는다",
+      "tags": [
+        "홍보",
+        "가족소통"
+      ],
+      "articles": [
+        {
+          "title": "요양시설 응급 조치 의무 강화…장기요양법 개정안 발의",
+          "source": "간호사신문",
+          "date": "2026-12-01",
+          "url": "https://www.nursenews.co.kr/news/articleView.html?idxno=47870",
+          "verified": "ok"
+        },
+        {
+          "title": "장기요양기관, 응급 땐 진료·입원 조치 의무화…제35조의6 신설안",
+          "source": "시사매거진",
+          "date": "2026-11-14",
+          "url": "https://www.sisamagazine.co.kr/article/1000000000793",
+          "verified": "ok"
+        },
+        {
+          "title": "시흥시의회 응급상황 대응 간담회",
+          "source": "중앙뉴스타임스",
+          "date": "2026-10-22",
+          "url": "https://www.jnewstimes.com/news/article.html?no=765869",
+          "verified": "ok"
+        },
+        {
+          "title": "KB광교빌리지 현장기사 응급·병원 연계",
+          "source": "데일리안",
+          "date": "2026-10-20",
+          "url": "https://www.dailian.co.kr/news/view/1703262",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-01"
+    },
     {
       "id": "newsletter-program-board",
       "updated": "2026-12-01",
@@ -297,68 +414,6 @@
           "source": "투데이경제",
           "date": "2026-11-24",
           "url": "https://www.tookyung.com/news/articleView.html?idxno=758989",
-          "verified": "ok"
-        }
-      ],
-      "last_date": "2026-11-25"
-    },
-    {
-      "id": "kimchi-guardian-party",
-      "updated": "2026-11-26",
-      "title": "김장·수육 파티",
-      "summary": "어르신이 직접 김치를 담그고 수육을 나누거나, 사회봉사 국민공모제를 신청해 김장 일손을 받는 행사 아이디어",
-      "tags": [
-        "프로그램",
-        "가족소통"
-      ],
-      "articles": [
-        {
-          "title": "사회봉사 국민공모제로 요양원 김장 일손을 지원한 보도",
-          "source": "매일신문",
-          "date": "2026-11-25",
-          "url": "https://www.imaeil.com/page/view/2026112416414823115",
-          "verified": "ok"
-        },
-        {
-          "title": "청주시노인종합복지관, 어르신과 함께하는 사랑의 김장 나눔행사 진행",
-          "source": "청주일보",
-          "date": "2026-11-18",
-          "url": "http://www.cj-ilbo.com/news/articleView.html?idxno=1187495",
-          "verified": "ok"
-        },
-        {
-          "title": "간호전문한결요양원 특별 프로그램 지원 자원봉사자 모집",
-          "source": "러뷰",
-          "date": "2026-11-11",
-          "url": "https://www.lovu.co.kr/detail.html?id=1365_3537887",
-          "verified": "ok"
-        },
-        {
-          "title": "동행재활요양병원 김장데이 봉사자 모집",
-          "source": "러뷰",
-          "date": "2026-11-11",
-          "url": "https://www.lovu.co.kr/detail.html?id=1365_3546294",
-          "verified": "ok"
-        },
-        {
-          "title": "청주보호관찰소, 시온요양원 김장 350포기 일손 지원",
-          "source": "동양일보",
-          "date": "2026-11-10",
-          "url": "https://www.dynews.co.kr/news/articleView.html?idxno=873438",
-          "verified": "ok"
-        },
-        {
-          "title": "영동보호관찰소, 지역 어르신 위한 따뜻한 김장봉사",
-          "source": "에이타임즈",
-          "date": "2026-11-10",
-          "url": "http://m.atimes.kr/news/articleView.html?idxno=89951",
-          "verified": "ok"
-        },
-        {
-          "title": "슬슬 김장 얘기가 나오기 시작했네요...",
-          "source": "케어런츠",
-          "date": "2026-11-02",
-          "url": "https://carents.co.kr/freeBoardView?freeboard_id=2478",
           "verified": "ok"
         }
       ],
@@ -835,40 +890,6 @@
       "last_date": "2026-11-15"
     },
     {
-      "id": "emergency-protocol-page",
-      "updated": "2026-11-16",
-      "title": "응급 시 이렇게",
-      "summary": "응급 때 연락·이송·병원 동행 순서를 홈에 사실대로 올리는 안내. 진료·입원 조치를 두는 제35조의6 신설안은 발의된 상태이며 통과된 의무로 쓰지 않는다",
-      "tags": [
-        "홍보",
-        "가족소통"
-      ],
-      "articles": [
-        {
-          "title": "장기요양기관, 응급 땐 진료·입원 조치 의무화…제35조의6 신설안",
-          "source": "시사매거진",
-          "date": "2026-11-14",
-          "url": "https://www.sisamagazine.co.kr/article/1000000000793",
-          "verified": "ok"
-        },
-        {
-          "title": "시흥시의회 응급상황 대응 간담회",
-          "source": "중앙뉴스타임스",
-          "date": "2026-10-22",
-          "url": "https://www.jnewstimes.com/news/article.html?no=765869",
-          "verified": "ok"
-        },
-        {
-          "title": "KB광교빌리지 현장기사 응급·병원 연계",
-          "source": "데일리안",
-          "date": "2026-10-20",
-          "url": "https://www.dailian.co.kr/news/view/1703262",
-          "verified": "ok"
-        }
-      ],
-      "last_date": "2026-11-14"
-    },
-    {
       "id": "contact-concern-notice",
       "updated": "2026-11-16",
       "title": "접촉 우려 안내",
@@ -1016,6 +1037,26 @@
           "source": "행복다인요양원",
           "date": "2026-11-11",
           "url": "http://www.happydain.kr/bbs/board.php?bo_table=notice&wr_id=1745",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-11-11"
+    },
+    {
+      "id": "yearend-volunteer-call",
+      "updated": "2026-12-02",
+      "title": "송년 봉사 모집",
+      "summary": "송년행사 보조로 주차 안내, 사진, 음향, 인형탈을 자원봉사 공고로 모집하는 아이디어",
+      "tags": [
+        "프로그램",
+        "가족소통"
+      ],
+      "articles": [
+        {
+          "title": "송년행사 행사보조모집",
+          "source": "러뷰",
+          "date": "2026-11-11",
+          "url": "https://www.lovu.co.kr/detail.html?id=vms_524493",
           "verified": "ok"
         }
       ],
