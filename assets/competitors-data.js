@@ -1828,6 +1828,64 @@ Object.assign(price50, {
   }
 });
 
+d.caredoc.updatedAt = '2026-12-02';
+d.caredoc.sources = [['케어닥 회사', 'https://company.caredoc.kr'], ['한국경제 · 2026-12-01', 'https://www.hankyung.com/article/202612011737i']];
+d.caredoc.facts.find(([label]) => label === '대표/위치')[1] = '한국경제 2026-12-01은 대표 박재병. 주소는 이 기사에 없음';
+d.caredoc.facts.push(
+  ['스케일업 팁스', '한국경제 입력 2026-12-01. 케어닥이 중기부 스케일업 팁스에 선정됐다고 1일 밝혔다. 총 30억원. 연구는 지난달부터 2029년 10월까지 3년. 기사일 기준 지난달은 2026년 11월. 과제명은 진료정보 자동해석 기반 시니어 통합돌봄 니즈 예측 및 돌봄 전주기 지능화 AI 플랫폼 개발'],
+  ['투자 문장', '기사는 운영사인 iM투자파트너스로부터 투자를 받았고, 간병보험 솔루션 케어인슈어런스를 만든 경험도 선정에 영향을 줬다고 적는다. 팁스의 운영사는 추천 투자사를 뜻할 수 있어 케어닥 법인명을 iM으로 바꾸지 않음'],
+  ['개발 계획', '진료비 영수증·진단서를 AI가 해석해 진단명·처치·약물을 표준코드로 정리하고, 돌봄 유형과 수준을 예측하며 간병 신청서를 자동 작성하는 내용이다. 돌봄 중 이상 징후 감지와 간병인 업무 지원도 개발한다. 간호사 등 전문가가 최종 검수. 의료정보 비식별화. 병원·보험사·지자체가 함께 쓰는 플랫폼. 퇴원 후 상태를 봐 재입원을 낮추는 확장도 계획. 이미 서비스 중이라는 문장은 없다'],
+  ['회사 설명', '누적 돌봄 환자 61만 명, 제휴병원 170곳 이상의 운영 데이터를 개발에 쓴다. 돌봄 수요 분류는 돌봄통합지원법의 국가 통합판정 체계에 맞춰 설계한다. 간병인 매칭에서 방문요양·주간보호·시니어 하우징으로 넓혀 왔다고 기사가 적는다'],
+  ['기능 확인일', '2026-12-02 · 한국경제. 기존 회사 페이지 확인일과 구분']
+);
+d.caredoc.note += ' 2026-12-01 한국경제의 AI 해석·신청서·이상 징후는 3년 연구 과제이지 지금 화면에서 확인한 기능이 아니다. 61만 명·170곳은 회사 설명이다. 분석(공급사 주장 아님): 케어닥은 입소 전·퇴원 후 니즈 예측과 의료서류 해석을 개발한다. 더비다는 입소 상담·초기 욕구사정에서 의료서류 해석을 검토할 수 있다.';
+
+d.junctionmed.updatedAt = '2026-12-02';
+d.junctionmed.sources.push(['아시아헤럴드 · 2026-12-02', 'https://www.asiaherald.co.kr/news/articleView.html?idxno=28070']);
+d.junctionmed.facts.find(([label]) => label === '운영사')[1] = '㈜정션메드. 아시아헤럴드 2026-12-02는 대표 박지민, 2022년 2월 설립. 신성델타테크 로봇센터는 협력사';
+d.junctionmed.facts.push(
+  ['케어,원 기록', '2026-12-02 기사. 버튼으로 어르신 대화를 녹음하면 기관 양식의 기록·보고서 초안을 만든다. 건강·복약·거동·감정·서비스 5개 분야. 관리자 승인 후 보호자와 기관에 전달. 끊겨도 최대 2시간 30분 녹음, 업로드 실패 파일은 72시간 안 복구라고 적는다'],
+  ['시험 수치', '기사는 KOLAS 공인 재단법인 키엘연구원 시험에서 어르신 음성인식이 자유발화 99%, 지정발화 100%, 개체명 인식 99%였다고 전한다. 성적서 원문은 열지 않음'],
+  ['회사 집계', '새 기관 세팅 5분. 월 리포트는 앞부분에서 1년 사이 38건에서 847건, 뒷부분에서 2026년 10월 한 달 6개 기관 847건. 두 문장을 하나로 합치지 않음. 등록 기관 4곳→14곳, 대상자 63명→445명, 수집 시간 33% 감소·수집률 50% 증가·기록 부담 59% 감소도 회사 비교'],
+  ['다른 소식', '2026년 6월 복지부 AX-Sprint 선정, 전국 17개 기관 실증. 케어봄은 2026년 4월 조달청 혁신제품. 2026년 10월 신성델타테크와 로봇 연동을 구현 중이라고 적는다. 2026~2028년 약 20억·70억·140억은 내부 목표이지 실적이 아니다'],
+  ['기능 확인일', '2026-12-02 · 아시아헤럴드. 협약 기사는 2026-10-19']
+);
+d.junctionmed.note += ' 2026-12-02 기사의 99%와 38건→847건, 5분 세팅은 기사에 적힌 시험·회사 집계다. 분석(공급사 주장 아님): 사투리·흐린 발음과 기관별 양식은 더비다 음성 기록을 설계할 때 기준선으로 볼 수 있다. 로봇 연동은 구현 중이라고 기사가 적는다.';
+
+Object.assign(d, {
+  carenote: {
+    n: '케어노트',
+    type: '음성 AI · 간호 기록',
+    src: '머니투데이 · 2026-12-01',
+    url: 'https://www.mt.co.kr/industry/2026/12/01/2026113015342889870',
+    sources: [['머니투데이 · 2026-12-01', 'https://www.mt.co.kr/industry/2026/12/01/2026113015342889870']],
+    screenshot: null,
+    updatedAt: '2026-12-02',
+    facts: [
+      ['운영', '케어마인더. 기사는 대표 강준구. 기자 메일은 적지 않음'],
+      ['형태', '간호사·의료진용 음성 차팅 앱. 회사가 1일 밝혔고, 기사 시각은 2026-12-01. 지난 8월 출시라고 하므로 2026년 8월. 병동 라운딩, 처치 후 기록, 교대 인수인계'],
+      ['기능', '대화·처치·관찰을 녹음하고 서식을 고르면 AI가 초안을 만든다. SOAP·DAR 간호기록, PASS-BAR 인수인계. 원문과 녹음을 대조해 고친다. 의료용어·약어 설명. 비밀번호 링크나 QR로 PC에서 본다. 검토한 기록은 병원 EMR에 복사해 붙인다. 자동 연동 문장은 없다'],
+      ['시범', '분당서울대학교병원 IRB 승인. 국립재활원 스마트돌봄스페이스는 시범 적용을 진행하게 됐다고 적는다. 대구보훈병원은 의료진용 시범 적용 중'],
+      ['고객수', '미확인'],
+      ['출시일', '2026년 8월이라고 회사가 밝혔다. 1일은 확대 발표일'],
+      ['직영 기관 운영', '확인 필요'],
+      ['기능 확인일', '2026-12-02 · 머니투데이']
+    ],
+    note: '간호 기록 앱이다. ERP가 아니다. 분석(공급사 주장 아님): EMR에는 복사해 붙인다. 더비다는 간호일지·인수인계에 음성 입력을 두고 시스템 안에 바로 저장하는 쪽으로 구분할 수 있다.'
+  }
+});
+Object.assign(price50, {
+  carenote: {
+    m: '50인 요금 없음',
+    o: '기사에 이용 요금이 없다',
+    u: '간호사·의료진 기록 앱. 기관 50인 월 요금이 아님',
+    b: '공개 단가가 없어 계산하지 않음',
+    v: '머니투데이 확인 · 요금 미공개',
+    s: 'https://www.mt.co.kr/industry/2026/12/01/2026113015342889870',
+    checked: '2026-12-02'
+  }
+});
+
 const functionShots={ecm:['ecm.png','EcM Web 업무관리 화면'],angel:['angel.png','CMS 자동이체 기능 소개 화면'],planner:['planner.png','AI 급여제공계획서 작성 화면'],maeum:['maeum.png','마음손ERP 대시보드 화면'],yoyangsys:['yoyangsys.png','요양시스 서비스 기능 화면'],hyodol:['hyodol.png','효돌 기관용 모니터링 시스템 화면'],happy:['happy.png','행복커넥트 관리자 관제 시스템 화면'],skt:['skt.jpg','누구 오팔 이용 통계 기능 화면'],caredoc:['caredoc.png','SHOS 경영 관리 기능 화면']};
 
 Object.entries(d).forEach(([key,value])=>{if(value.screenshot!==null)value.screenshot=`/assets/screenshots/${key}.png`;value.price50=price50[key];value.facts.push(['가격',value.price50.m+' · '+value.price50.u]);if(functionShots[key]){value.functionShot=`/assets/function-screens/${functionShots[key][0]}`;value.functionShotTitle=functionShots[key][1];value.functionShotSource=value.url}});
@@ -1888,7 +1946,8 @@ const institutionResearch = {
   argos: [['facility','daycare','homecare','visiting'], '제품 페이지는 요양시설, 주야간보호, 방문요양·목욕·간호를 나눈다. 요양병원은 파트너 이름에만 있어 지원 유형으로 넣지 않는다.', [['아르고스케어','http://www.esct.co.kr/argos2/index.php']]],
   ansimi: [['unknown'], '요양보호사 교육 챗봇이다. 기관 급여 유형을 지원한다고 기사가 적지 않는다.', [['여성경제신문 · 2026-11-26','https://www.womaneconomy.co.kr/news/articleView.html?idxno=261599']]],
   careguide: [['unknown'], '기사는 돌봄 종사자와 기관을 적고 한국 급여 유형은 나누지 않는다. 일본 협의 대상은 방문개호기관이다.', [['전자신문 · 2026-11-30','https://www.etnews.com/20261130000039']]],
-  caredosa: [['homecare'], '지금 기능은 요양보호사 요양일지를 공단 앱에 복사하는 장기요양 기록이다. 요양시설 매칭은 준비 중이라 시설 제품으로 넣지 않는다.', [['케어도사','https://caredosa.com/']]]
+  caredosa: [['homecare'], '지금 기능은 요양보호사 요양일지를 공단 앱에 복사하는 장기요양 기록이다. 요양시설 매칭은 준비 중이라 시설 제품으로 넣지 않는다.', [['케어도사','https://caredosa.com/']]],
+  carenote: [['hospital'], '머니투데이는 국립재활원 스마트돌봄스페이스와 대구보훈병원 시범이다. 요양원 전용이라고 적지 않는다.', [['머니투데이 · 2026-12-01','https://www.mt.co.kr/industry/2026/12/01/2026113015342889870']]]
 };
 Object.entries(d).forEach(([key, item]) => {
   const [institutions, note, sources] = institutionResearch[key];
@@ -1915,5 +1974,8 @@ d.argos.institutionEvidence.checked = '2026-11-30';
 d.ansimi.institutionEvidence.checked = '2026-11-30';
 d.careguide.institutionEvidence.checked = '2026-12-01';
 d.caredosa.institutionEvidence.checked = '2026-12-01';
+d.caredoc.institutionEvidence.checked = '2026-12-02';
+d.junctionmed.institutionEvidence.checked = '2026-12-02';
+d.carenote.institutionEvidence.checked = '2026-12-02';
 window.competitorInstitutionTypes = institutionTypes;
 window.competitorData = d;

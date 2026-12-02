@@ -25,6 +25,7 @@
   {"id":"ansimi","name":"안심이","query":"(\"안심이\" OR \"한국안전돌봄협회\") (요양 OR 챗봇)","aliases":["안심이","한국안전돌봄협회"],"context":["요양","챗봇","교육"]},
   {"id":"careguide","name":"케어가이드","query":"(\"케어가이드\" OR \"그린엉클스\") (돌봄 OR 요양)","aliases":["케어가이드","그린엉클스"],"context":["돌봄","요양","기록"]},
   {"id":"caredosa","name":"케어도사","query":"(\"케어도사\" OR \"CAREDOSA\") (요양 OR 일지)","aliases":["케어도사","CAREDOSA"],"context":["요양","일지","음성"]},
+  {"id":"carenote","name":"케어노트","query":"(\"케어노트\" OR \"케어마인더\" OR \"CareNote\") (간호 OR 돌봄)","aliases":["케어노트","케어마인더","CareNote"],"context":["간호","돌봄","음성"]},
   {"id":"bokdori","name":"복도리 케어 (복케어)","query":"(\"복도리\" OR \"복케어\" OR \"텀브샤인\") (요양 OR 돌봄 OR 센서)","aliases":["복도리","복케어","텀브샤인"],"context":["요양","돌봄","센서","낙상"]},
   {"id":"dolbom","name":"슬기로운 돌봄생활","query":"(\"슬기로운 돌봄생활\" OR \"티에프네트웍스\" OR \"TF네트웍스\") (돌봄 OR 요양 OR 기록)","aliases":["슬기로운 돌봄생활","티에프네트웍스"],"context":["돌봄","요양","기록","평가"]},
   {"id":"carebridge","name":"돌봄다리","query":"(\"돌봄다리\" OR \"돌봄테크\") (요양 OR 매칭 OR 재가)","aliases":["돌봄다리","돌봄테크"],"context":["요양","매칭","재가"]},

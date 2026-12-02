@@ -43,6 +43,7 @@ ALIASES = {"easy": ["이지케어", "이지엠소프트"], "carefor": ["케어�
            "ansimi": ["안심이", "한국안전돌봄협회"],
            "careguide": ["케어가이드", "그린엉클스", "CareGuide"],
            "caredosa": ["케어도사", "CAREDOSA"],
+           "carenote": ["케어노트", "CareNote", "케어마인더"],
            "bokdori": ["복도리", "복케어", "복도리 케어", "복도리 센스", "텀브샤인"],
            "dolbom": ["슬기로운 돌봄생활", "돌봄생활", "티에프네트웍스", "TF네트웍스", "TFNetworks"],
            "carebridge": ["돌봄다리", "돌봄테크"],
