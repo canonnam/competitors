@@ -34,9 +34,9 @@
       ['차입 관련 수입', totalIncome, `유형별 합계 · ${number(count)}건`],
       ['원금상환 지출', principalExpense, '원금상환 계정·분류 합계'],
       ['차입·상환 순액', net, `${rangeLabel()} 현금흐름 누계`],
-      ['현재 원금 잔액', null, '기초 원금 잔액 자료 미제공']
+      ['차입 관련 지출', sum(allDetails, item => item.expense || 0), '현금출납부 유형별 지출 합계']
     ];
-    $('kpis').innerHTML = values.map(([label, value, note]) => `<article class="kpi loan-kpi"><span class="kpi-label">${label}</span><strong class="${value === null ? 'loan-balance-unknown' : 'loan-net'}" ${value === null ? '' : `title="${exact(value)}"`}>${value === null ? '별도 자료 필요' : money(value)}</strong><small>${note}</small></article>`).join('');
+    $('kpis').innerHTML = values.map(([label, value, note]) => `<article class="kpi loan-kpi"><span class="kpi-label">${label}</span><strong class="loan-net" title="${exact(value)}">${money(value)}</strong><small>${note}</small></article>`).join('');
   }
 
   function branchTotals(branch) {
@@ -55,7 +55,7 @@
     $('branches').innerHTML = report.branches.map(branch => {
       const totals = branchTotals(branch);
       const id = ['anyang','incheon'].includes(branch.id) ? branch.id : '';
-      return `<article class="branch-card loan-branch-card ${id}"><div class="card-heading"><h3 class="location"><i class="${id}" aria-hidden="true"></i>${esc(branch.name)}</h3><span class="badge">${number(totals.count)}건</span></div><div class="mini-stats"><div><span>차입 관련 수입</span><strong title="${exact(totals.borrowingIncome)}">${money(totals.borrowingIncome)}</strong></div><div><span>원금상환 지출</span><strong title="${exact(totals.principalExpense)}">${money(totals.principalExpense)}</strong></div><div><span>차입·상환 순액</span><strong class="loan-net" title="${exact(totals.net)}">${signedMoney(totals.net)}</strong></div></div><p class="loan-summary-note">${totals.months.length ? `${totals.months[0].month} ~ ${totals.months.at(-1).month} 집계 · 현재 원금 잔액은 별도 자료가 필요합니다.` : '이 기간의 자료가 없습니다.'}</p></article>`;
+      return `<article class="branch-card loan-branch-card ${id}"><div class="card-heading"><h3 class="location"><i class="${id}" aria-hidden="true"></i>${esc(branch.name)}</h3><span class="badge">${number(totals.count)}건</span></div><div class="mini-stats"><div><span>차입 관련 수입</span><strong title="${exact(totals.borrowingIncome)}">${money(totals.borrowingIncome)}</strong></div><div><span>원금상환 지출</span><strong title="${exact(totals.principalExpense)}">${money(totals.principalExpense)}</strong></div><div><span>차입·상환 순액</span><strong class="loan-net" title="${exact(totals.net)}">${signedMoney(totals.net)}</strong></div></div><p class="loan-summary-note">${totals.months.length ? `${totals.months[0].month} ~ ${totals.months.at(-1).month} 현금출납부 집계` : '이 기간의 자료가 없습니다.'}</p></article>`;
     }).join('');
   }
 

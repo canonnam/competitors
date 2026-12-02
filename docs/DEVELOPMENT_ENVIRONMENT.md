@@ -262,3 +262,9 @@ python -m unittest test_static_pages.py test_card_knowledge.py
 ## 감염병 지침 자료함 (2026-12-01)
 
 `kind/role=infection`을 기존 governance-library에 추가한다. 연간 관리 구분은 `ANNUAL_KINDS`로 공유하고, 서버가 `annual-infection-{year}`로 지점·연도별 이력을 구분한다. 안전계획 식별자와 기존 DB·인증·업로드 제한은 유지한다. 별도 패키지·환경 변수는 없다.
+
+### 차입금 원금 대조 자료
+
+`GET|HEAD /api/borrowing-balances`는 공통 로그인 후 영구 볼륨의 `/data/borrowing-balances.json`을 읽는다. 개발용 기본 경로는 `.local/borrowing-balances.json`이며 `BORROWING_BALANCES_PATH`로 바꿀 수 있다. 원본 증빙과 실제 스냅샷은 Git 밖에 보관한다. 대조본을 갱신할 때는 이전 보관본과 지점별 소계를 대조하고, 같은 볼륨에 임시 파일을 쓴 다음 원자적으로 교체한다.
+
+`asOf`는 거래 기준일이다. 지점의 `loans`에서 `include`가 참인 행만 차입 원금에서 연결한 원금상환액을 차감해 소계에 넣는다. 미확인 차입 원금은 null이다. `updatedAt`은 항목별 게시 또는 수정일이다. 시설의 법인 송금과 은행의 원금 납입을 구분한다. 스냅샷 조회 실패와 현금출납부 조회 실패는 각각의 영역에서 재시도한다.

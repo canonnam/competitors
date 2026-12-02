@@ -7,6 +7,7 @@ import sqlite3
 
 import agency_news
 import bank_transactions
+import borrowing_balances
 import business_plan_library
 import governance_library
 import claim_check
@@ -141,6 +142,13 @@ def recent(root, now=None):
         keep('operating-costs', operating_at)
         keep('borrowing-status', operating_at)
     except (OSError, ValueError, AttributeError):
+        pass
+
+    try:
+        for branch in borrowing_balances.read_snapshot()['branches']:
+            for loan in branch['loans']:
+                keep('borrowing-status', loan.get('updatedAt'))
+    except (OSError, ValueError, KeyError, TypeError):
         pass
 
     review_db = governance_library.db_path()

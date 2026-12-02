@@ -24,6 +24,7 @@ import resident_movement
 import recipient_history
 import bank_transactions
 import card_updates
+import borrowing_balances
 import erp_longterm_verification
 import governance_library
 import business_plan_library
@@ -133,6 +134,8 @@ class App(SimpleHTTPRequestHandler):
         if urllib.parse.urlsplit(self.path).path == '/api/card-updates':
             support_applications.send_json(self, 200, {'updatedAt': card_updates.recent(ROOT)})
             return
+        if borrowing_balances.handle(self, 'GET'):
+            return
         if erp_longterm_verification.handle(self, 'GET'):
             return
         if clarity_report.handle(self, 'GET'):
@@ -196,6 +199,8 @@ class App(SimpleHTTPRequestHandler):
             return
         if urllib.parse.urlsplit(self.path).path == '/api/card-updates':
             support_applications.send_json(self, 200, {'updatedAt': card_updates.recent(ROOT)}, head=True)
+            return
+        if borrowing_balances.handle(self, 'HEAD'):
             return
         if erp_longterm_verification.handle(self, 'HEAD'):
             return

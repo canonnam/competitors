@@ -29,6 +29,7 @@
     {id:'claim-check', category:'operations', title:'지점별 청구 점검', description:'급여 청구 여부와 처리상태 확인', keywords:'공단 장기근속장려금 접수 안양 인천'},
     {id:'erp-longterm-verification', category:'evaluation', title:'ERP와 롱텀보고 검증', description:'케어포·공단 월별 점검 현황과 지적사항', keywords:'안양점 인천점 장기요양 점검 평가 입퇴소 외박 근무 기타자료 프로그램'},
     {id:'budget-library', category:'evaluation', title:'예산서', description:'지점·연도별 세입·세출 예산서와 차년도 예산안', keywords:'인천점 안양점 예산 예산서 예산안 추경 본예산 세입 세출 엑셀 XLSX'},
+    {id:'borrowing-status', category:'evaluation', title:'차입금 현황', description:'지점별 차입 원금·상환액·잔액과 차입처별 대조 근거', keywords:'차입 대출 금융기관차입금 기타차입금 원금상환 원금상환금 대여 상환 회계 자금흐름 개인차입 법인차입 금융차입 잔액'},
     {id:'business-plan-library', category:'evaluation', title:'사업계획서·사업평가서', description:'지점·연도별 계획과 연간 평가, 원본·수정 이력 관리', keywords:'인천점 안양점 사업계획 사업평가 평가서 연간 계획서 HWP 한글 워드 문서 자료함'},
     {id:'operating-regulations', category:'evaluation', title:'운영규정', description:'지점별 최신 운영규정과 개정 이력', keywords:'인천점 안양점 운영규정 회의록 개정 전출금 문서 자료함'},
     {id:'infection-guidelines', category:'evaluation', title:'감염병 지침', description:'지점별 감염병 대처 지침과 개정 이력', keywords:'인천점 안양점 감염병 감염관리 코로나 독감 결핵 옴 노로바이러스 소독 지침 자료함'},
@@ -45,7 +46,6 @@
     {id:'search-visibility', category:'marketing', title:'검색노출 현황', description:'네이버·ChatGPT·Gemini 검색노출 확인', keywords:'SEO AEO GEO 안양 인천 홍보'},
     {id:'reputation-watch', category:'marketing', title:'평판 점검', description:'공개 뉴스·검색의 부정적 언급 확인', keywords:'불만 리뷰 안양 인천'},
     {id:'operating-costs', category:'operations', title:'운영비 분석', description:'지점별 월별 수입·비용과 자금 흐름', keywords:'안양 인천 손익 매출 지출 회계'},
-    {id:'borrowing-status', category:'operations', title:'차입금 현황', description:'차입금·원금상환·기타차입 거래를 지점·월별로 집계', keywords:'차입 대출 금융기관차입금 기타차입금 원금상환 원금상환금 대여 상환 회계 자금흐름'},
     {id:'nearby-facilities', category:'marketing', title:'주변 영업처 지도', description:'지점 주변 기관의 거리와 연락처', keywords:'안양 인천 요양병원 경로당 주야간보호 영업'},
     {id:'statistics', category:'research', title:'통계자료', description:'통계 문서와 표·그래프 책갈피', keywords:'입소 상담 돌봄 품질 직원 근무환경 연구'},
     {id:'trend', category:'research', title:'트렌드', description:'요양 트렌드에서 고른 시설 프로그램·홍보 아이디어', keywords:'트렌드 요양트렌드 시설아이디어 프로그램 행사 상장 가족소통'}

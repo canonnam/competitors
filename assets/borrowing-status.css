@@ -6,7 +6,6 @@
 
 .loan-kpi-grid { margin-top: 18px; }
 .loan-kpi strong { font-size: 24px; }
-.loan-kpi .loan-balance-unknown { color: var(--ui-muted, #596777); font-size: 17px; letter-spacing: 0; }
 .loan-branch-card { border-top: 3px solid var(--ui-primary, #4356ad); }
 .loan-branch-card.incheon { border-top-color: #477bc3; }
 .loan-branch-card .mini-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -27,6 +26,32 @@
   .loan-kpi:nth-child(2) { border-right: 0; }
   .loan-kpi:nth-child(-n+2) { border-bottom: 1px solid var(--ui-border, #dde3ec); }
   .loan-kpi strong { font-size: 20px; }
-  .loan-kpi .loan-balance-unknown { font-size: 15px; }
   .loan-branch-card .mini-stats strong { font-size: 14px; }
+}
+
+.principal-section { margin-top: 22px; }
+.principal-card { min-width: 0; align-self: start; }
+.principal-card .location { margin: 0 0 16px; }
+.principal-caption, .principal-label small { color: var(--ui-muted, #596777); font-size: 13px; }
+.principal-caption { margin: 0 0 4px; }
+.principal-total { display: block; font-size: clamp(22px, 3vw, 32px); font-variant-numeric: tabular-nums; }
+.principal-note, .principal-evidence { color: var(--ink); font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+.principal-note { margin: 8px 0 20px; }
+.principal-record { border-top: 1px solid var(--ui-border, #dde3ec); padding: 0; }
+.principal-record summary { cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 14px 0; align-items: center; }
+.principal-label { display: grid; gap: 4px; min-width: 0; }
+.principal-label strong::before { content: '▸ '; color: var(--ui-muted); }
+.principal-record[open] .principal-label strong::before { content: '▾ '; }
+.principal-amount { font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.principal-evidence { padding: 0 0 14px; }
+.principal-evidence p { margin: 8px 0; }
+.principal-values { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; }
+.principal-values dt { font-size: 12px; color: var(--ui-muted); }
+.principal-values dd { margin: 0; font-weight: 650; }
+.principal-payments { padding-left: 20px; margin: 8px 0; font-variant-numeric: tabular-nums; }
+.principal-review { border-left: 3px solid #95701c; padding-left: 10px; }
+.loan-flow-title { margin: 36px 0 12px; }
+@media (max-width: 480px) {
+  .principal-record summary { grid-template-columns: 1fr; }
+  .principal-amount { margin-left: 14px; }
 }

@@ -37,7 +37,7 @@ COPY liability_insurance.py liability-insurance.html /app/
 COPY resident_movement.py /app/
 COPY recipient_history.py recipient-history.html /app/
 COPY bank_transactions.py bank-transactions.html /app/
-COPY card_updates.py /app/
+COPY card_updates.py borrowing_balances.py /app/
 COPY erp_longterm_verification.py erp-longterm-verification.html /app/
 COPY business_plan_library.py business-plan-library.html governance_library.py operating-regulations.html operating-committee.html safety-plan-library.html infection-guidelines.html budget-library.html /app/
 COPY robots.txt favicon.ico /app/
