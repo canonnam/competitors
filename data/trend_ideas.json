@@ -1,6 +1,64 @@
 {
-  "updated": "2026-12-02",
+  "updated": "2026-12-03",
   "ideas": [
+    {
+      "id": "near-miss-risk-share",
+      "updated": "2026-12-03",
+      "title": "사고 직전 위험",
+      "summary": "현장점검과 디지털 기록으로 사고로 이어질 뻔한 위험을 미리 찾고, 개선 성과를 사례집과 영상으로 나눌 예정인 아이디어",
+      "tags": [
+        "홍보",
+        "가족소통"
+      ],
+      "articles": [
+        {
+          "title": "보훈공단, 사고 위험 103건 사전 발굴…예방·재활 중심 요양서비스 혁신",
+          "source": "서울경제TV",
+          "date": "2026-12-02",
+          "url": "https://www.sentv.co.kr/article/view/sentv202612020100",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-02"
+    },
+    {
+      "id": "resident-hiking-club",
+      "updated": "2026-12-03",
+      "title": "어르신 산악회",
+      "summary": "맞춤 근력 운동과 단계별 보행훈련 뒤 산 정상에 오른 과정을 영상으로 남기는 아이디어",
+      "tags": [
+        "프로그램"
+      ],
+      "articles": [
+        {
+          "title": "보훈공단, 사고 위험 103건 사전 발굴…예방·재활 중심 요양서비스 혁신",
+          "source": "서울경제TV",
+          "date": "2026-12-02",
+          "url": "https://www.sentv.co.kr/article/view/sentv202612020100",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-02"
+    },
+    {
+      "id": "admission-eol-plan",
+      "updated": "2026-12-03",
+      "title": "입소 임종 계획",
+      "summary": "입소 상담 때 치료 목표, 원하는 임종 장소, 악화 시 병원 이송 여부를 보호자와 정해 기록하는 아이디어. 의료혁신위 권고이며 지금 시행된 제도는 아니다",
+      "tags": [
+        "가족소통"
+      ],
+      "articles": [
+        {
+          "title": "요양원 임종, 입소 때부터 계획 세우라는 권고 — 의료혁신위 시설임종 권고안",
+          "source": "케어플로우",
+          "date": "2026-12-02",
+          "url": "https://xn--2o2b17vwvae7vgzh.com/news/2026-12-02-nursing-end-of-life-care-recommendation",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-02"
+    },
     {
       "id": "kimchi-guardian-party",
       "updated": "2026-12-02",
