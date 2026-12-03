@@ -123,6 +123,63 @@ class ReportTests(unittest.TestCase):
         self.assertFalse(cr.due(AT + timedelta(minutes=15)))
         self.assertTrue(cr.due(AT + timedelta(minutes=31)))
 
+    def test_zero_traffic_with_null_metrics_does_not_retry_valid_events(self):
+        def fetch(url, token, body=None):
+            if body is not None:
+                return {'query': body['query'], 'dataErrorType': 0, 'data': [{'SessionCount': 0}]}
+            return [
+                {'metricName': 'ScrollDepth', 'information': [{'averageScrollDepth': None}]},
+                {'metricName': 'Traffic', 'information': [{'totalSessionCount': 0, 'pagesPerSessionPercentage': None}]},
+                {'metricName': 'EngagementTime', 'information': [{'activeTime': None, 'totalTime': None}]},
+            ]
+        self.assertTrue(cr.collect_once(AT, fetch))
+        report = cr.report(AT)
+        latest = report['latest']
+        self.assertEqual(latest['metric_errors'], [])
+        self.assertEqual(set(latest['sessionless_nulls']), cr.NULL_SESSION_FIELDS)
+        self.assertNotIn('averageScrollDepth', latest['metrics']['ScrollDepth'][0])
+        self.assertFalse(report['sync']['error'])
+        self.assertFalse(cr.due(AT + timedelta(minutes=31)))
+        def failed_event(url, token, body=None):
+            if body and 'phone_click_anyang' in body['query']:
+                raise cr.CollectionError('Clarity 연결이 일시적으로 실패했습니다.')
+            return fetch(url, token, body)
+        retry = AT + timedelta(minutes=31)
+        self.assertTrue(cr.collect_once(retry, failed_event))
+        retry_report = cr.report(retry)
+        self.assertEqual(retry_report['latest'], latest)
+        self.assertEqual(retry_report['sync']['last_attempt'], retry.isoformat())
+        self.assertIn('이벤트', retry_report['sync']['error'])
+        later = AT + timedelta(days=1)
+        self.assertTrue(cr.collect_once(later, failed_event))
+        self.assertIsNone(cr.report(later)['latest']['event_sessions']['phone_click_anyang'])
+        self.assertTrue(cr.due(later + timedelta(minutes=31)))
+
+    def test_zero_sessions_does_not_excuse_invalid_values(self):
+        data = [
+            {'metricName': 'Traffic', 'information': [{'totalSessionCount': 0}]},
+            {'metricName': 'ScrollDepth', 'information': [{'averageScrollDepth': None}, {'averageScrollDepth': 'invalid'}]},
+            {'metricName': 'PopularPages', 'information': [{'visitsCount': None}]},
+        ]
+        _, errors, unavailable = cr.normalize_metrics(data)
+        self.assertEqual(errors, ['PopularPages.visitsCount', 'ScrollDepth.averageScrollDepth'])
+        self.assertEqual(unavailable, [])
+
+    def test_verified_same_window_repair_preserves_original_attempt_and_newer_failure(self):
+        cr.collect_once(AT, fixture_fetch)
+        latest = cr.report(AT)['latest']
+        latest['recovery'] = {'verifiedAt': (AT + timedelta(hours=1)).isoformat()}
+        with closing(cr.connect()) as db, db:
+            db.execute("UPDATE clarity_attempts SET error='original'")
+            db.execute('UPDATE clarity_snapshots SET payload=?', (json.dumps(latest),))
+        self.assertFalse(cr.report(AT)['sync']['error'])
+        self.assertFalse(cr.due(AT + timedelta(hours=2)))
+        with closing(cr.connect()) as db, db:
+            self.assertEqual(db.execute('SELECT error FROM clarity_attempts').fetchone()[0], 'original')
+            db.execute('INSERT INTO clarity_attempts(at,error) VALUES(?,?)',
+                       ((AT + timedelta(hours=3)).isoformat(), 'later failure'))
+        self.assertEqual(cr.report(AT)['sync']['error'], 'later failure')
+
     def test_invalid_total_sessions_retains_previous_snapshot(self):
         self.assertTrue(cr.collect_once(AT, fixture_fetch))
         prior = cr.report(AT)['latest']

@@ -89,10 +89,16 @@ def safe_url(value):
     return urllib.parse.urlunsplit((parsed.scheme, parsed.hostname, parsed.path, '', ''))[:1000]
 
 
+NULL_SESSION_FIELDS = {
+    'ScrollDepth.averageScrollDepth', 'Traffic.pagesPerSessionPercentage',
+    'EngagementTime.totalTime', 'EngagementTime.activeTime',
+}
+
+
 def normalize_metrics(data):
     if not isinstance(data, list):
         raise CollectionError('Clarity 통계 응답 형식을 확인하지 못했습니다.')
-    result, errors = {}, set()
+    result, errors, null_session_fields = {}, set(), set()
     for metric in data:
         if not isinstance(metric, dict) or metric.get('metricName') not in FIELDS:
             continue
@@ -116,6 +122,10 @@ def normalize_metrics(data):
                     try:
                         item[field] = number(row[field])
                     except CollectionError:
+                        field_name = f'{key}.{field}'
+                        if row[field] is None and field_name in NULL_SESSION_FIELDS:
+                            null_session_fields.add(field_name)
+                            continue
                         LOG.warning('Clarity export numeric field rejected: %s.%s (%s)',
                                     key, field, type(row[field]).__name__)
                         if key == 'Traffic' and field == 'totalSessionCount':
@@ -125,7 +135,13 @@ def normalize_metrics(data):
         result[key] = clean
     if not result.get('Traffic') or 'totalSessionCount' not in result['Traffic'][0]:
         raise CollectionError('방문 통계가 응답에 없습니다. 이전 결과를 유지합니다.')
-    return result, sorted(errors)
+    traffic = result['Traffic']
+    if len(traffic) != 1 or traffic[0]['totalSessionCount'] != 0:
+        for name in sorted(null_session_fields):
+            LOG.warning('Clarity export numeric field rejected: %s (NoneType)', name)
+        errors.update(null_session_fields)
+        null_session_fields.clear()
+    return result, sorted(errors), sorted(null_session_fields - errors)
 
 
 def fetch_json(url, token, body=None):
@@ -189,6 +205,14 @@ def intake_counts(start, end):
         return {'status': 'unavailable', **dict.fromkeys(counts, None)}
 
 
+def unavailable_fields(payload):
+    fields = set(payload.get('metric_errors', ())) | set(payload.get('sessionless_nulls', ()))
+    fields.update(payload.get('event_errors', ()))
+    if payload['intake'].get('status') != 'ok':
+        fields.add('intake')
+    return fields
+
+
 def collect_once(at=None, fetch=fetch_json):
     at = (at or datetime.now(UTC)).astimezone(UTC).replace(microsecond=0)
     token = os.getenv('THEVIDA_BRANDSITE_CLARITY', '').strip()
@@ -204,7 +228,7 @@ def collect_once(at=None, fetch=fetch_json):
             db.execute('INSERT INTO clarity_attempts(at) VALUES(?)', (at.isoformat(),))
         start = at - timedelta(days=1)
         try:
-            metrics, metric_errors = normalize_metrics(fetch(EXPORT, token))
+            metrics, metric_errors, sessionless_nulls = normalize_metrics(fetch(EXPORT, token))
         except CollectionError as exc:
             with closing(connect()) as db, db:
                 db.execute('UPDATE clarity_attempts SET error=? WHERE at=?', (str(exc), at.isoformat()))
@@ -233,17 +257,35 @@ def collect_once(at=None, fetch=fetch_json):
             if counts[event] is not None and counts['all_non_bot'] is not None and counts[event] > counts['all_non_bot']:
                 counts[event], errors[event] = None, '조회 범위가 일치하지 않아 이벤트 집계를 확인해야 합니다.'
         payload = {'collected': at.isoformat(), 'window_start': start.isoformat(), 'window_end': at.isoformat(),
-                   'metrics': metrics, 'metric_errors': metric_errors, 'event_sessions': counts, 'event_errors': errors,
+                   'metrics': metrics, 'metric_errors': metric_errors, 'sessionless_nulls': sessionless_nulls,
+                   'event_sessions': counts, 'event_errors': errors,
                    'intake': intake_counts(start, at)}
         summary = '일부 방문 지표가 미조회 상태입니다.' if metric_errors else ''
         if errors:
             summary = ('일부 방문 지표와 이벤트 집계가 미조회 상태입니다.' if metric_errors
                        else '일부 이벤트 집계가 미조회 상태입니다.')
         with closing(connect()) as db, db:
-            db.execute('INSERT OR REPLACE INTO clarity_snapshots(day,collected,payload) VALUES(?,?,?)',
-                (at.astimezone(KST).date().isoformat(), at.isoformat(), json.dumps(payload, ensure_ascii=False)))
+            day = at.astimezone(KST).date().isoformat()
+            db.execute('BEGIN IMMEDIATE')
+            prior = db.execute('SELECT collected,payload FROM clarity_snapshots WHERE day=?', (day,)).fetchone()
+            # A retry uses a different time window. Keep a more complete observation intact.
+            if prior is None or (prior['collected'] <= at.isoformat() and
+                                 not unavailable_fields(json.loads(prior['payload'])) < unavailable_fields(payload)):
+                db.execute('INSERT OR REPLACE INTO clarity_snapshots(day,collected,payload) VALUES(?,?,?)',
+                           (day, at.isoformat(), json.dumps(payload, ensure_ascii=False)))
             db.execute('UPDATE clarity_attempts SET error=? WHERE at=?', (summary, at.isoformat()))
         return True
+
+
+def latest_attempt(db):
+    # A verified repair applies only to its original observation. Keep the attempt log intact.
+    return db.execute('''SELECT a.at, CASE WHEN json_extract(s.payload,'$.recovery.verifiedAt') IS NOT NULL
+        AND json_array_length(s.payload,'$.metric_errors')=0
+        AND NOT EXISTS (SELECT 1 FROM json_each(s.payload,'$.event_errors'))
+        THEN '' ELSE a.error END AS error
+        FROM clarity_attempts a LEFT JOIN clarity_snapshots s
+        ON s.day=date(a.at,'+9 hours') AND s.collected=a.at
+        ORDER BY a.at DESC LIMIT 1''').fetchone()
 
 
 def due(at=None):
@@ -251,7 +293,7 @@ def due(at=None):
     if not os.getenv('THEVIDA_BRANDSITE_CLARITY', '').strip():
         return False
     with closing(connect()) as db:
-        last = db.execute('SELECT at,error FROM clarity_attempts ORDER BY at DESC LIMIT 1').fetchone()
+        last = latest_attempt(db)
     if not last:
         return True
     attempted = datetime.fromisoformat(last['at']).astimezone(KST)
@@ -272,6 +314,8 @@ def insights(latest):
     traffic = metrics['Traffic'][0].get('totalSessionCount')
     if traffic is not None and traffic < 30:
         rows.append(f'Clarity 세션 {traffic}개로 표본이 작습니다. 며칠 더 누적한 뒤 변화 방향을 확인하세요.')
+    if latest.get('sessionless_nulls'):
+        rows.append('조회 구간의 Clarity 세션이 0개이고 일부 방문 지표는 제공되지 않았습니다.')
     dead_rows = metrics.get('DeadClickCount') or [{}]
     dead = dead_rows[0].get('sessionsWithMetricPercentage')
     if dead is not None and dead >= 20:
@@ -287,7 +331,7 @@ def report(at=None):
     at = at or datetime.now(UTC)
     with closing(connect()) as db:
         records = db.execute('SELECT day,payload FROM clarity_snapshots ORDER BY day DESC LIMIT 30').fetchall()
-        attempt = db.execute('SELECT at,error FROM clarity_attempts ORDER BY at DESC LIMIT 1').fetchone()
+        attempt = latest_attempt(db)
     latest = json.loads(records[0]['payload']) if records else None
     history = []
     for row in reversed(records):

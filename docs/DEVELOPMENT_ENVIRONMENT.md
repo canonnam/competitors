@@ -107,6 +107,7 @@ Docker의 기존 Node 단계에서 기능 등록일, 통계·경쟁사 항목 �
 - `clarity_report.py`는 서버 전용 `THEVIDA_BRANDSITE_CLARITY`를 읽는다. 첫 실행 및 매일 09:40 KST에 Clarity Export API의 최근 24시간 통계와 Microsoft 공식 MCP 대시보드의 봇 제외 세션·맞춤 이벤트 세션 수를 수집한다. 토큰은 로그·응답·Git에 포함하지 않는다.
 - `CLARITY_REPORT_DB_PATH` 기본값은 Railway 기존 `/data/clarity-report.db`, 로컬 `.local/clarity-report.db`다. `CLARITY_REPORT_SYNC_ENABLED=false`는 자동 수집만 끈다. 화면 새로고침은 저장 결과만 읽는다. 수집 재시도는 최소 30분 간격, 최근 24시간 최대 3회로 Export 호출 예산을 제한한다.
 - Export의 선택 수치가 유효하지 않으면 해당 필드만 미조회로 남기고 검증된 지표를 저장한다. 필수 Traffic 세션 수를 확인할 수 없으면 저장을 중단하고 이전 자료를 표시한다. 운영 로그에는 내부 필드 이름과 값의 형식만 남긴다.
+- 세션 0개에 동반된 스크롤 깊이·세션당 페이지·총시간·활성시간의 null은 `sessionless_nulls`에 남긴다. 그 값만으로 전체 수집을 재시도하지 않는다. 같은 날짜의 더 불완전한 재시도는 이전 관측을 덮어쓰지 않는다. 동일 이벤트·구간을 재검증해 누락을 복구한 관측은 `recovery.verifiedAt`에 시각을 기록한다. 원래 시도 오류는 SQLite에 보존하며 더 최근의 실패가 있으면 이를 표시한다.
 - 관측별 시작·종료 시각을 저장하며 최근 30개 일별 스냅샷을 표시한다. 시각이 다른 24시간 관측을 주간·월간 합계로 더하지 않는다. 이벤트는 횟수가 아닌 해당 이벤트가 발생한 세션 수다. 오류·미조회는 0으로 바꾸지 않는다. 실제 접수는 같은 UTC 구간의 기존 홈페이지 접수 DB에서 production 집계만 읽는다. 이름·전화·내용·접수 ID는 보고서에 포함하지 않는다.
 - 공식 근거: https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-data-export-api 와 https://github.com/microsoft/clarity-mcp-server . MCP 집계는 지정한 UTC 범위와 단일 정수 열을 검증하고 실제 프로젝트 토큰으로 확인한다.
 - 검증: `python -m unittest test_clarity_report test_ui_consistency test_static_pages test_facility_access test_website_intake`; `node --test test_clarity_report.cjs test_navigation.cjs test_dashboard.cjs`; 실제 토큰 조회는 집계만 확인한다.
