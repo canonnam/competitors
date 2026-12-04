@@ -17,7 +17,7 @@ KST, connect, timestamp = news.KST, news.connect, news.timestamp
 LOG = logging.getLogger('reputation_watch')
 LOCK = threading.Lock()
 SCHEDULE = '매일 09:30 (한국시간)'
-CLASSIFIER_VERSION = 'reputation-rules-1'
+CLASSIFIER_VERSION = 'reputation-rules-2'
 BATCH_SIZE, MAX_DOCUMENTS, MAX_CALLS = 16, 96, 8
 CATEGORIES = {'care': '돌봄·안전', 'staff': '직원·응대', 'billing': '비용·계약',
               'facility': '시설·위생', 'administration': '행정·운영', 'other': '기타', 'none': '해당 없음'}
@@ -39,7 +39,7 @@ def enabled():
 
 
 def model():
-    return '규칙 기반 선별 v1'
+    return '규칙 기반 선별 v2'
 
 
 def due_at(now):
@@ -152,7 +152,7 @@ RULE_REASONS = {
 }
 INFORMATION_PATTERN = re.compile(
     r'시설\s*(?:정보|안내|사진)|노인\s*요양\s*시설|요양\s*(?:시설|센터)|주소|전화|정원|위치|'
-    r'등급|비용|모집|채용|구인|봉사|프로그램|예방|교육|훈련|안전\s*관리|'
+    r'등급|비용|모집|채용|구인|일자리\s*공고|봉사|프로그램|예방|교육|훈련|안전\s*관리|'
     r'친절|만족|깨끗|감사|안심|편안|추천|문제\s*없')
 CLAIM_PATTERN = re.compile(
     r'당했|당한|피해|발생|적발|신고|처분|거부|폭행했|폭행한|폭언했|방치했|'
