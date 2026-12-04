@@ -22,7 +22,10 @@
 
 ## 운영 반영
 
-- 검증된 범위만 기존 competitors/dev, petdev 배포 흐름으로 반영할 예정이다. 배포 후 실제 버전·해당 공고의 일반 목록 유지·현재 검토 해제·과거 자료 보존·수집처 상태 불변을 재확인해 아래에 기록한다.
+- 기능 커밋 d15660f548947a57a9302d3a64fd43b1ba0afc7d를 기존 petdev에 반영했고, competitors/dev 배포 e447634f-47d5-4cef-9fd1-a75b40da4d4c가 SUCCESS로 완료됐다. 운영 Python 파일 SHA-256과 실제 규칙 버전 v2를 검증된 소스와 대조했다.
+- 14:08 KST 운영 DB 읽기 전용 스냅샷과 인증된 GET에서 기존 46건·채용 관련 16건 유지, 해당 단순 공고 한 건의 uncertain → neutral, 현재 확인 대기 8건과 보존 기록 1건을 확인했다. 다른 글의 판정은 바뀌지 않았다.
+- 기존 assessments 335행과 history 31행은 원문 그대로 보존됐고 v2 평가 46행이 추가됐다. findings 10건의 원문·근거·최초 감지는 모두 보존됐다. 변경된 공고만 active=false이며 다른 후보의 active·verdict는 같았다. 전체 수집처 state가 전후 완전히 같아 별도 수집 요청이 없음을 확인했다.
+- 실제 Chrome 운영 화면에서 규칙 기반 선별 v2, 분류 46/46, 수집 5/6, 현재 검토 8건을 확인했다. 일반 글 목록을 펼쳐 전체 46개와 채용 관련 16개가 표시되고, 수정한 공고의 원문 링크 및 부정 표현 미감지 표시가 남아 있으며 현재 검토 목록에서는 해제됐음을 확인했다.
 - 현재 네이버 수집처 naver-2는 별도 결과 검증 실패로 5/6만 수집 완료다. 공고 분류 수정으로 수집 실패를 해결·0건·이상 없음으로 바꾸지 않는다. 사용자 요청에 따른 별도 검색 재실행이나 서버 수동 sync는 하지 않는다.
 
 ## 근거
@@ -30,4 +33,5 @@
 - 원래 담당 작업 폴더 `.local/reputation-job-postings-20261204/`: 인증된 운영 GET, 배포 자산·Git 대조.
 - 이 작업의 `.local/reputation-jobs-20261204/operating-before.json`: 운영 DB 읽기 전용 스냅샷.
 - 같은 폴더 local-replay.json, local-report.json, display-verification.json: 기존 자료 재현·중복 방지·일반 글 목록 검증.
+- operating-after.json, live-after/report.json, live-browser.json, verification.json: 배포 후 운영 원문·저장 이력·수집처 상태 보존과 실제 화면 검증.
 - 비밀번호·쿠키·토큰·공용 키 값은 이력에 보관하지 않았다.
