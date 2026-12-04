@@ -57,3 +57,5 @@
 2026-12-02 수집에서는 매일신문 김장봉사와 e-빠른뉴스 김장 행사를 `kimchi-guardian-party`에, 간호사신문 개정안 발의를 `emergency-protocol-page`에 합쳤습니다. 송년행사 보조 모집은 `yearend-volunteer-call`로 새로 만들었습니다. 포기 수, 인원, 인명, 전화번호는 카드 설명에 넣지 않았고 개정안은 발의로만 적었습니다.
 
 2026-12-03 수집에서는 서울경제TV 보훈 QI 기사를 `near-miss-risk-share`와 `resident-hiking-club`에 한 번씩 넣었습니다. 같은 주소가 두 카드의 근거입니다. 케어플로우 임종 권고는 `admission-eol-plan`으로 새로 만들었고 권고로만 적었습니다. 건수와 인원, 인명은 카드 설명에 넣지 않았습니다.
+
+2026-12-04 수집에서는 뉴스워커 사회공헌 워크숍을 `csr-workshop-visit`로, 트래블아이 문화 나눔을 `talent-sharing-day`로, 러뷰 성탄 공연 모집을 `christmas-performance-call`로 새로 만들었습니다. 송년 봉사 모집은 행사 보조이고, 외부 공연 유치는 끝난 위문공연이라 합치지 않았습니다. 인원, 후원 수량, 인명, 연예인 이름은 카드 설명에 넣지 않았습니다.

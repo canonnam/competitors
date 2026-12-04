@@ -1,6 +1,26 @@
 {
-  "updated": "2026-12-03",
+  "updated": "2026-12-04",
   "ideas": [
+    {
+      "id": "csr-workshop-visit",
+      "updated": "2026-12-04",
+      "title": "사회공헌 워크숍",
+      "summary": "지역 기관 직원 워크숍을 생필품 전달, 환경 정비, 말벗 봉사로 진행하는 아이디어",
+      "tags": [
+        "지역연계",
+        "프로그램"
+      ],
+      "articles": [
+        {
+          "title": "충남테크노파크, 호서노인전문요양원 찾아 사회공헌 워크숍 전개",
+          "source": "뉴스워커",
+          "date": "2026-12-03",
+          "url": "https://www.newsworker.co.kr/news/articleView.html?idxno=517666",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-03"
+    },
     {
       "id": "near-miss-risk-share",
       "updated": "2026-12-03",
@@ -54,6 +74,26 @@
           "source": "케어플로우",
           "date": "2026-12-02",
           "url": "https://xn--2o2b17vwvae7vgzh.com/news/2026-12-02-nursing-end-of-life-care-recommendation",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-02"
+    },
+    {
+      "id": "talent-sharing-day",
+      "updated": "2026-12-04",
+      "title": "문화나눔 데이",
+      "summary": "연예인·문화예술인 봉사단을 초청해 모델워킹, 부채춤, 민요 참여와 공연, 식사 나눔, 후원 물품 전달을 여는 아이디어",
+      "tags": [
+        "프로그램",
+        "지역연계"
+      ],
+      "articles": [
+        {
+          "title": "남양주 해피누리노인복지관서 연예인 봉사단 문화 나눔 행사",
+          "source": "트래블아이",
+          "date": "2026-12-02",
+          "url": "https://traveli.net/traveli/article-1796201549607-a68949a7",
           "verified": "ok"
         }
       ],
@@ -966,6 +1006,25 @@
         }
       ],
       "last_date": "2026-11-14"
+    },
+    {
+      "id": "christmas-performance-call",
+      "updated": "2026-12-04",
+      "title": "성탄 공연 모집",
+      "summary": "성탄 주간에 어르신 공연을 할 팀을 1365 공고로 모집하고, 2시간을 봉사시간으로 인정하는 아이디어",
+      "tags": [
+        "프로그램"
+      ],
+      "articles": [
+        {
+          "title": "★ 크리스마스 맞이 공연 진행 (모집중) ★",
+          "source": "러뷰",
+          "date": "2026-11-13",
+          "url": "https://www.lovu.co.kr/detail.html?id=1365_3540055",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-11-13"
     },
     {
       "id": "digital-memory-photo",
