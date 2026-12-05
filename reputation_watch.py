@@ -17,7 +17,7 @@ KST, connect, timestamp = news.KST, news.connect, news.timestamp
 LOG = logging.getLogger('reputation_watch')
 LOCK = threading.Lock()
 SCHEDULE = '매일 09:30 (한국시간)'
-CLASSIFIER_VERSION = 'reputation-rules-2'
+CLASSIFIER_VERSION = 'reputation-rules-3'
 BATCH_SIZE, MAX_DOCUMENTS, MAX_CALLS = 16, 96, 8
 CATEGORIES = {'care': '돌봄·안전', 'staff': '직원·응대', 'billing': '비용·계약',
               'facility': '시설·위생', 'administration': '행정·운영', 'other': '기타', 'none': '해당 없음'}
@@ -39,7 +39,7 @@ def enabled():
 
 
 def model():
-    return '규칙 기반 선별 v2'
+    return '규칙 기반 선별 v3'
 
 
 def due_at(now):
@@ -158,6 +158,26 @@ CLAIM_PATTERN = re.compile(
     r'당했|당한|피해|발생|적발|신고|처분|거부|폭행했|폭행한|폭언했|방치했|'
     r'불친절(?:했|하다|해|함|한)|실망했|비추천|추천하지|후회했')
 OTHER_CONTEXT_PATTERN = re.compile(r'다른\s*(?:시설|요양원)|타\s*요양원|일반\s*요양|요양\s*업계')
+RECRUITMENT_TITLE_PATTERN = re.compile(r'모집|채용|구인|일자리\s*공고')
+DUTY_HEADING_PATTERN = re.compile(r'(?:주요\s*업무(?:\s*내용)?|담당\s*업무|직무\s*내용)\s*[\]>：:]')
+PRESSURE_CARE_DUTY_PATTERN = re.compile(
+    r'욕창\s*(?:및\s*상처\s*)?관리(?=\s*(?:[-·•,;|\n\[\]<>.!?。！？]|$))')
+# Preserve the previous review hold when a work-related claim is not covered by
+# the ordinary risk vocabulary; the new duty exception must not clear it.
+DUTY_UNRESOLVED_CLAIM_PATTERN = re.compile(r'체불|미지급|괴롭힘|강요')
+
+
+def recruitment_care_duty(field, position):
+    """Recognize a listed care task, without exempting the surrounding posting."""
+    if not PRESSURE_CARE_DUTY_PATTERN.match(field, position):
+        return False
+    headings = list(DUTY_HEADING_PATTERN.finditer(field, 0, position))
+    if not headings:
+        return False
+    prefix = field[headings[-1].end():position]
+    if re.search(r'\[[^\]]+\]|<[^>]+>', prefix):
+        return False
+    return bool(re.search(r'(?:^|[-·•,;:])\s*$', prefix))
 
 
 def assessment_hash(item):
@@ -179,8 +199,11 @@ def screen_document(item):
         identity, verdict, category, rule = 'unknown', 'unrelated', 'none', 'other_region'
     else:
         candidates = []
+        recruitment = bool(RECRUITMENT_TITLE_PATTERN.search(title))
+        unresolved_work_claim = bool(DUTY_UNRESOLVED_CLAIM_PATTERN.search(text))
         for field in (title, excerpt):
-            for sentence in re.findall(r'[^.!?\n。！？]+[.!?。！？]?', field):
+            for segment in re.finditer(r'[^.!?\n。！？]+[.!?。！？]?', field):
+                sentence = segment.group()
                 for kind, pattern in RISK_PATTERNS.items():
                     for hit in re.finditer(pattern, sentence):
                         suffix = sentence[hit.end():]
@@ -189,7 +212,10 @@ def screen_document(item):
                         prevention = re.match(r'\s*(?:예방|방지|신고\s*의무자\s*교육)', suffix)
                         negated = re.match(r'\s*(?:은|는|이|가|도|전혀|발생)?\s*(?:없|아니|0\s*건)', suffix)
                         negated = negated or re.match(r'(?:하지|하진)\s*않', suffix)
-                        if prevention or negated:
+                        duty = (recruitment and not unresolved_work_claim
+                                and kind == 'care' and hit.group() == '욕창'
+                                and recruitment_care_duty(field, segment.start()+hit.start()))
+                        if prevention or negated or duty:
                             continue
                         begin = max(0, min(hit.start()-45, len(sentence)-160))
                         quote = sentence[begin:begin+160].strip()

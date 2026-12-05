@@ -105,6 +105,37 @@ class ReputationTests(unittest.TestCase):
                     self.assertEqual(row['evidence'], '')
                     self.assertEqual(row['category'], 'none')
 
+    def test_recruitment_care_duties_do_not_mask_claims_or_ambiguous_care_text(self):
+        title = '미추홀구 숭의동 더비다요양원 간호조무사 모집'
+        actual_excerpt = ('[직무내용] ; 어르신을 따뜻하게 모시고 케어할 수 있는 전문가를 모십니다. '
+                          '<주요업무내용> - 어르신 건강 상태 관찰 및 기록 - 투약관리 '
+                          '- 욕창 및 상처관리 - 일상생활 및 진료 지원 [근무시간 및 형태] 주 5일 근무')
+        cases = [
+            (title, actual_excerpt, 'neutral', ''),
+            (title, '담당업무: 욕창 관리.', 'neutral', ''),
+            (title, actual_excerpt+' 더비다요양원에서 폭언을 당했다는 가상 주장.', 'concern', '폭언'),
+            (title, '<주요업무내용> - 욕창 및 상처관리 - 직원에게 폭언을 당했다는 가상 주장', 'uncertain', '폭언'),
+            (title, actual_excerpt+' 더비다요양원에서 욕창이 발생했다는 가상 주장.', 'concern', '욕창이'),
+            (title, '<주요업무내용> - 욕창 관리 미흡으로 피해가 발생했다는 가상 주장.', 'uncertain', '욕창'),
+            (title, '<주요업무내용> - 욕창 관리가 안됐다는 가상 후기.', 'uncertain', '욕창'),
+            (title, '<주요업무내용> - 욕창 및 상처관리 [근무 후기] 욕창 관리.', 'uncertain', '욕창'),
+            (title, '욕창 및 상처관리', 'uncertain', '욕창'),
+            ('더비다요양원 근무 후기', '<주요업무내용> - 욕창 및 상처관리', 'uncertain', '욕창'),
+            (title, '<주요업무내용> - 욕창 및 상처관리 - 비용 불만이라는 가상 후기.', 'uncertain', '불만'),
+            (title, '<주요업무내용> - 욕창 및 상처관리. 근무 중 임금 체불을 겪었다는 가상 후기.', 'uncertain', '욕창'),
+            (title+' · 직장 괴롭힘이라는 가상 주장', '<주요업무내용> - 욕창 및 상처관리', 'uncertain', '욕창'),
+            (title, actual_excerpt+' AI 생성 위 스니펫은 참고용입니다.', 'uncertain', 'AI'),
+        ]
+        for heading, excerpt, verdict, evidence in cases:
+            with self.subTest(title=heading, excerpt=excerpt):
+                row = r.screen_document({**self.item, 'title':heading, 'excerpt':excerpt})
+                self.assertEqual(row['verdict'], verdict)
+                if evidence:
+                    self.assertIn(evidence, row['evidence'])
+                else:
+                    self.assertEqual(row['evidence'], '')
+                    self.assertEqual(row['rule'], 'information_only')
+
     def test_rule_cache_does_not_depend_on_shared_api_settings(self):
         original = r.assessment_hash(self.item)
         with patch.dict(os.environ, {'OPENAI_API_KEY': '', 'REPUTATION_MODEL': 'unused-model'}):
