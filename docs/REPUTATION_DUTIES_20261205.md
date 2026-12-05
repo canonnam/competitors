@@ -23,7 +23,10 @@
 
 ## 운영 반영
 
-- 검증한 변경만 기존 petdev → Railway competitors/dev 절차로 반영한다. 실제 배포 상태와 운영 원문·판정·과거 자료·수집처 상태를 대조한 결과를 아래에 기록한다.
+- 기능 커밋 2074b95b6a52077bb44880e016a4d4a7bfda7ac0를 기존 petdev에 반영했다. Railway competitors/dev 배포 61eb0910-fbcc-4880-a25a-ad56856db290가 SUCCESS로 완료됐다. 운영 Python 모듈 SHA-256, 규칙 버전 v3 및 배포 자산의 소스 일치를 확인했다.
+- 14:44 KST 운영 DB 읽기 전용 스냅샷과 인증된 GET에서 문서 47건·채용 관련 17건 유지, 해당 공고 한 건만 uncertain → neutral, 현재 검토 8건·과거 기록 2건임을 확인했다. 대상 외 46건의 판정은 바뀌지 않았다.
+- 대상 공고의 제목·요약·URL·문서 ID·수집 시각·출처 ID는 원문 그대로 유지됐다. findings의 과거 근거·최초 감지와 이전 판정은 보존하면서 active=false로 전환됐다. 다른 후보 10건의 원문·근거·최초 감지 및 active/verdict도 유지됐다.
+- 기존 assessments 387행과 history 31행을 보존했고 v3 평가 47행만 추가됐다. 전체 수집처 state와 마지막 전체 완료 시각이 전후 동일했다. 새 검색·수집 요청과 서버 수동 sync는 0회다. 로컬 재현의 결과와 운영 counts가 일치한다.
 - 운영 서버의 수동 sync나 검색·수집 재실행을 호출하지 않는다. 기존 스케줄러가 저장본을 새 버전으로 선별한 결과를 읽기 전용으로 확인한다. 실패 출처를 0건·이상 없음·정상 완료로 바꾸지 않는다.
 
 ## 근거 파일
@@ -32,4 +35,5 @@
 - `live-before/report.json`, `live-before/evidence.json`: 기존 운영 응답·배포 자산 대조.
 - `original-page-comparison.json`: 원문 직접 열람 URL와 직무 항목 대조.
 - `local-replay.json`, `local-report.json`, `display-verification.json`: 기존 자료 재현·중복 방지·일반 목록 표시 검증.
+- `operating-after.json`, `live-after/report.json`, `live-after/evidence.json`, `verification.json`: 배포 후 원문·판정·과거 이력·수집처 상태·운영 소스 대조.
 - 비밀번호·쿠키·토큰·개인 브라우저 세션·공용 키 값은 보관하지 않는다.
