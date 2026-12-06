@@ -126,6 +126,10 @@ def collect_once():
                 with STATE_LOCK:
                     previous = STATE.get(ident, {})
                     STATE[ident] = {**previous, 'attemptedAt': attempt, 'error': message}
+                erp.log_collection('facility', ident, 'failed', attempt)
+            else:
+                current = result['snapshotDate'] == datetime.now(erp.KST).date().isoformat()
+                erp.log_collection('facility', ident, 'ok' if current else 'stale', result['checkedAt'])
         return True
     finally:
         COLLECT_LOCK.release()

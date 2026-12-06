@@ -201,12 +201,14 @@ class ReputationTests(unittest.TestCase):
 
     def test_layout_diagnostic_counts_marked_links_without_recording_content(self):
         html = ('<div class="fds-web-doc-root">'
-                '<a data-heatmap-target=".link" href="https://example.test/private">private title</a>'
-                '<a href="https://example.test/unknown">unmarked</a></div>')
+                '<a data-heatmap-target=".link" href="https://example.test/private">'
+                '<span class="sds-comps-profile-info-title">private publisher</span></a>'
+                '<a href="https://example.test/unknown">'
+                '<span class="sds-comps-text-type-headline1">private title</span></a></div>')
         with self.assertRaises(r.visibility.WebResultLayoutError) as failure:
             r.fetch_source(r.SOURCES[0], NOW, fetcher=lambda _: html)
         self.assertEqual(r.source_failure_reason(failure.exception),
-                         'web_result_layout anchors=2 marked=1 valid=1')
+                         'web_result_layout anchors=2 marked=1 valid=1 headlines=1 marked_headlines=0 profiles=1')
 
     def test_classifier_failure_does_not_mean_no_negative_information(self):
         def failure(items):raise TimeoutError('private-key-like-detail')

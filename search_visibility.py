@@ -37,9 +37,12 @@ class SearchAccessLimited(ValueError):
 
 
 class WebResultLayoutError(ValueError):
-    def __init__(self, anchors, marked, valid):
+    def __init__(self, anchors, marked, valid, headline_links=0, marked_headlines=0, profile_links=0):
         super().__init__('Search result layout changed')
         self.anchors, self.marked, self.valid = anchors, marked, valid
+        self.headline_links = headline_links
+        self.marked_headlines = marked_headlines
+        self.profile_links = profile_links
 
 
 def settings():
@@ -193,7 +196,16 @@ def public_result_links(doc):
     marked = [a for a in anchors if a.attrs.get('data-heatmap-target') in {'.link', '.pdf'}]
     links = [a for a in marked if safe_url(a.attrs.get('href'))]
     if len(links) < 2:
-        raise WebResultLayoutError(len(anchors), len(marked), len(links))
+        # Count only structural markers. The failed block can contain personal information.
+        def contains_class_prefix(anchor, prefix):
+            return any(token.startswith(prefix) for node in (anchor, *anchor.all())
+                       for token in (node.attrs.get('class') or '').split())
+
+        public = [a for a in anchors if safe_url(a.attrs.get('href'))]
+        headlines = [a for a in public if contains_class_prefix(a, 'sds-comps-text-type-headline')]
+        profiles = [a for a in public if contains_class_prefix(a, 'sds-comps-profile-info')]
+        raise WebResultLayoutError(len(anchors), len(marked), len(links), len(headlines),
+                                   sum(a in links for a in headlines), len(profiles))
     return links
 
 

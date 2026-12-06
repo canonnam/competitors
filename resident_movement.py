@@ -157,6 +157,14 @@ def collect_once():
                 message = error.message if isinstance(error, erp.ApiError) else 'ERP 입·퇴소 자동 수집을 완료하지 못했습니다.'
                 with STATE_LOCK:
                     STATE[ident] = {**STATE.get(ident, {}), 'attemptedAt': attempt, 'error': message}
+                erp.log_collection('movement', ident, 'failed', attempt)
+            else:
+                status = 'ok'
+                if result['asOf'] != now().date().isoformat():
+                    status = 'stale'
+                elif any(row['error'] for row in result['yearStarts']):
+                    status = 'partial'
+                erp.log_collection('movement', ident, status, result['checkedAt'])
         return True
     finally:
         COLLECT_LOCK.release()

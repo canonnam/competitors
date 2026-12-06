@@ -25,6 +25,15 @@ LOCK = threading.RLock()
 TTL = 8 * 60 * 60
 
 
+def log_collection(job, ident, status, checked_at):
+    # Only scheduler metadata belongs in operator logs, never ERP payloads or error text.
+    try:
+        print(f'erp_collection job={job} branch={ident} status={status} at={checked_at}', flush=True)
+    except OSError:
+        # A disconnected log stream must not interrupt the next branch's collection.
+        pass
+
+
 class ApiError(Exception):
     def __init__(self, status, message):
         self.status, self.message = status, message
