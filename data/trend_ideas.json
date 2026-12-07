@@ -1,6 +1,46 @@
 {
-  "updated": "2026-12-04",
+  "updated": "2026-12-07",
   "ideas": [
+    {
+      "id": "guardian-question-blog",
+      "updated": "2026-12-07",
+      "title": "보호자 질문 연재",
+      "summary": "보호자가 묻는 독감 격리·면회, 등급 대리 신청, 입소 첫날, 욕창 입소를 날마다 한 편씩 블로그로 답하는 아이디어",
+      "tags": [
+        "가족소통"
+      ],
+      "articles": [
+        {
+          "title": "요양원에서 부모님이 독감에 걸리면 어떻게 되나요? 격리·면회와 병원 진료 기준",
+          "source": "부추꽃더클래식 너싱홈",
+          "date": "2026-12-05",
+          "url": "https://buchutheclassic.com/story/nursing-home-flu-visit-hospital-care/",
+          "verified": "ok"
+        },
+        {
+          "title": "타 지역 부모님 장기요양등급을 자녀가 대리 신청할 수 있나요? 온라인 절차와 요양원 입소 기준",
+          "source": "부추꽃더클래식 너싱홈",
+          "date": "2026-12-04",
+          "url": "https://buchutheclassic.com/story/proxy-long-term-care-grade-application-nursing-home/",
+          "verified": "ok"
+        },
+        {
+          "title": "요양원 입소 첫날에는 무엇을 하나요? 당일 계약·초기 평가와 12시간 비용 기준",
+          "source": "부추꽃더클래식 너싱홈",
+          "date": "2026-12-03",
+          "url": "https://buchutheclassic.com/story/nursing-home-admission-first-day/",
+          "verified": "ok"
+        },
+        {
+          "title": "욕창이 생긴 부모님도 요양원에 바로 입소할 수 있나요? 단계별 조건과 드레싱 담당 기준",
+          "source": "부추꽃더클래식 너싱홈",
+          "date": "2026-12-02",
+          "url": "https://buchutheclassic.com/story/pressure-ulcer-nursing-home-admission-dressing/",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-05"
+    },
     {
       "id": "csr-workshop-visit",
       "updated": "2026-12-04",
@@ -101,14 +141,21 @@
     },
     {
       "id": "kimchi-guardian-party",
-      "updated": "2026-12-02",
+      "updated": "2026-12-07",
       "title": "김장·수육 파티",
-      "summary": "어르신이 직접 김치를 담그고 수육을 나누거나, 지역 단체·보호자·봉사자를 초청해 김장 일손을 받는 행사 아이디어",
+      "summary": "어르신이 절인 배추에 양념을 버무리며 김장 기억을 떠올리거나, 수육을 나누고 지역 단체·보호자·봉사자의 일손을 받는 김장 행사 아이디어",
       "tags": [
         "프로그램",
         "가족소통"
       ],
       "articles": [
+        {
+          "title": "위드미요양병원, 어르신과 함께하는 ‘김장하는 날’ 사회복지 프로그램 성료",
+          "source": "메디소비자뉴스",
+          "date": "2026-12-02",
+          "url": "http://www.medisobizanews.com/news/articleView.html?idxno=145046",
+          "verified": "ok"
+        },
         {
           "title": "한국자유총연맹 칠곡군지회…연꽃피는집 노인요양원 김장봉사활동",
           "source": "매일신문",
@@ -173,7 +220,7 @@
           "verified": "ok"
         }
       ],
-      "last_date": "2026-12-01"
+      "last_date": "2026-12-02"
     },
     {
       "id": "emergency-protocol-page",
