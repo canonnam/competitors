@@ -190,7 +190,7 @@ def search_url(keyword):
     return NAVER_ORIGIN + '/search.naver?' + urllib.parse.urlencode({'where': 'nexearch', 'query': keyword})
 
 
-def public_result_links(doc):
+def public_result_links(doc, *, allow_title_only=False):
     # Naver marks ordinary web results as .link and indexed PDF results as .pdf.
     anchors = list(doc.all('a'))
     marked = [a for a in anchors if a.attrs.get('data-heatmap-target') in {'.link', '.pdf'}]
@@ -204,6 +204,18 @@ def public_result_links(doc):
         public = [a for a in anchors if safe_url(a.attrs.get('href'))]
         headlines = [a for a in public if contains_class_prefix(a, 'sds-comps-text-type-headline')]
         profiles = [a for a in public if contains_class_prefix(a, 'sds-comps-profile-info')]
+        # Some reputation cards have a marked headline but no publisher link.
+        # Accept only an unambiguous, visible title. Never infer one by position.
+        if (allow_title_only and len(marked) == len(links) == 1 and headlines == links
+                and not any(contains_class_prefix(a, 'sds-comps-profile-info') for a in anchors)):
+            title = links[0]
+            host = urllib.parse.urlsplit(title.attrs['href']).hostname.rstrip('.')
+            primary = [n for n in (title, *title.all())
+                       if 'sds-comps-text-type-headline1' in (n.attrs.get('class') or '').split()]
+            if (host not in {'ader.naver.com', 'adcr.naver.com', 'search.naver.com'}
+                    and len(primary) == 1 and primary[0].text()
+                    and title.text().removesuffix(' 새 창 열림') == primary[0].text()):
+                return links
         raise WebResultLayoutError(len(anchors), len(marked), len(links), len(headlines),
                                    sum(a in links for a in headlines), len(profiles))
     return links
@@ -228,7 +240,7 @@ def public_ad_results(root, url, page):
     return results
 
 
-def parse_naver(html, url, expected_page=1):
+def parse_naver(html, url, expected_page=1, *, for_reputation=False):
     root = Document(html).root
     text = root.text()
     if any(marker in text for marker in ('자동입력 방지', '비정상적인 접근', '접근이 제한', '보안 확인을 완료')):
@@ -244,10 +256,17 @@ def parse_naver(html, url, expected_page=1):
     for doc in root.all('div'):
         if not doc.has_class('fds-web-doc-root'):
             continue
-        links = public_result_links(doc)
-        title = links[1].text().removesuffix(' 새 창 열림')
-        results.append({'area': 'web', 'title': title, 'url': links[1].attrs['href'],
-                        'snippet': doc.text()[:1200], 'position': len(results)+1, 'page': page})
+        links = public_result_links(doc, allow_title_only=for_reputation)
+        title_link = links[0] if len(links) == 1 else links[1]
+        # Never use a publisher's AI description or unmarked links as reputation evidence.
+        if for_reputation:
+            title = title_link.text()
+            snippet = ' '.join(a.text() for a in links[2:])
+        else:
+            title = title_link.text().removesuffix(' 새 창 열림')
+            snippet = doc.text()[:1200]
+        results.append({'area': 'web', 'title': title, 'url': title_link.attrs['href'],
+                        'snippet': snippet, 'position': len(results)+1, 'page': page})
     # Place cards have a separate order from web documents and paid text advertisements.
     place_root = next((n for n in root.all() if n.has_class('place-app-root')), None)
     if place_root:

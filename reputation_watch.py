@@ -99,7 +99,8 @@ def document(title, excerpt, url, source, published_at=None):
         return None
     return {'id': hashlib.sha256(url.encode()).hexdigest(), 'title': title, 'excerpt': excerpt, 'url': url,
             'publisher': urllib.parse.urlsplit(url).hostname, 'source_ids': [source['id']],
-            'published_at': published_at, 'basis': '기사 제목' if source['kind'] == 'news' else '공개 검색 제목·요약'}
+            'published_at': published_at,
+            'basis': '기사 제목' if source['kind'] == 'news' else ('공개 검색 제목·요약' if excerpt else '공개 검색 제목')}
 
 
 def fetch_source(source, now, fetcher=visibility.fetch_html, feed_fetcher=news.fetch_feed, stop=None):
@@ -114,14 +115,12 @@ def fetch_source(source, now, fetcher=visibility.fetch_html, feed_fetcher=news.f
             raise InterruptedError()
         html = fetcher(url)
         # Share the already-validated Naver pagination and access-limit checks.
-        rows, following = visibility.parse_naver(html, url, page)
-        scanned += sum(row['area'] == 'web' for row in rows)
-        for block in visibility.Document(html).root.all('div'):
-            if not block.has_class('fds-web-doc-root'):
+        rows, following = visibility.parse_naver(html, url, page, for_reputation=True)
+        for row in rows:
+            if row['area'] != 'web':
                 continue
-            links = visibility.public_result_links(block)
-            # Do not use the publisher's AI-generated knowledge-panel description.
-            item = document(links[1].text(), ' '.join(a.text() for a in links[2:]), links[1].attrs['href'], source)
+            scanned += 1
+            item = document(row['title'], row['snippet'], row['url'], source)
             if item and (item['id'] not in found or len(item['excerpt']) > len(found[item['id']]['excerpt'])):
                 found[item['id']] = item
         if not following:

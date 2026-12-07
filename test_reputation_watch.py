@@ -210,6 +210,41 @@ class ReputationTests(unittest.TestCase):
         self.assertEqual(r.source_failure_reason(failure.exception),
                          'web_result_layout anchors=2 marked=1 valid=1 headlines=1 marked_headlines=0 profiles=1')
 
+    def test_single_marked_headline_is_title_only_for_reputation(self):
+        html = ('<div class="fds-web-doc-root">가상 게시자 사고 설명'
+                '<a href="https://example.test/info">가상 피해</a>'
+                '<a data-heatmap-target=".link" href="https://example.test/job">'
+                '<span class="sds-comps-text-type-headline1">더비다요양원 일자리 공고</span></a>'
+                '<a href="https://example.test/other">다른 글</a><a href="#">도움말</a></div>')
+        with self.assertRaises(r.visibility.WebResultLayoutError):
+            r.visibility.parse_naver(html, self.sources[0]['url'])
+        data = r.fetch_source(self.sources[0], NOW, fetcher=lambda _: html)
+        self.assertEqual((data['scanned'], len(data['documents'])), (1, 1))
+        doc = data['documents'][0]
+        self.assertEqual((doc['title'], doc['url'], doc['excerpt']),
+                         ('더비다요양원 일자리 공고', 'https://example.test/job', ''))
+        self.assertEqual(doc['basis'], '공개 검색 제목')
+        self.assertEqual(r.classify([doc])[0]['verdict'], 'neutral')
+        complaint = html.replace('일자리 공고', '직원 불친절 피해를 당했다')
+        result = r.fetch_source(self.sources[0], NOW, fetcher=lambda _: complaint)
+        self.assertIn(r.classify(result['documents'])[0]['verdict'], ('uncertain', 'concern'))
+        with self.assertRaises(r.visibility.SearchAccessLimited):
+            r.fetch_source(self.sources[0], NOW, fetcher=lambda _: html+'자동입력 방지')
+
+    def test_single_ambiguous_or_unsafe_link_does_not_clear_failure(self):
+        card = ('<div class="fds-web-doc-root"><a data-heatmap-target=".link" href="https://example.test/j">'
+                '<span class="sds-comps-text-type-headline1">더비다요양원</span></a></div>')
+        for html in (card.replace('headline1', 'body'), card.replace('headline1', 'headlineFake'),
+                     card.replace('headline1', 'headline3'), card.replace('</span>', '</span>다른 설명'),
+                     card.replace('더비다요양원', ' '), card.replace('example.test', 'adcr.naver.com'),
+                     card.replace('https://example.test/j', 'javascript:void(0)'),
+                     card.replace('example.test', 'search.naver.com'),
+                     card.replace('</div>', '<a data-heatmap-target=".link" href="#">누락</a></div>'),
+                     card.replace('</div>', '<a class="sds-comps-profile-info-title" href="#">출처</a></div>'),
+                     card.replace('</div>', '<a href="https://example.test/a" class="sds-comps-text-type-headline2">다른 제목</a></div>')):
+            with self.subTest(html=html), self.assertRaises(r.visibility.WebResultLayoutError):
+                r.fetch_source(self.sources[0], NOW, fetcher=lambda _: html)
+
     def test_classifier_failure_does_not_mean_no_negative_information(self):
         def failure(items):raise TimeoutError('private-key-like-detail')
         self.sync(classifier=failure)
