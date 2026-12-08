@@ -231,6 +231,31 @@ class ReputationTests(unittest.TestCase):
         with self.assertRaises(r.visibility.SearchAccessLimited):
             r.fetch_source(self.sources[0], NOW, fetcher=lambda _: html+'자동입력 방지')
 
+    def test_standalone_primary_requires_independent_evidence_and_never_changes_ranking(self):
+        card = ('<div class="fds-web-doc-root">' + '<a href="https://example.test/info">가상 피해</a>' * 8
+                + '<a href="https://example.test/post" nocr="1" target="_blank">'
+                '<span class="sds-comps-text-type-headline1">더비다요양원 일자리 공고</span> 새 창 열림</a></div>')
+        with self.assertRaises(r.visibility.WebResultLayoutError):
+            r.visibility.parse_naver(card, self.sources[0]['url'])
+        got = r.fetch_source(self.sources[0], NOW, fetcher=lambda _: card)
+        self.assertEqual((got['scanned'],len(got['documents'])),(1,1))
+        doc = got['documents'][0]
+        self.assertEqual((doc['url'],doc['basis'],doc['excerpt']),('https://example.test/post','공개 검색 제목',''))
+        self.assertEqual(r.classify([doc])[0]['verdict'], 'neutral')
+        for invalid in (card.replace('nocr="1"', ''), card.replace('target="_blank"', ''),
+                        card.replace('headline1','headline3'), card.replace('example.test/post','adcr.naver.com/ad'),
+                        card.replace('nocr=', 'data-heatmap-target=".sublink" nocr='),
+                        card.replace('example.test/post', 'user:pw@example.test/post'),
+                        card.replace('</div>', '<a class="sds-comps-profile-info" href="#">출처</a></div>'),
+                        card.replace('</div>', '<a class="sds-comps-text-type-headline1" href="#">다른 제목</a></div>')):
+            with self.subTest(invalid=invalid), self.assertRaises(r.visibility.WebResultLayoutError):
+                r.fetch_source(self.sources[0], NOW, fetcher=lambda _: invalid)
+        with self.assertRaises(r.visibility.SearchAccessLimited):
+            r.fetch_source(self.sources[0], NOW, fetcher=lambda _: card + '접근이 제한')
+        complaint = card.replace('일자리 공고', '직원 불친절 피해를 당했다')
+        self.assertIn(r.classify(r.fetch_source(self.sources[0], NOW, fetcher=lambda _: complaint)['documents'])[0]['verdict'],
+                      ('uncertain', 'concern'))
+
     def test_single_ambiguous_or_unsafe_link_does_not_clear_failure(self):
         card = ('<div class="fds-web-doc-root"><a data-heatmap-target=".link" href="https://example.test/j">'
                 '<span class="sds-comps-text-type-headline1">더비다요양원</span></a></div>')

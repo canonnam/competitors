@@ -1,7 +1,15 @@
 {
-  "reviewedAt": "2026-11-28",
+  "reviewedAt": "2026-12-08",
   "scaleTo": 1800,
   "documents": [
+    {
+      "id": "ltc-recipients-2026",
+      "downloadUrl": "https://www.kihasa.re.kr/api/kihasa/file/download?seq=35226",
+      "sourceUrl": "https://www.kihasa.re.kr/publish/regular/hsw/search/view?seq=77801&volume=77797",
+      "pdfPages": 18,
+      "sha256": "e55654050bef4cb02b47b4b9019de81f0ee7ce348062797efb3af407e061e5f9",
+      "captures": []
+    },
     {
       "id": "family-care-ltc-2026",
       "downloadUrl": "https://www.kihasa.re.kr/api/kihasa/file/download?seq=35228",

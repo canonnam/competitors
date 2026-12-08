@@ -206,18 +206,29 @@ def public_result_links(doc, *, allow_title_only=False):
         profiles = [a for a in public if contains_class_prefix(a, 'sds-comps-profile-info')]
         # Some reputation cards have a marked headline but no publisher link.
         # Accept only an unambiguous, visible title. Never infer one by position.
-        if (allow_title_only and len(marked) == len(links) == 1 and headlines == links
+        error = WebResultLayoutError(len(anchors), len(marked), len(links), len(headlines),
+                                     sum(a in links for a in headlines), len(profiles))
+        if (allow_title_only and len(headlines) == 1
                 and not any(contains_class_prefix(a, 'sds-comps-profile-info') for a in anchors)):
-            title = links[0]
+            title = headlines[0]
             host = urllib.parse.urlsplit(title.attrs['href']).hostname.rstrip('.')
             primary = [n for n in (title, *title.all())
                        if 'sds-comps-text-type-headline1' in (n.attrs.get('class') or '').split()]
-            if (host not in {'ader.naver.com', 'adcr.naver.com', 'search.naver.com'}
+            # Archived primary links open a new tab with nocr=1. A sublink, ad or
+            # publisher marker must never qualify by simply looking like a heading.
+            marked_title = len(marked) == 1 and links == [title]
+            standalone = (not marked and not title.attrs.get('data-heatmap-target')
+                          and title.attrs.get('nocr') == '1' and title.attrs.get('target') == '_blank'
+                          and len([a for a in anchors if contains_class_prefix(a, 'sds-comps-text-type-headline')]) == 1)
+            if not marked:
+                error.primary_count = len(primary)
+                error.standalone = standalone
+            if ((marked_title or standalone) and host
+                    and host not in {'ader.naver.com', 'adcr.naver.com', 'search.naver.com'}
                     and len(primary) == 1 and primary[0].text()
                     and title.text().removesuffix(' 새 창 열림') == primary[0].text()):
-                return links
-        raise WebResultLayoutError(len(anchors), len(marked), len(links), len(headlines),
-                                   sum(a in links for a in headlines), len(profiles))
+                return [title]
+        raise error
     return links
 
 

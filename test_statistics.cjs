@@ -37,6 +37,12 @@ assert.deepEqual(filterItems({query:'통합돌봄 78,677명'}).map(x => x.id), [
 assert.deepEqual(filterItems({query:'애들레이드 12명'}).map(x => x.id), ['adelaide-gp-interviews-2026']);
 assert.deepEqual(filterItems({query:'Brookings InCARE'}).map(x => x.id), ['brookings-ltss-financing-comparison']);
 
+const homeNursing = filterItems({query:'방문간호 3.8% 2,843명'});
+assert.deepEqual(homeNursing.map(x => x.id), ['home-nursing-use-2025']);
+assert.deepEqual(homeNursing[0].rows.find(([name]) => name === '방문간호'), ['방문간호','3.8%']);
+assert.equal(homeNursing[0].rows.some(([name]) => name === '단기보호'), false);
+assert.deepEqual([homeNursing[0].printedPage,homeNursing[0].pdfPage], [10,8]);
+
 // Every displayed source and crop has reproducible provenance and valid dimensions.
 assert.equal(new Set(data.documents.map(x=>x.id)).size,data.documents.length);
 assert.equal(new Set(data.bookmarks.map(x=>x.id)).size,data.bookmarks.length);

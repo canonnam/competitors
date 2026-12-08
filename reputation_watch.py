@@ -293,8 +293,11 @@ SEARCH_VALIDATION_REASONS = {
 
 def source_failure_reason(exc):
     if isinstance(exc, visibility.WebResultLayoutError):
-        return (f'web_result_layout anchors={exc.anchors} marked={exc.marked} valid={exc.valid} '
-                f'headlines={exc.headline_links} marked_headlines={exc.marked_headlines} profiles={exc.profile_links}')
+        reason = (f'web_result_layout anchors={exc.anchors} marked={exc.marked} valid={exc.valid} '
+                  f'headlines={exc.headline_links} marked_headlines={exc.marked_headlines} profiles={exc.profile_links}')
+        if hasattr(exc, 'primary_count'):
+            reason += f' primary={exc.primary_count} standalone={int(exc.standalone)}'
+        return reason
     if isinstance(exc, visibility.SearchAccessLimited):
         return 'access_limited'
     if isinstance(exc, urllib.error.HTTPError):
