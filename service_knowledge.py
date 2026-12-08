@@ -46,6 +46,8 @@ ALIASES = {"easy": ["이지케어", "이지엠소프트"], "carefor": ["케어�
            "carenote": ["케어노트", "CareNote", "케어마인더"],
            "moducare": ["모두의 케어", "더블유디티티", "WDTT"],
            "bananatouch": ["바나나터치"],
+           "higera": ["하이제라", "하이제라네트웍스", "스마트기저귀"],
+           "neulcare": ["늘케어", "NEUL Care", "제론엑스", "GeronX"],
            "bokdori": ["복도리", "복케어", "복도리 케어", "복도리 센스", "텀브샤인"],
            "dolbom": ["슬기로운 돌봄생활", "돌봄생활", "티에프네트웍스", "TF네트웍스", "TFNetworks"],
            "carebridge": ["돌봄다리", "돌봄테크"],

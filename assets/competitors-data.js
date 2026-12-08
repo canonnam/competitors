@@ -1883,6 +1883,15 @@ d.caring.facts.push(
 );
 d.caring.note += ' 2026-12-01 테크월드는 거주지 출입 비밀번호가 자유 입력란에 있었다고 적는다. 분석(공급사 주장 아님): 더비다는 자유 입력칸의 민감정보 탐지·마스킹, 관리자 계정 조회 감사 로그, 유출 대응 절차를 설계 기준으로 볼 수 있다. 법적 책임은 이 카드에서 추정하지 않는다.';
 
+d.carefor.updatedAt = '2026-12-08';
+d.carefor.sources.push(['기초설정 매뉴얼 6-1-1 · 2026-12-08 확인', 'https://carefor.co.kr/cs/view_faq.php?calmgno=47007']);
+d.carefor.facts.push(
+  ['AI 사용 설정', '방문요양 문서매뉴얼 6-1-1 기초설정. 서비스 환경설정의 AI 사용 설정에서 욕구사정 판단근거, 욕구사정 총평, 상태변화 기록 내용, 직원 건강검진 기록지 분석을 항목마다 사용 또는 미사용으로 고른다. 매뉴얼은 AI가 쓴 내용을 작성자가 읽고 확인한 뒤 저장하라고 적는다. 직원 건강검진 기록지 분석은 이 매뉴얼에서 처음 확인했다. 매뉴얼에 날짜가 없어 출시일은 미확인'],
+  ['AI 다듬기', '같은 매뉴얼의 로그인·출퇴근 허용 IP 등록·수정 창 비고 칸. 글을 쓰고 칸을 누르면 [AI 다듬기]가 나오고, 다듬기 전과 후를 보여 준 뒤 [적용]과 확인을 하면 문장이 바뀐다. 저장 전에 작성자가 확인하라고 적는다. 모든 기록 화면의 문장 다듬기라고 적혀 있지는 않다'],
+  ['기능 확인일', '2026-12-08 · 케어포 FAQ 6-1-1. 매뉴얼 게시일은 페이지에 없음']
+);
+d.carefor.note += ' 2026-12-08에 연 방문요양 매뉴얼은 AI를 항목마다 켜고 끄며, 작성자가 확인한 뒤 저장하게 한다. 분석(공급사 주장 아님): 더비다 AI 기록도 같은 수준의 항목 설정과 사람 확인 기록이 필요하다. 직원 건강검진 기록지 분석은 AI가 인사 서류까지 넓어진 사례다. 시설·주야간 매뉴얼에 같은 설정이 있는지는 이번 페이지로 확인하지 못했다.';
+
 Object.assign(d, {
   moducare: {
     n: '모두의 케어',
@@ -1926,6 +1935,50 @@ Object.assign(d, {
       ['기능 확인일', '2026-12-03 · 비즈니스코리아']
     ],
     note: '흩어진 기록을 대시보드와 리포트로 모으는 층이다. 실증은 협의 중이다. 분석(공급사 주장 아님): 다른 기록 위에 얹는 층이라 더비다의 수급자 통합 보기, 보호자 전달, 직종을 넘는 기록 연결과 겹친다. 요금과 공단 연동은 기사에 없다.'
+  },
+  higera: {
+    n: '하이제라',
+    type: '시설 센서 · 배뇨 이상 알림',
+    src: '라포르시안 · 입력 2026-12-03',
+    url: 'https://www.rapportian.com/news/articleView.html?idxno=243203',
+    sources: [['라포르시안 · 2026-12-03', 'https://www.rapportian.com/news/articleView.html?idxno=243203']],
+    screenshot: null,
+    updatedAt: '2026-12-08',
+    facts: [
+      ['운영', '하이제라네트웍스. 사람 이름은 적지 않음. 요금·고객 수·도입 시설 이름은 기사에 없다'],
+      ['출시', '라포르시안 2026-12-03 09:52 기사가 플랫폼 출시를 전한다. 출시 시각은 기사에 없고, 기사 입력일을 제품 출시일로 단정하지 않는다'],
+      ['알림', '기저귀 착용 6시간·9시간 경과 알림. 무배뇨와 소량 배뇨가 이어지는 이상 알림. 시설 관리자 화면의 이상 현황과 통계 대시보드에서 장시간 착용, 무배뇨, 소량 배뇨를 본다'],
+      ['기록·차트', '기저귀 착용 시작부터 배뇨, 교체까지를 착용 주기별 카드로 기록. 하루, 72시간, 주 단위 차트. 누적 배뇨량이 줄어드는 패턴은 고령층 장기 데이터 연구에 기반한다고 기사가 적는다. 연구 원문은 열지 않음'],
+      ['진단 범위', '기사: 이 데이터만으로 질환을 진단하거나 예후를 판단하지 않는다. 이상 알림은 돌봄 종사자와 의료진의 추가 확인을 돕는 보조 정보'],
+      ['적용', '요양시설과 의료기관 적용을 확대할 계획. 끝난 도입이나 이름 있는 기관은 기사에 없다'],
+      ['고객수', '공개 자료에서 미확인'],
+      ['직영 기관 운영', '확인 필요'],
+      ['기능 확인일', '2026-12-08 · 라포르시안 2026-12-03']
+    ],
+    note: '요양 현장의 배뇨 이상 알림 플랫폼이다. 낙상 감지는 기사에 없다. 분석(공급사 주장 아님): ERP가 아니라 센서 전용이다. 더비다 배설·간호 기록과 연동하거나 외부 센서 데이터를 받는 기능의 후보다.'
+  },
+  neulcare: {
+    n: '늘케어',
+    type: '시설 센서 · 위험 모니터링',
+    src: 'IT조선 · 게시 2026-12-02',
+    url: 'https://it.chosun.com/news/articleView.html?idxno=3000000002261',
+    sources: [['IT조선 · 2026-12-02', 'https://it.chosun.com/news/articleView.html?idxno=3000000002261'], ['늘케어', 'https://www.neulcare.com/']],
+    screenshot: null,
+    updatedAt: '2026-12-08',
+    facts: [
+      ['운영', 'GeronX(제론엑스). 기사 회사 소개란은 2026년 9월 기준이라고 각주를 단다. 2024년 설립, Pre-A. 사람 이름은 적지 않음. 제품은 NEUL Care, 사이트 www.neulcare.com. 사이트 본문은 이번 확인에서 열지 않음'],
+      ['구성', 'NEUL Band는 심박, 산소포화도, 체온, 활동량. NEUL Hub는 BLE 실내 위치와 온습도. 갤럭시 워치 같은 상용 웨어러블 데이터도 받도록 설계했다고 기사가 적는다. 개인별 평소 활동, 수면·활동 패턴, 활력 징후 변화와 비교한다'],
+      ['위험도', 'AI가 낙상 위험, 오래 움직임이 없는 상태, 배회, 야간 이상 움직임, 건강 악화와 종합 위험도를 표시. 관리자 대시보드는 우선 확인할 입소자를 가려 준다. 가족 보호자에게 알림. 일·주·월 리포트'],
+      ['도입', '기사 영문 표기 Veterans Health Service (VHS) Medical Center, Samsung Sweet Nursing Home, Seoul Seniors Tower. 한국어 상호로 다시 대조하지 않음. VHS에서는 방문간호를 통한 재택 환자 관리로 넓혔고, 그 전개로 2024년 약 2억 원 매출이 났다고 기사가 적는다. 회사 전체 2024년 매출이라는 문장은 없다'],
+      ['회사 수치', '유료 B2B SaaS 매출이 최근 전년 대비 약 500% 늘었다고 회사가 말했다. 기준 금액은 없다'],
+      ['선정·시범', '서울 뉴그로스 R&D 2025·2026 선정. 이름 없는 시립 요양시설 두 곳 시범. 2026년 삼성전자·현대건설과 AI 스마트케어 아파트 시범은 진행 계획'],
+      ['계획', '돌봄 운영 ERP 연동과 AI 케어 에이전트, 삼성에서 이전받은 기술로 낙상·응급 정확도를 높이고 오탐을 줄이는 일은 앞으로의 계획. 일본 시범 뒤 중동·동남아 진출도 계획. 지금 기록·청구 기능이 있다는 문장은 없다'],
+      ['고객수', '이름 있는 도입처 3곳과 시립 시범 2곳. 유료 기관 총수는 없음'],
+      ['출시일', '정식 출시일은 기사에 없음. 설립은 2024년'],
+      ['직영 기관 운영', '확인 필요'],
+      ['기능 확인일', '2026-12-08 · IT조선 2026-12-02']
+    ],
+    note: '웨어러블과 실내 허브로 위험도를 내는 모니터링이다. 분석(공급사 주장 아님): 낙상·야간 감지에서는 경쟁하거나 제휴할 수 있다. 기사는 기록·ERP를 현재 기능으로 적지 않고 연동은 계획이다. 위험도를 간호·인수인계 기록에 남기는 쪽이 더비다의 구분점이다. 약 2억 원은 VHS 방문간호 전개에 붙은 기사 수치라 회사 전체 매출로 쓰지 않는다.'
   }
 });
 Object.assign(price50, {
@@ -1946,6 +1999,25 @@ Object.assign(price50, {
     v: '비즈니스코리아 확인 · 요금 미공개',
     s: 'https://www.businesskorea.co.kr/news/articleView.html?idxno=282531',
     checked: '2026-12-03'
+  },
+  higera: {
+    m: '50인 요금 없음',
+    o: '기사에 이용 요금이 없다',
+    u: '배뇨 이상 알림 플랫폼. 기관 50인 월 요금이 아님',
+    b: '공개 단가가 없어 계산하지 않음',
+    v: '라포르시안 확인 · 요금 미공개',
+    s: 'https://www.rapportian.com/news/articleView.html?idxno=243203',
+    checked: '2026-12-08'
+  },
+  neulcare: {
+    m: '50인 요금 없음',
+    o: '기사에 이용 요금이 없다',
+    u: '위험 모니터링 SaaS. 기관 50인 월 요금이 아님',
+    b: '공개 단가가 없어 계산하지 않음. 약 2억 원은 요금표가 아님',
+    v: 'IT조선 확인 · 요금 미공개',
+    s: 'https://it.chosun.com/news/articleView.html?idxno=3000000002261',
+    links: [['늘케어', 'https://www.neulcare.com/']],
+    checked: '2026-12-08'
   }
 });
 
@@ -2012,7 +2084,9 @@ const institutionResearch = {
   caredosa: [['homecare'], '지금 기능은 요양보호사 요양일지를 공단 앱에 복사하는 장기요양 기록이다. 요양시설 매칭은 준비 중이라 시설 제품으로 넣지 않는다.', [['케어도사','https://caredosa.com/']]],
   carenote: [['hospital'], '머니투데이는 국립재활원 스마트돌봄스페이스와 대구보훈병원 시범이다. 요양원 전용이라고 적지 않는다.', [['머니투데이 · 2026-12-01','https://www.mt.co.kr/industry/2026/12/01/2026113015342889870']]],
   moducare: [['facility'], '한국경제의 기술 실증은 일본 요양시설이다. 한국 급여 유형은 기사에 나뉘어 있지 않다. 일정 자동 조율은 2027년 상반기 예정이다.', [['한국경제 · 2026-12-02','https://www.hankyung.com/article/2026120255261']]],
-  bananatouch: [['daycare','homecare','visiting'], '협의 중인 동산실버케어가 주간보호·방문요양·방문간호를 함께 한다. 실증은 아직 시작 전이다.', [['비즈니스코리아 · 2026-11-30','https://www.businesskorea.co.kr/news/articleView.html?idxno=282531']]]
+  bananatouch: [['daycare','homecare','visiting'], '협의 중인 동산실버케어가 주간보호·방문요양·방문간호를 함께 한다. 실증은 아직 시작 전이다.', [['비즈니스코리아 · 2026-11-30','https://www.businesskorea.co.kr/news/articleView.html?idxno=282531']]],
+  higera: [['facility'], '기사는 요양시설 관리자 화면과 시설 적용을 적는다. 의료기관 확대는 계획이라 요양병원 유형으로 넣지 않는다.', [['라포르시안 · 2026-12-03','https://www.rapportian.com/news/articleView.html?idxno=243203']]],
+  neulcare: [['facility','hospital','housing','visiting'], '기사 도입처는 병원, 요양원, 시니어 거주 시설이다. VHS의 방문간호 재택 관리도 적는다. 영문 상호를 한국어 기관 유형으로 다시 대조하지는 않았다.', [['IT조선 · 2026-12-02','https://it.chosun.com/news/articleView.html?idxno=3000000002261']]]
 };
 Object.entries(d).forEach(([key, item]) => {
   const [institutions, note, sources] = institutionResearch[key];
@@ -2045,5 +2119,8 @@ d.carenote.institutionEvidence.checked = '2026-12-02';
 d.caring.institutionEvidence.checked = '2026-12-03';
 d.moducare.institutionEvidence.checked = '2026-12-03';
 d.bananatouch.institutionEvidence.checked = '2026-12-03';
+d.carefor.institutionEvidence.checked = '2026-12-08';
+d.higera.institutionEvidence.checked = '2026-12-08';
+d.neulcare.institutionEvidence.checked = '2026-12-08';
 window.competitorInstitutionTypes = institutionTypes;
 window.competitorData = d;
