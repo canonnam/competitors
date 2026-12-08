@@ -23,10 +23,12 @@
 a.support-card-body { cursor:pointer; }
 .support-card:hover { background:var(--ui-hover); }
 .support-card.is-closed { opacity:0.55; }
-.support-card-head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
-.support-card h2 { display:flex; align-items:flex-start; gap:8px; flex:1; min-width:0; margin:0; font-size:18px; line-height:1.45; font-weight:800; }
-.support-title { flex:1; min-width:0; overflow-wrap:anywhere; }
-.support-card h2 .news-new-mark { margin-top:3px; }
+/* 유형 배지가 제목 옆을 차지하지 않도록 배지 행과 제목 행을 나눈다. */
+.support-card-head { display:flex; flex-direction:column; align-items:stretch; gap:6px; min-width:0; width:100%; }
+.support-card-badges { display:flex; flex-wrap:wrap; align-items:center; gap:6px; min-width:0; max-width:100%; }
+.support-card h2 { display:block; width:100%; min-width:0; margin:0; font-size:18px; line-height:1.45; font-weight:800; }
+.support-title { display:block; width:100%; min-width:0; overflow-wrap:anywhere; }
+.support-card-badges .news-new-mark { flex:none; }
 .support-card .ui-status { flex:none; white-space:nowrap; background:var(--ui-status-bg); color:var(--ui-muted); border-radius:var(--ui-status-radius); padding:3px 8px; font-size:12px; font-weight:600; line-height:1.5; }
 .support-sites { display:flex; flex-wrap:wrap; gap:6px; }
 .support-site { display:inline-flex; align-items:center; min-height:24px; padding:2px 8px; border-radius:6px; font-size:12px; font-weight:800; line-height:1.4; }
@@ -46,5 +48,4 @@ a.support-card-body { cursor:pointer; }
 .support-empty .ui-button { margin-top:16px; }
 @media (max-width:700px) {
   .support-grid { grid-template-columns:1fr; }
-  .support-card .ui-status { white-space:normal; }
 }

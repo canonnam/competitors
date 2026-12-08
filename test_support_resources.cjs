@@ -139,6 +139,11 @@ test('the stored notices keep both collection days without merging duplicates', 
   const page = fs.readFileSync('support-resources.html', 'utf8');
   assert.match(page, /아직 등록된 항목이 없어요\. 평일마다 새 항목이 추가됩니다\./);
   assert.match(fs.readFileSync('assets/support-resources.js', 'utf8'), /noopener noreferrer/);
+  const supportCss = fs.readFileSync('assets/support-resources.css', 'utf8');
+  assert.match(supportCss, /\.support-card-head \{[^}]*flex-direction:column/);
+  assert.match(supportCss, /\.support-card-badges \{[^}]*flex-wrap:wrap/);
+  assert.match(supportCss, /\.support-card \.ui-status \{[^}]*white-space:nowrap/);
+  assert.equal(supportCss.includes('.support-card .ui-status { white-space:normal'), false);
   assert.ok(fs.readFileSync('app.py', 'utf8').includes("support-resources.html"));
   assert.ok(fs.readFileSync('app.py', 'utf8').includes('support_resources.json'));
   assert.match(fs.readFileSync('data/SUPPORT_RESOURCES.md', 'utf8'), /deadline_note/);

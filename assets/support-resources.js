@@ -325,12 +325,14 @@
     }
     function fillCard(card, item) {
       const head = el('div', 'support-card-head');
+      const badges = el('div', 'support-card-badges');
+      if (item.type) badges.append(el('span', 'ui-status', item.type));
+      const mark = win.NewsBadge?.todayMark(doc, item.collectedDate, item.updated);
+      if (mark) badges.append(mark);
+      if (badges.childNodes.length) head.append(badges);
       const title = el('h2');
       title.append(el('span', 'support-title', item.title || '제목 없음'));
-      const mark = win.NewsBadge?.todayMark(doc, item.collectedDate, item.updated);
-      if (mark) title.append(mark);
       head.append(title);
-      if (item.type) head.append(el('span', 'ui-status', item.type));
       card.append(head);
       if (item.sites && item.sites.length) {
         const badges = el('div', 'support-sites');
