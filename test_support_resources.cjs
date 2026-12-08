@@ -44,11 +44,11 @@ const sample = {updated: TODAY, items: [
 test('the stored notices keep both collection days without merging duplicates', () => {
   const rows = prepareItems(stored, TODAY);
   const byId = Object.fromEntries(rows.map(entry => [entry.id, entry]));
-  assert.equal(stored.updated, '2026-12-02');
-  assert.equal(stored.items.length, 10);
-  assert.equal(rows.length, 10);
+  assert.equal(stored.updated, '2026-12-08');
+  assert.equal(stored.items.length, 11);
+  assert.equal(rows.length, 11);
   assert.deepEqual(rows.map(entry => entry.id), [
-    'munhwabapsang-2026-12', 'wooyang-you-artist-2026', 'kakdang-welldying-theater-2026', 'anyang-lifelong-donate', 'coad-autodoor',
+    'seulgileoun-book-volunteer-2026', 'munhwabapsang-2026-12', 'wooyang-you-artist-2026', 'kakdang-welldying-theater-2026', 'anyang-lifelong-donate', 'coad-autodoor',
     'anyang-city-choir', 'ggac-welfare-performance', 'kepco-happy-share', 'anyang-volunteer-1365', 'anyang-foodbank'
   ]);
   assert.equal(byId['anyang-lifelong-donate'].collectedDate, '2026-11-05');
@@ -57,9 +57,10 @@ test('the stored notices keep both collection days without merging duplicates', 
   assert.equal(byId['coad-autodoor'].closed, false);
   assert.equal(rows.filter(entry => entry.type === '무료공연·문화').length, 5);
   assert.equal(rows.filter(entry => entry.type === '재능기부').length, 2);
+  assert.equal(rows.filter(entry => entry.type === '재능기부(자원봉사 연계)').length, 1);
   assert.equal(rows.filter(entry => entry.type === '후원품').length, 2);
   assert.equal(rows.filter(entry => entry.type === '기타(문화예술 프로그램 사업비 지원)').length, 1);
-  assert.equal(rows.filter(entry => entry.deadline === null).length, 9);
+  assert.equal(rows.filter(entry => entry.deadline === null).length, 10);
   assert.equal(rows.some(entry => entry.id === 'bupyeong-handbell-yeowoo'), false);
   for (const id of ['wooyang-kimchi-2026', 'handon-kimchi-2026', 'munhwabapsang-2026', 'happygiver-donghaeng-2026', 'gf-sponsor-activity']) {
     assert.equal(rows.some(entry => entry.id === id), false);
@@ -74,7 +75,8 @@ test('the stored notices keep both collection days without merging duplicates', 
     'coad-autodoor': ['전국'],
     'kakdang-welldying-theater-2026': ['전국'],
     'wooyang-you-artist-2026': ['전국'],
-    'munhwabapsang-2026-12': ['인천', '안양']
+    'munhwabapsang-2026-12': ['인천', '안양'],
+    'seulgileoun-book-volunteer-2026': ['인천', '안양']
   };
   assert.deepEqual(Object.fromEntries(rows.map(entry => [entry.id, entry.sites])), expectedSites);
   assert.deepEqual(normalizeSites(['전국', '안양', '기타']), ['전국']);
@@ -95,10 +97,21 @@ test('the stored notices keep both collection days without merging duplicates', 
   assert.equal(byId['anyang-lifelong-donate'].deadline, null);
   assert.equal(scheduleText(byId['anyang-lifelong-donate']), '연 2회, 수시 신청');
   assert.equal(byId['anyang-lifelong-donate'].contact, '원문 미기재');
-  assert.equal(new Set(rows.map(entry => canonicalUrl(entry.url))).size, 10);
+  assert.equal(new Set(rows.map(entry => canonicalUrl(entry.url))).size, 11);
   assert.ok(rows.every(entry => safeHref(entry.url)));
-  assert.equal(homeMeta(stored, TODAY), '최근 수집 2026. 12. 02 · 10건');
-  assert.equal(rows[0].id, 'munhwabapsang-2026-12');
+  assert.equal(homeMeta(stored, TODAY), '최근 수집 2026. 12. 08 · 11건');
+  assert.equal(rows[0].id, 'seulgileoun-book-volunteer-2026');
+  assert.deepEqual(byId['seulgileoun-book-volunteer-2026'].sites, ['인천', '안양']);
+  assert.equal(byId['seulgileoun-book-volunteer-2026'].deadline, null);
+  assert.equal(byId['seulgileoun-book-volunteer-2026'].deadlineInfo.text, '상시·미정');
+  assert.equal(scheduleText(byId['seulgileoun-book-volunteer-2026']), '마감 미기재');
+  assert.equal(scheduleText(byId['seulgileoun-book-volunteer-2026']).includes('D-'), false);
+  assert.equal(byId['seulgileoun-book-volunteer-2026'].contact, '');
+  assert.equal(byId['seulgileoun-book-volunteer-2026'].target, '확인 필요');
+  assert.equal(JSON.stringify(stored.items.find(entry => entry.id === 'seulgileoun-book-volunteer-2026')).includes('@'), false);
+  assert.ok(filterItems(rows, {site:'인천'}).some(entry => entry.id === 'seulgileoun-book-volunteer-2026'));
+  assert.ok(filterItems(rows, {site:'안양'}).some(entry => entry.id === 'seulgileoun-book-volunteer-2026'));
+  assert.equal(filterItems(rows, {site:'전국'}).some(entry => entry.id === 'seulgileoun-book-volunteer-2026'), false);
   assert.deepEqual(byId['munhwabapsang-2026-12'].sites, ['인천', '안양']);
   assert.equal(byId['munhwabapsang-2026-12'].deadline, null);
   assert.equal(scheduleText(byId['munhwabapsang-2026-12']), '원문 미기재');
@@ -240,10 +253,11 @@ test('confirming support notices clears only that browser and a new id returns',
 test('more button pages the filtered support list and a filter starts over', () => {
   assert.equal(PAGE_SIZE, 10);
   const items = prepareItems(stored, '2026-11-05');
-  assert.equal(items.length, 10);
+  assert.equal(items.length, 11);
   const only = paginate(items, PAGE_SIZE);
-  assert.equal(only.shown, items.length);
-  assert.equal(only.hasMore, false);
+  assert.equal(only.shown, 10);
+  assert.equal(only.hasMore, true);
+  assert.equal(moreLabel(only), '더보기 (10/11)');
   const paged = items.concat([
     item({id:'extra-page', title:'추가 페이지', url:'https://example.com/extra', collected_date:'2026-11-05'}),
     item({id:'extra-page-2', title:'추가 페이지 2', url:'https://example.com/extra-2', collected_date:'2026-11-04'})
