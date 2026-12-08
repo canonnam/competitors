@@ -191,14 +191,14 @@
       "title": "[슬기로운사회적협동조합] 2026년 12월 문화밥상 참여기관 모집",
       "org": "슬기로운사회적협동조합",
       "type": "무료공연·문화",
-      "summary": "복지포커스에 확인된 소개는 ‘슬기로운사회적협동조합의 2026년 12월 문화밥상 참여기관 모집’ 한 줄이다. 대상, 지역 제한, 신청 방법은 그 페이지에 없다.",
-      "target": "",
+      "summary": "복지포커스에 확인된 소개는 ‘슬기로운사회적협동조합의 2026년 12월 문화밥상 참여기관 모집’ 한 줄이다. 복지넷 원문은 여기서 열리지 않아 운영 내용과 신청 방법은 확인 필요.",
+      "target": "확인 필요",
       "region": "",
       "apply_start": null,
       "deadline": null,
       "deadline_note": "원문 미기재",
-      "how_to_apply": "원문 미기재",
-      "url": "https://bokjifocus.kr/grant/568",
+      "how_to_apply": "확인 필요",
+      "url": "https://www.bokji.net/not/biz/01_01.bokji?BOARDIDX=33282",
       "collected_date": "2026-12-02",
       "sites": [
         "인천",
@@ -206,10 +206,10 @@
       ],
       "sources": [
         {
-          "id": "munhwabapsang-2026-12-bokji",
+          "id": "munhwabapsang-2026-12-focus",
           "title": "[슬기로운사회적협동조합] 2026년 12월 문화밥상 참여기관 모집",
           "org": "한국사회복지협의회",
-          "url": "https://www.bokji.net/not/biz/01_01.bokji?BOARDIDX=33282",
+          "url": "https://bokjifocus.kr/grant/568",
           "collected_date": "2026-12-02"
         }
       ]

@@ -115,8 +115,12 @@ test('the stored notices keep both collection days without merging duplicates', 
   assert.deepEqual(byId['munhwabapsang-2026-12'].sites, ['인천', '안양']);
   assert.equal(byId['munhwabapsang-2026-12'].deadline, null);
   assert.equal(scheduleText(byId['munhwabapsang-2026-12']), '원문 미기재');
+  assert.equal(scheduleText(byId['munhwabapsang-2026-12']).includes('D-'), false);
   assert.equal(byId['munhwabapsang-2026-12'].contact, '');
-  assert.equal(byId['munhwabapsang-2026-12'].target, '');
+  assert.equal(byId['munhwabapsang-2026-12'].target, '확인 필요');
+  assert.equal(byId['munhwabapsang-2026-12'].how_to_apply, '확인 필요');
+  assert.equal(byId['munhwabapsang-2026-12'].url, 'https://www.bokji.net/not/biz/01_01.bokji?BOARDIDX=33282');
+  assert.equal(JSON.stringify(stored.items.find(entry => entry.id === 'munhwabapsang-2026-12')).includes('@'), false);
   assert.ok(filterItems(rows, {site:'인천'}).some(entry => entry.id === 'munhwabapsang-2026-12'));
   assert.ok(filterItems(rows, {site:'안양'}).some(entry => entry.id === 'munhwabapsang-2026-12'));
   assert.equal(filterItems(rows, {site:'전국'}).some(entry => entry.id === 'munhwabapsang-2026-12'), false);
