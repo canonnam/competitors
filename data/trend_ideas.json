@@ -1,6 +1,25 @@
 {
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "ideas": [
+    {
+      "id": "admission-call-answers",
+      "updated": "2026-12-08",
+      "title": "입소 전화 답변",
+      "summary": "전화 상담에서 방 종류, 한 달 비용 구성, 대기 서류, 밤에 도움 받는 방법을 미리 답으로 정리해 두는 아이디어",
+      "tags": [
+        "가족소통"
+      ],
+      "articles": [
+        {
+          "title": "요양원 찾기, 공단 평가등급과 입소 가능일 확인법",
+          "source": "호호프레스",
+          "date": "2026-12-07",
+          "url": "https://hohopress.com/nursing-home-finder/",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-07"
+    },
     {
       "id": "guardian-question-blog",
       "updated": "2026-12-07",
@@ -40,6 +59,25 @@
         }
       ],
       "last_date": "2026-12-05"
+    },
+    {
+      "id": "winter-season-class",
+      "updated": "2026-12-08",
+      "title": "겨울 계절수업",
+      "summary": "눈 소리 합주, 양말 눈사람, 의자에 앉아 하는 연탄 나르기와 눈사람 볼링, 겨울 백조 작품으로 실내에서 겨울을 느끼는 수업 아이디어",
+      "tags": [
+        "프로그램"
+      ],
+      "articles": [
+        {
+          "title": "라파시니어, 요양시설 어르신 대상 겨울 계절 수업 운영",
+          "source": "피앤피뉴스",
+          "date": "2026-12-04",
+          "url": "https://www.gosiweek.com/article/1065591375311460",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-04"
     },
     {
       "id": "csr-workshop-visit",
@@ -217,6 +255,26 @@
           "source": "케어런츠",
           "date": "2026-11-02",
           "url": "https://carents.co.kr/freeBoardView?freeboard_id=2478",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-02"
+    },
+    {
+      "id": "christmas-photo-zone",
+      "updated": "2026-12-08",
+      "title": "성탄 포토존",
+      "summary": "어르신이 화장과 옷을 고르고 크리스마스 포토존에서 찍은 사진을 나중에 보호자에게 보여주는 연말 프로그램 아이디어",
+      "tags": [
+        "프로그램",
+        "가족소통"
+      ],
+      "articles": [
+        {
+          "title": "12월 첫째주 리듬음악프로그램",
+          "source": "클래상스 요양원",
+          "date": "2026-12-02",
+          "url": "https://classance9241-mo4.imweb.me/6sx7np1i/?bmode=view&idx=176253228",
           "verified": "ok"
         }
       ],
