@@ -1,6 +1,60 @@
 {
-  "updated": "2026-12-08",
+  "updated": "2026-12-09",
   "ideas": [
+    {
+      "id": "infection-season-guide",
+      "updated": "2026-12-09",
+      "title": "감염 시즌 안내",
+      "summary": "독감·코로나 접종과 확진 시 연락 순서, 겨울에 독감·RSV·노로가 겹치면 면회 전 증상 확인·마스크·구토물 소독을 보호자에게 안내하는 방식. 질병청의 관리 강화 당부는 당부이며 새 의무로 쓰지 않는다",
+      "tags": [
+        "가족소통",
+        "홍보"
+      ],
+      "articles": [
+        {
+          "title": "요양원 독감·RSV·노로바이러스 동시 증가 — 질병청 ‘요양시설 관리 강화’ 당부, 지금 할 일",
+          "source": "케어플로우",
+          "date": "2026-12-08",
+          "url": "https://xn--2o2b17vwvae7vgzh.com/news/2026-12-08-nursing-home-flu-rsv-norovirus-winter",
+          "verified": "ok"
+        },
+        {
+          "title": "요양뉴스 감염안전돌봄인증 후속",
+          "source": "요양뉴스",
+          "date": "2026-10-21",
+          "url": "https://www.yoyangnews.co.kr/news/articleView.html?idxno=24451",
+          "verified": "ok"
+        },
+        {
+          "title": "부산 감염안전돌봄인증 현판 전달",
+          "source": "뉴스핌",
+          "date": "2026-10-20",
+          "url": "https://newspim.com/news/view/20261020000040",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-08"
+    },
+    {
+      "id": "intergen-yearend-choir",
+      "updated": "2026-12-09",
+      "title": "세대 송년 합창",
+      "summary": "치매 어르신과 가족이 한 해 동안 매주 연습하고, 어린이집 원아와 맞춰 연말 주민 음악회로 여는 아이디어",
+      "tags": [
+        "프로그램",
+        "지역연계"
+      ],
+      "articles": [
+        {
+          "title": "치매 어르신과 어린이가 함께 노래한 15년…서대문구의 특별한 송년음악회",
+          "source": "매일일보",
+          "date": "2026-12-08",
+          "url": "https://www.m-i.kr/news/articleView.html?idxno=2028314",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-08"
+    },
     {
       "id": "admission-call-answers",
       "updated": "2026-12-08",
@@ -2082,33 +2136,6 @@
           "date": "2026-10-21",
           "url": "http://www.gwunion.co.kr/news/articleView.html?idxno=28133",
           "verified": "blocked"
-        }
-      ],
-      "last_date": "2026-10-21"
-    },
-    {
-      "id": "infection-season-guide",
-      "updated": "2026-11-03",
-      "title": "감염 시즌 안내",
-      "summary": "독감·코로나 접종 현황·면회 수칙·확진 시 보호자 연락 순서를 담은 감염 시즌 안내를 보호자에게 보내는 방식",
-      "tags": [
-        "가족소통",
-        "홍보"
-      ],
-      "articles": [
-        {
-          "title": "요양뉴스 감염안전돌봄인증 후속",
-          "source": "요양뉴스",
-          "date": "2026-10-21",
-          "url": "https://www.yoyangnews.co.kr/news/articleView.html?idxno=24451",
-          "verified": "ok"
-        },
-        {
-          "title": "부산 감염안전돌봄인증 현판 전달",
-          "source": "뉴스핌",
-          "date": "2026-10-20",
-          "url": "https://newspim.com/news/view/20261020000040",
-          "verified": "ok"
         }
       ],
       "last_date": "2026-10-21"
