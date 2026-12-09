@@ -107,6 +107,7 @@ CleanCheck의 국내 원화 가격은 한국어 페이지와 브라우저에서 
 | 바나나터치 | [비즈니스코리아](https://www.businesskorea.co.kr/news/articleView.html?idxno=282531) (입력 2026-11-30) | 이용 요금 없음. 실증은 협의 중 |
 | 하이제라 | [라포르시안](https://www.rapportian.com/news/articleView.html?idxno=243203) (입력 2026-12-03) | 이용 요금 없음. 출시 시각은 기사에 없음 |
 | 늘케어 | [IT조선](https://it.chosun.com/news/articleView.html?idxno=3000000002261) (게시 2026-12-02) | 이용 요금 없음. 약 2억 원은 VHS 전개 수치 |
+| 티에스이노텍 케어노트 | [제품 페이지](https://tsinnotek.com/product/care-note) (2026-12-09) | 이용 요금 없음. 케어마인더 케어노트와 다른 회사 |
 | 케어버스 | [공식 페이지](https://careverse.kr/) (2026-12-04) | 50명은 프로 월 119,000원. 스타터는 30명 이하 월 49,000원. 부가세 표기 없음. 90%는 페이지 문구 |
 
 ## 재검증 방법
