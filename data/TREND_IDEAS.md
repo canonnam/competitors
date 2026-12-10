@@ -65,3 +65,5 @@
 2026-12-08 수집에서는 클래상스 포토존을 `christmas-photo-zone`로, 피앤피뉴스 겨울 수업을 `winter-season-class`로, 호호프레스 전화 확인을 `admission-call-answers`로 새로 만들었습니다. 보호자 질문 연재, 상담 다섯 질문, 질문 순서 안내와는 묻는 내용이 달라 합치지 않았습니다. 나주 김장 기사는 넣지 않았습니다. 비용 숫자와 인명은 카드 설명에 넣지 않았습니다.
 
 2026-12-09 수집에서는 매일일보 송년음악회를 `intergen-yearend-choir`로 새로 만들고, 케어플로우 겨울 감염 정리를 `infection-season-guide`에 합쳤습니다. 더바른컨설팅 플레이스 칼럼 URL은 이미 `guardian-info-table`에 있어 건너뛰었습니다. 순위·환자 수·인원·인명은 카드 설명에 넣지 않았고, 질병청 당부는 당부로만 적었습니다.
+
+2026-12-10 수집에서는 SBS 유닛·낙상 로봇을 `unit-home-fall-robot`로 새로 만들고, X 점심 복도 견학을 `lunch-corridor-check`로 새로 만들었습니다. X 요양병원 전환 글은 `facility-vs-hospital-guide`에 합쳤습니다. 로봇 실증 안내와 치매전담 개원 홍보와는 달라 합치지 않았습니다. 시설명과 인명은 카드 설명에 넣지 않았습니다.

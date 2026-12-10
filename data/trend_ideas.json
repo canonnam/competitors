@@ -1,6 +1,78 @@
 {
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "ideas": [
+    {
+      "id": "facility-vs-hospital-guide",
+      "updated": "2026-12-10",
+      "title": "요양원·병원 비교글",
+      "summary": "요양병원에서 요양원으로 옮길 때 입소 등급 요건, 매일 필요한 의료 처치 가능 여부, 간병비가 포함된 월 비용 차이를 일반 기준으로 비교하는 보호자 안내. 감염관리·인력 안내도 함께 담는다",
+      "tags": [
+        "홍보"
+      ],
+      "articles": [
+        {
+          "title": "요양병원 부모님을 요양원으로 옮길 땐 세 가지를 먼저 보세요",
+          "source": "X 개인 계정",
+          "date": "2026-12-09",
+          "url": "https://x.com/lifespoon_kr/status/2130711524402720920",
+          "verified": "ok"
+        },
+        {
+          "title": "세계비즈 웰에이징 페어",
+          "source": "세계비즈",
+          "date": "2026-10-21",
+          "url": "https://m.segyebiz.com/newsView/20261021513145",
+          "verified": "ok"
+        },
+        {
+          "title": "웰에이징 페어 요양병원·시설 비교 부스",
+          "source": "헬스경향",
+          "date": "2026-10-18",
+          "url": "https://www.k-health.com/news/articleView.html?idxno=101735",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-09"
+    },
+    {
+      "id": "unit-home-fall-robot",
+      "updated": "2026-12-10",
+      "title": "집 같은 유닛",
+      "summary": "정원 96명을 침실·거실·주방이 있는 8개 유닛으로 나눠 병원 느낌을 줄이고, 낙상 순간을 로봇이 찍어 간호사에게 보내는 아이디어. 지금 도는 로봇은 1대이고 층마다 더 두는 것은 계획이다",
+      "tags": [
+        "홍보",
+        "프로그램"
+      ],
+      "articles": [
+        {
+          "title": "[취재파일] 요양원을 '집'처럼 지은 이유",
+          "source": "SBS",
+          "date": "2026-12-09",
+          "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008885011",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-09"
+    },
+    {
+      "id": "lunch-corridor-check",
+      "updated": "2026-12-10",
+      "title": "점심 복도 견학",
+      "summary": "상담 전에 오전 11시부터 오후 1시 복도에서 냄새, 어르신 표정, 야간 인원을 보게 하는 아이디어. 게시물은 체크리스트가 20가지라고 적었다",
+      "tags": [
+        "가족소통"
+      ],
+      "articles": [
+        {
+          "title": "요양원 진짜 모습은 상담실이 아니라 오전 11시~오후 1시 복도에 있어요",
+          "source": "X 개인 계정",
+          "date": "2026-12-09",
+          "url": "https://x.com/sallim_jupjup/status/2130618475785728234",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-09"
+    },
     {
       "id": "infection-season-guide",
       "updated": "2026-12-09",
@@ -2136,32 +2208,6 @@
           "date": "2026-10-21",
           "url": "http://www.gwunion.co.kr/news/articleView.html?idxno=28133",
           "verified": "blocked"
-        }
-      ],
-      "last_date": "2026-10-21"
-    },
-    {
-      "id": "facility-vs-hospital-guide",
-      "updated": "2026-11-03",
-      "title": "요양원·병원 비교글",
-      "summary": "요양원과 요양병원의 차이를 정리하고 감염관리·인력·비용 안내를 함께 담은 보호자용 비교 콘텐츠",
-      "tags": [
-        "홍보"
-      ],
-      "articles": [
-        {
-          "title": "세계비즈 웰에이징 페어",
-          "source": "세계비즈",
-          "date": "2026-10-21",
-          "url": "https://m.segyebiz.com/newsView/20261021513145",
-          "verified": "ok"
-        },
-        {
-          "title": "웰에이징 페어 요양병원·시설 비교 부스",
-          "source": "헬스경향",
-          "date": "2026-10-18",
-          "url": "https://www.k-health.com/news/articleView.html?idxno=101735",
-          "verified": "ok"
         }
       ],
       "last_date": "2026-10-21"
