@@ -44,7 +44,7 @@ const sample = {updated: TODAY, items: [
 test('the stored notices keep both collection days without merging duplicates', () => {
   const rows = prepareItems(stored, TODAY);
   const byId = Object.fromEntries(rows.map(entry => [entry.id, entry]));
-  assert.equal(stored.updated, '2026-12-08');
+  assert.equal(stored.updated, '2026-12-10');
   assert.equal(stored.items.length, 11);
   assert.equal(rows.length, 11);
   assert.deepEqual(rows.map(entry => entry.id), [
@@ -117,8 +117,10 @@ test('the stored notices keep both collection days without merging duplicates', 
   assert.equal(scheduleText(byId['munhwabapsang-2026-12']), '원문 미기재');
   assert.equal(scheduleText(byId['munhwabapsang-2026-12']).includes('D-'), false);
   assert.equal(byId['munhwabapsang-2026-12'].contact, '');
-  assert.equal(byId['munhwabapsang-2026-12'].target, '확인 필요');
-  assert.equal(byId['munhwabapsang-2026-12'].how_to_apply, '확인 필요');
+  assert.equal(byId['munhwabapsang-2026-12'].target, '경기·인천 지역 복지시설 등');
+  assert.equal(byId['munhwabapsang-2026-12'].how_to_apply, '원문 첨부 기관공모신청서(hwp) 작성. 제출처와 문의는 원문에서 확인');
+  assert.match(byId['munhwabapsang-2026-12'].summary, /1회기 90분/);
+  assert.equal(byId['munhwabapsang-2026-12'].sources.some(source => source.id === 'munhwabapsang-2026-12-quote-1208' && source.title.includes('시간 초과')), true);
   assert.equal(byId['munhwabapsang-2026-12'].url, 'https://www.bokji.net/not/biz/01_01.bokji?BOARDIDX=33282');
   assert.equal(JSON.stringify(stored.items.find(entry => entry.id === 'munhwabapsang-2026-12')).includes('@'), false);
   assert.ok(filterItems(rows, {site:'인천'}).some(entry => entry.id === 'munhwabapsang-2026-12'));
