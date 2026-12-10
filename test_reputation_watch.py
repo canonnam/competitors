@@ -210,6 +210,17 @@ class ReputationTests(unittest.TestCase):
         self.assertEqual(r.source_failure_reason(failure.exception),
                          'web_result_layout anchors=2 marked=1 valid=1 headlines=1 marked_headlines=0 profiles=1')
 
+    def test_unmarked_link_failure_logs_structural_flags_only(self):
+        links = '<a href="#">navigation</a>' * 6
+        card = ('<div class="fds-web-doc-root">' + links
+                + '<a href="https://example.test/private" target="_blank">'
+                + '<span class="sds-comps-text-type-headline1">Private name</span></a></div>')
+        with self.assertRaises(r.visibility.WebResultLayoutError) as failure:
+            r.fetch_source(self.sources[0], NOW, fetcher=lambda _: card)
+        self.assertEqual(r.source_failure_reason(failure.exception),
+                         'web_result_layout anchors=7 marked=0 valid=0 headlines=1 marked_headlines=0 profiles=0'
+                         ' primary=1 standalone=0 unmarked_title=1 nocr_one=0 new_tab=1 single_headline=1')
+
     def test_single_marked_headline_is_title_only_for_reputation(self):
         html = ('<div class="fds-web-doc-root">가상 게시자 사고 설명'
                 '<a href="https://example.test/info">가상 피해</a>'

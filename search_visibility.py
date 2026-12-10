@@ -217,12 +217,19 @@ def public_result_links(doc, *, allow_title_only=False):
             # Archived primary links open a new tab with nocr=1. A sublink, ad or
             # publisher marker must never qualify by simply looking like a heading.
             marked_title = len(marked) == 1 and links == [title]
-            standalone = (not marked and not title.attrs.get('data-heatmap-target')
-                          and title.attrs.get('nocr') == '1' and title.attrs.get('target') == '_blank'
-                          and len([a for a in anchors if contains_class_prefix(a, 'sds-comps-text-type-headline')]) == 1)
+            standalone = False
             if not marked:
+                checks = {
+                    'unmarked_title': not title.attrs.get('data-heatmap-target'),
+                    'nocr_one': title.attrs.get('nocr') == '1',
+                    'new_tab': title.attrs.get('target') == '_blank',
+                    'single_headline': sum(contains_class_prefix(a, 'sds-comps-text-type-headline')
+                                           for a in anchors) == 1,
+                }
+                standalone = all(checks.values())
                 error.primary_count = len(primary)
                 error.standalone = standalone
+                error.standalone_checks = checks
             if ((marked_title or standalone) and host
                     and host not in {'ader.naver.com', 'adcr.naver.com', 'search.naver.com'}
                     and len(primary) == 1 and primary[0].text()

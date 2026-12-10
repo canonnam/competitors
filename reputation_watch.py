@@ -297,6 +297,7 @@ def source_failure_reason(exc):
                   f'headlines={exc.headline_links} marked_headlines={exc.marked_headlines} profiles={exc.profile_links}')
         if hasattr(exc, 'primary_count'):
             reason += f' primary={exc.primary_count} standalone={int(exc.standalone)}'
+            reason += ''.join(f' {name}={int(passed)}' for name, passed in exc.standalone_checks.items())
         return reason
     if isinstance(exc, visibility.SearchAccessLimited):
         return 'access_limited'
