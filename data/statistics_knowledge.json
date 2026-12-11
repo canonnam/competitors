@@ -1,6 +1,6 @@
 {
-  "sourceHash": "daccab1d880afaa3003241aad3844b8bc33713997ae51992386add311caa04c5",
-  "reviewedAt": "2026-12-08",
+  "sourceHash": "90ced9f02625c352e9a1d446f4e2ad5a9b0f4e8788131df3a5b279aeae15ae73",
+  "reviewedAt": "2026-12-11",
   "portalUrl": "https://www.kihasa.re.kr/dataportal/kor/databank/DatabankList.html",
   "topics": [
     "기관평가",
@@ -12,6 +12,27 @@
     "디지털 돌봄"
   ],
   "documents": [
+    {
+      "id": "nabo-dementia-2026",
+      "updatedAt": "2026-12-11T16:19:03+09:00",
+      "title": "치매 지원 정책·사업 평가",
+      "author": "손동희",
+      "publisher": "국회예산정책처",
+      "publication": "재정사업평가 · ISBN 979-11-6799-278-9",
+      "published": "2026.11.16",
+      "survey": "국가통계포털 장기요양기관 인력 현황과 2025년 장기요양실태조사",
+      "periodLabel": "2021~2025년",
+      "year": 2025,
+      "pages": "1–90",
+      "pdfPages": 111,
+      "topics": [
+        "인력·운영"
+      ],
+      "summary": "전국 요양보호사 자격 취득자 중 실제로 일하는 비율과 시도별 종사자 수를 비교할 수 있습니다.",
+      "scope": "국회예산정책처가 장기요양기관 인력 신고 자료와 자격 취득 누계를 정리했습니다. 종사자 비율은 2021~2024년, 시도별 인력은 2021~2025년 자료입니다. 두 표 모두 본문 80쪽에 있습니다.",
+      "sourceUrl": "https://nabo.go.kr/ko/report/evaluationView.do?idx=9548&key=2509110003",
+      "downloadUrl": "https://nabo.go.kr/board/file/down.do?fid=33319730"
+    },
     {
       "id": "ltc-recipients-2026",
       "updatedAt": "2026-12-08",
@@ -431,6 +452,50 @@
     }
   ],
   "bookmarks": [
+    {
+      "id": "care-worker-participation-2024",
+      "updatedAt": "2026-12-11T16:19:03+09:00",
+      "documentId": "nabo-dementia-2026",
+      "topic": "인력·운영",
+      "title": "요양보호사 자격 취득자 중 장기요양기관 종사 비율",
+      "periodLabel": "2021~2024년",
+      "pdfPage": 99,
+      "printedPage": 80,
+      "figure": "요양보호사 자격 취득자 중 실제 종사자 수 (2021~2024년)",
+      "capture": [
+        207,
+        1206,
+        1069,
+        1522
+      ],
+      "insight": "2024년 전국 요양보호사 누적 자격 취득자 2,970,359명 중 장기요양기관 종사자는 636,900명으로 21.4%였습니다. 2021년에는 23.0%였습니다.",
+      "action": "채용 계획을 세울 때 지역의 자격 취득자 수와 실제 지원자 수를 구분하고, 경력 복귀 희망자에게 필요한 교육과 근무 조건을 확인할 수 있습니다.",
+      "caveat": "분모는 해당 연도까지 자격을 취득한 전체 인원입니다. 이 비율만으로 미취업자 수나 채용 가능 인원을 추정하기는 어렵습니다.",
+      "alt": "2021~2024년 누적 자격 취득자 대비 실제 종사자 비율은 차례로 23.0%, 22.3%, 21.7%, 21.4%입니다.",
+      "image": "/assets/statistics/care-worker-participation-2024.png"
+    },
+    {
+      "id": "care-worker-regions-2025",
+      "updatedAt": "2026-12-11T16:19:03+09:00",
+      "documentId": "nabo-dementia-2026",
+      "topic": "인력·운영",
+      "title": "인천·경기와 전국의 요양보호사 수",
+      "periodLabel": "2021~2025년",
+      "pdfPage": 99,
+      "printedPage": 80,
+      "figure": "시·도별 요양보호사 현황 (2021~2025년)",
+      "capture": [
+        210,
+        268,
+        1061,
+        1067
+      ],
+      "insight": "2025년 장기요양기관에 신고된 요양보호사는 전국 654,034명, 인천 41,524명, 경기 160,958명입니다. 2024년에는 인천 39,973명, 경기 156,370명이었습니다.",
+      "action": "지점별 채용 상황을 검토할 때 시도별 인력 변화와 지점의 지원자 수, 채용에 걸린 기간을 함께 살펴볼 수 있습니다.",
+      "caveat": "지자체 인력 신고 기준이며 한 사람이 여러 지역이나 급여 종류에 중복될 수 있습니다. 지역별 합산과 전국 수치가 다를 수 있고, 경기 수치는 경기도 전체를 포함합니다.",
+      "alt": "2021~2025년 전국과 17개 시도별 요양보호사 신고 인원 및 지역별 중복 집계 주석을 담은 표입니다.",
+      "image": "/assets/statistics/care-worker-regions-2025.png"
+    },
     {
       "id": "home-nursing-use-2025",
       "updatedAt": "2026-12-08",

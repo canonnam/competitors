@@ -1,7 +1,42 @@
 {
-  "reviewedAt": "2026-12-08",
+  "reviewedAt": "2026-12-11",
   "scaleTo": 1800,
   "documents": [
+    {
+      "id": "nabo-dementia-2026",
+      "downloadUrl": "https://nabo.go.kr/board/file/down.do?fid=33319730",
+      "sourceUrl": "https://nabo.go.kr/ko/report/evaluationView.do?idx=9548&key=2509110003",
+      "pdfPages": 111,
+      "sha256": "d3afcce057a26ca41b49f4345dcc3634498caa11bd94250de15f84a532f13892",
+      "captures": [
+        {
+          "id": "care-worker-participation-2024",
+          "pdfPage": 99,
+          "printedPage": 80,
+          "figure": "요양보호사 자격 취득자 중 실제 종사자 수 (2021~2024년)",
+          "image": "/assets/statistics/care-worker-participation-2024.png",
+          "capture": [
+            207,
+            1206,
+            1069,
+            1522
+          ]
+        },
+        {
+          "id": "care-worker-regions-2025",
+          "pdfPage": 99,
+          "printedPage": 80,
+          "figure": "시·도별 요양보호사 현황 (2021~2025년)",
+          "image": "/assets/statistics/care-worker-regions-2025.png",
+          "capture": [
+            210,
+            268,
+            1061,
+            1067
+          ]
+        }
+      ]
+    },
     {
       "id": "ltc-recipients-2026",
       "downloadUrl": "https://www.kihasa.re.kr/api/kihasa/file/download?seq=35226",

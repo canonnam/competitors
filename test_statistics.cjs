@@ -22,11 +22,13 @@ assert.deepEqual(filterItems({view:'documents',topic:'비급여·비용',query:'
 assert.equal(filterItems({documentId:'ltc-noncovered-2025',topic:'비급여·비용'}).length, 4);
 assert.deepEqual(filterItems({query:'인천 270'}).map(x=>x.id), ['restraint-use-facilities']);
 assert.deepEqual(filterItems({view:'documents',query:'2023'}).map(x=>x.id), ['ltc-evaluation','housing']);
-assert.equal(filterItems({view:'documents',topic:'인력·운영'}).length, 4);
+assert.equal(filterItems({view:'documents',topic:'인력·운영'}).length, 5);
 assert.deepEqual(filterItems({topic:'기관평가'}).map(x=>x.id), ['facility-evaluation']);
 assert.equal(filterItems({topic:'안전·사고'}).length, 8);
 assert.deepEqual(filterItems({topic:'안전·사고',query:'낙상 재발'}).map(x=>x.id), ['fall-repeat']);
-assert.deepEqual(filterItems({view:'documents',query:'국회예산정책처'}).map(x=>x.id), ['ltc-evaluation']);
+assert.deepEqual(filterItems({view:'documents',query:'국회예산정책처'}).map(x=>x.id), ['nabo-dementia-2026','ltc-evaluation']);
+assert.deepEqual(filterItems({query:'요양보호사 21.4% 2,970,359명'}).map(x=>x.id), ['care-worker-participation-2024']);
+assert.deepEqual(filterItems({query:'인천 41,524명'}).map(x=>x.id), ['care-worker-regions-2025']);
 assert.deepEqual([...readSaved('["choosing-a-home","fall-repeat"]')], ['choosing-a-home','fall-repeat']);
 
 assert.deepEqual(filterItems({documentId:'kdi-skilled-nursing-2026'}).map(x=>x.figure), ['표 2','표 3']);
