@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10",
+  "updated": "2026-12-11",
   "ideas": [
     {
       "id": "facility-vs-hospital-guide",
@@ -200,6 +200,26 @@
           "source": "피앤피뉴스",
           "date": "2026-12-04",
           "url": "https://www.gosiweek.com/article/1065591375311460",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-04"
+    },
+    {
+      "id": "yearend-memory-gathering",
+      "updated": "2026-12-11",
+      "title": "송년 추억 영상",
+      "summary": "한 해 추억 영상을 상영하고 수료증을 주며, 가족 편지와 작은 음악회, 함께 만드는 시간으로 송년모임을 여는 아이디어",
+      "tags": [
+        "프로그램",
+        "가족소통"
+      ],
+      "articles": [
+        {
+          "title": "인천 서해구보건소 치매안심센터, '2026년 기억쉼터 송년모임' 개최",
+          "source": "매일일보",
+          "date": "2026-12-04",
+          "url": "https://www.m-i.kr/news/articleView.html?idxno=2027225",
           "verified": "ok"
         }
       ],
