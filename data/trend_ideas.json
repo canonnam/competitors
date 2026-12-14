@@ -1,6 +1,97 @@
 {
-  "updated": "2026-12-11",
+  "updated": "2026-12-14",
   "ideas": [
+    {
+      "id": "healing-farm-program",
+      "updated": "2026-12-14",
+      "title": "치유농업·산림치유",
+      "summary": "정원·녹지에서 어르신이 작물을 직접 기르고 수확하거나, 꽃·향·촉감으로 회상하는 자연 기반 돌봄 아이디어",
+      "tags": [
+        "프로그램"
+      ],
+      "articles": [
+        {
+          "title": "K-Wellness Care Farms Use Nature-Based Care to Transform Nursing Home Life",
+          "source": "헬스조선 영문판",
+          "date": "2026-12-13",
+          "url": "https://health.chosun.com/english/site/data/html_dir/2026/12/13/2026121300302.html",
+          "verified": "ok"
+        },
+        {
+          "title": "메디케어 국화 치유농업",
+          "source": "코리아비즈데일리",
+          "date": "2026-09-12",
+          "url": "https://www.koreabizdaily.co.kr/news/466748",
+          "verified": "ok"
+        },
+        {
+          "title": "숲요양원 찾아가는 산림치유",
+          "source": "연합뉴스",
+          "date": "2026-09-08",
+          "url": "https://www.yna.co.kr/view/AKR20260908102200063",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-13"
+    },
+    {
+      "id": "overseas-christmas-wish",
+      "updated": "2026-12-14",
+      "title": "크리스마스 소원",
+      "summary": "미리 소원을 듣고 연말에 가족과 함께 이뤄 드리는 이벤트 아이디어. 영국 사례에서는 당나귀가 요양원을 찾았다",
+      "tags": [
+        "프로그램",
+        "가족소통"
+      ],
+      "articles": [
+        {
+          "title": "크리스마스 소원이 요양원 문 앞까지 온 영국 사례",
+      "source": "X 개인 계정",
+      "date": "2026-12-12",
+      "url": "https://x.com/Globejamyo/status/2131890281327022585",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-12"
+    },
+    {
+      "id": "guardian-room-stay",
+      "updated": "2026-12-14",
+      "title": "보호자 동반 숙박",
+      "summary": "사전 예약으로 보호자가 1인실에서 함께 머물며 식사하는 방안을 준비한 아이디어",
+      "tags": [
+        "가족소통"
+      ],
+      "articles": [
+        {
+          "title": "다인실 틀 깬 전원 1인실, 논산 대정요양원 ‘유닛케어’ 문 열어",
+          "source": "브레이크뉴스",
+          "date": "2026-12-10",
+          "url": "https://www.breaknews.com/1258762",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-10"
+    },
+    {
+      "id": "resident-life-choice",
+      "updated": "2026-12-14",
+      "title": "선택하는 생활",
+      "summary": "한식·빵식 선택 메뉴는 검토 중이고, 예약제 미용실은 갖출 예정인 생활 서비스 아이디어",
+      "tags": [
+        "프로그램"
+      ],
+      "articles": [
+        {
+          "title": "다인실 틀 깬 전원 1인실, 논산 대정요양원 ‘유닛케어’ 문 열어",
+          "source": "브레이크뉴스",
+          "date": "2026-12-10",
+          "url": "https://www.breaknews.com/1258762",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-10"
+    },
     {
       "id": "facility-vs-hospital-guide",
       "updated": "2026-12-10",
@@ -128,6 +219,33 @@
       "last_date": "2026-12-08"
     },
     {
+      "id": "yearend-memory-gathering",
+      "updated": "2026-12-14",
+      "title": "송년 추억 영상",
+      "summary": "한 해 활동 영상을 상영하고 수료증을 주며, 발표·편지·작품 전시, 인생네컷, 함께 만드는 시간과 가족 식사로 송년모임을 여는 아이디어",
+      "tags": [
+        "프로그램",
+        "가족소통"
+      ],
+      "articles": [
+        {
+          "title": "제물포구,‘2026년 치매안심센터 송년회’개최",
+          "source": "정안뉴스",
+          "date": "2026-12-08",
+          "url": "https://www.jungannews.com/news/article.html?no=923135",
+          "verified": "ok"
+        },
+        {
+          "title": "인천 서해구보건소 치매안심센터, '2026년 기억쉼터 송년모임' 개최",
+          "source": "매일일보",
+          "date": "2026-12-04",
+          "url": "https://www.m-i.kr/news/articleView.html?idxno=2027225",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-08"
+    },
+    {
       "id": "admission-call-answers",
       "updated": "2026-12-08",
       "title": "입소 전화 답변",
@@ -206,26 +324,6 @@
       "last_date": "2026-12-04"
     },
     {
-      "id": "yearend-memory-gathering",
-      "updated": "2026-12-11",
-      "title": "송년 추억 영상",
-      "summary": "한 해 추억 영상을 상영하고 수료증을 주며, 가족 편지와 작은 음악회, 함께 만드는 시간으로 송년모임을 여는 아이디어",
-      "tags": [
-        "프로그램",
-        "가족소통"
-      ],
-      "articles": [
-        {
-          "title": "인천 서해구보건소 치매안심센터, '2026년 기억쉼터 송년모임' 개최",
-          "source": "매일일보",
-          "date": "2026-12-04",
-          "url": "https://www.m-i.kr/news/articleView.html?idxno=2027225",
-          "verified": "ok"
-        }
-      ],
-      "last_date": "2026-12-04"
-    },
-    {
       "id": "csr-workshop-visit",
       "updated": "2026-12-04",
       "title": "사회공헌 워크숍",
@@ -240,6 +338,25 @@
           "source": "뉴스워커",
           "date": "2026-12-03",
           "url": "https://www.newsworker.co.kr/news/articleView.html?idxno=517666",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-03"
+    },
+    {
+      "id": "visiting-ai-care-class",
+      "updated": "2026-12-14",
+      "title": "찾아가는 AI 교육",
+      "summary": "외부 기관이 요양원으로 와서 직원에게 AI 인지훈련과 낙상 예방을 가르치고 수료식을 여는 아이디어",
+      "tags": [
+        "직원사기"
+      ],
+      "articles": [
+        {
+          "title": "유원대 남부3군 인지건강관리센터 영동 요양원서 '찾아가는 AI 치매돌봄교육' 수료식",
+          "source": "베리타스알파",
+          "date": "2026-12-03",
+          "url": "https://www.veritas-a.com/news/articleView.html?idxno=640773",
           "verified": "ok"
         }
       ],
@@ -2837,32 +2954,6 @@
         }
       ],
       "last_date": "2026-09-17"
-    },
-    {
-      "id": "healing-farm-program",
-      "updated": "2026-11-03",
-      "title": "치유농업·산림치유",
-      "summary": "국화 치유농업이나 찾아가는 산림치유처럼 꽃·향·촉감 회상 프로그램을 여는 방식",
-      "tags": [
-        "프로그램"
-      ],
-      "articles": [
-        {
-          "title": "메디케어 국화 치유농업",
-          "source": "코리아비즈데일리",
-          "date": "2026-09-12",
-          "url": "https://www.koreabizdaily.co.kr/news/466748",
-          "verified": "ok"
-        },
-        {
-          "title": "숲요양원 찾아가는 산림치유",
-          "source": "연합뉴스",
-          "date": "2026-09-08",
-          "url": "https://www.yna.co.kr/view/AKR20260908102200063",
-          "verified": "ok"
-        }
-      ],
-      "last_date": "2026-09-12"
     },
     {
       "id": "special-outing-support",
