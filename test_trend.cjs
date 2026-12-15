@@ -8,12 +8,12 @@ const data = JSON.parse(fs.readFileSync('data/trend_ideas.json', 'utf8'));
 const ideas = prepareIdeas(data);
 
 test('merged trend ideas stay newest-first and keep blocked links', () => {
-  assert.equal(data.updated, '2026-12-14');
-  assert.equal(ideas.length, 126);
-  assert.equal(ideas.reduce((sum, idea) => sum + idea.articles.length, 0), 195);
+  assert.equal(data.updated, '2026-12-15');
+  assert.equal(ideas.length, 128);
+  assert.equal(ideas.reduce((sum, idea) => sum + idea.articles.length, 0), 198);
   assert.equal(ideas.filter(idea => idea.articles.length >= 2).length, 40);
-  assert.equal(ideas[0].id, 'healing-farm-program');
-  assert.equal(ideas[0].lastDate, '2026-12-13');
+  assert.equal(ideas[0].id, 'yearend-memory-gathering');
+  assert.equal(ideas[0].lastDate, '2026-12-14');
   assert.equal(ideas.filter(idea => idea.articles.some(article => article.url.includes('freeboard_id=2478'))).length, 1);
   const cheer = ideas.find(idea => idea.id === 'csat-cheer-letter');
   assert.equal(cheer.lastDate, '2026-11-02');
@@ -50,7 +50,7 @@ test('a newer article on an old idea moves that card first', () => {
 
 test('article identities follow each idea article for the unread count', () => {
   const ids = articleIds(data);
-  assert.equal(ids.length, 195);
+  assert.equal(ids.length, 198);
   assert.equal(new Set(ids).size, ids.length);
   const sample = {ideas: [
     {id:'old', articles:[{date:'2026-11-03', url:'https://example.com/new'}, {date:'2020-01-01', url:'https://example.com/old'}]},
@@ -63,7 +63,7 @@ test('article identities follow each idea article for the unread count', () => {
     'old\n2020-01-01\nhttps://example.com/old',
     'recent\n2026-10-01\nhttps://example.com/old'
   ]);
-  assert.equal(homeMeta(data), '최근 기사 2026. 12. 13 · 아이디어 126개');
+  assert.equal(homeMeta(data), '최근 기사 2026. 12. 14 · 아이디어 128개');
   const html = fs.readFileSync('index.html', 'utf8');
   assert.match(html, /id="home-trend-meta" class="meta">최근 기사 확인 중/);
   assert.ok(html.includes('/assets/trend.js?v=20261112-today'));
@@ -166,20 +166,24 @@ test('curated cards use their own reflection date, including updated ideas with 
   assert.equal(ideas.some(idea=>isToday(idea.updated,now+30*86400000)),false);
   const thirtyfourth=ideas.filter(idea=>isToday(idea.updated,now+33*86400000));
   assert.deepEqual(new Set(thirtyfourth.map(idea=>idea.id)),new Set([
-    'healing-farm-program','yearend-memory-gathering','guardian-room-stay','resident-life-choice','overseas-christmas-wish','visiting-ai-care-class'
+    'healing-farm-program','guardian-room-stay','resident-life-choice','overseas-christmas-wish','visiting-ai-care-class'
   ]));
-  assert.ok([...today,...next,...third,...sixth,...seventh,...eighth,...ninth,...tenth,...thirteenth,...fourteenth,...fifteenth,...sixteenth,...seventeenth,...twentieth,...twentyfirst,...twentysecond,...twentythird,...twentyfourth,...twentyseventh,...twentyeighth,...twentyninth,...thirtieth,...thirtyfourth].every(idea=>idea.lastDate<=idea.updated));
-  assert.equal(ideas.some(idea=>isToday(idea.updated,now+34*86400000)),false);
+  const thirtyfifth=ideas.filter(idea=>isToday(idea.updated,now+34*86400000));
+  assert.deepEqual(new Set(thirtyfifth.map(idea=>idea.id)),new Set([
+    'yearend-memory-gathering','canada-santa-carol','care-tech-checklist'
+  ]));
+  assert.ok([...today,...next,...third,...sixth,...seventh,...eighth,...ninth,...tenth,...thirteenth,...fourteenth,...fifteenth,...sixteenth,...seventeenth,...twentieth,...twentyfirst,...twentysecond,...twentythird,...twentyfourth,...twentyseventh,...twentyeighth,...twentyninth,...thirtieth,...thirtyfourth,...thirtyfifth].every(idea=>idea.lastDate<=idea.updated));
+  assert.equal(ideas.some(idea=>isToday(idea.updated,now+35*86400000)),false);
 });
 
 test('more button pages newest-first results and a new search starts over', () => {
   assert.equal(PAGE_SIZE, 12);
-  assert.equal(ideas.length, 126);
+  assert.equal(ideas.length, 128);
   let shown = PAGE_SIZE;
   const first = paginate(ideas, shown);
   assert.equal(first.shown, 12);
   assert.equal(first.hasMore, true);
-  assert.equal(moreLabel(first), '더보기 (12/126)');
+  assert.equal(moreLabel(first), '더보기 (12/128)');
   assert.equal(first.items[0].id, ideas[0].id);
   shown += PAGE_SIZE;
   const second = paginate(ideas, shown);
