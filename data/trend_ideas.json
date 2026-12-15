@@ -1,6 +1,79 @@
 {
-  "updated": "2026-12-14",
+  "updated": "2026-12-15",
   "ideas": [
+    {
+      "id": "yearend-memory-gathering",
+      "updated": "2026-12-15",
+      "title": "송년 추억 영상",
+      "summary": "한 해 활동 영상을 상영하고 수료증을 주며, 발표·편지·작품 전시, 인생네컷, 함께 만드는 시간과 가족 식사로 송년모임을 여는 아이디어",
+      "tags": [
+        "프로그램",
+        "가족소통"
+      ],
+      "articles": [
+        {
+          "title": "계양구 효성노인문화센터, 2026년 사회교육프로그램 종강식 및 발표회 개최",
+          "source": "정안뉴스",
+          "date": "2026-12-14",
+          "url": "https://www.jungannews.com/news/article.html?no=928848",
+          "verified": "ok"
+        },
+        {
+          "title": "제물포구,‘2026년 치매안심센터 송년회’개최",
+          "source": "정안뉴스",
+          "date": "2026-12-08",
+          "url": "https://www.jungannews.com/news/article.html?no=923135",
+          "verified": "ok"
+        },
+        {
+          "title": "인천 서해구보건소 치매안심센터, '2026년 기억쉼터 송년모임' 개최",
+          "source": "매일일보",
+          "date": "2026-12-04",
+          "url": "https://www.m-i.kr/news/articleView.html?idxno=2027225",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-14"
+    },
+    {
+      "id": "canada-santa-carol",
+      "updated": "2026-12-15",
+      "title": "산타와 캐롤",
+      "summary": "가족과 지역 인사를 초대해 어른·어린이 산타가 선물을 드리고, 입소 어르신 합창단이 캐롤을 부르는 송년 행사 아이디어. 캐나다 사례다",
+      "tags": [
+        "프로그램",
+        "가족소통"
+      ],
+      "articles": [
+        {
+          "title": "산타가 찾아간 아리랑요양원",
+          "source": "캐나다 한국일보",
+          "date": "2026-12-14",
+          "url": "https://www.koreatimes.net/korean-community/181192",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-14"
+    },
+    {
+      "id": "care-tech-checklist",
+      "updated": "2026-12-15",
+      "title": "돌봄기술 체크리스트",
+      "summary": "배설센서와 전동리프트를 도입하고, 도입 전·도입·운영·평가의 지표로 정착을 보는 운영 아이디어. 서울시복지재단 발표 사례에서는 전동리프트를 6개월간 210건 쓰고 안전사고와 고장은 0건이었으며, 체크리스트는 4단계 69개 지표다",
+      "tags": [
+        "홍보"
+      ],
+      "articles": [
+        {
+          "title": "서울시복지재단, 돌봄 디지털 전환 세미나..'돌봄기술 도입 체크리스트' 공개",
+          "source": "브레이크뉴스",
+          "date": "2026-12-14",
+          "url": "https://www.breaknews.com/1260006",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-14"
+    },
     {
       "id": "healing-farm-program",
       "updated": "2026-12-14",
@@ -46,9 +119,9 @@
       "articles": [
         {
           "title": "크리스마스 소원이 요양원 문 앞까지 온 영국 사례",
-      "source": "X 개인 계정",
-      "date": "2026-12-12",
-      "url": "https://x.com/Globejamyo/status/2131890281327022585",
+          "source": "X 개인 계정",
+          "date": "2026-12-12",
+          "url": "https://x.com/Globejamyo/status/2131890281327022585",
           "verified": "ok"
         }
       ],
@@ -213,33 +286,6 @@
           "source": "매일일보",
           "date": "2026-12-08",
           "url": "https://www.m-i.kr/news/articleView.html?idxno=2028314",
-          "verified": "ok"
-        }
-      ],
-      "last_date": "2026-12-08"
-    },
-    {
-      "id": "yearend-memory-gathering",
-      "updated": "2026-12-14",
-      "title": "송년 추억 영상",
-      "summary": "한 해 활동 영상을 상영하고 수료증을 주며, 발표·편지·작품 전시, 인생네컷, 함께 만드는 시간과 가족 식사로 송년모임을 여는 아이디어",
-      "tags": [
-        "프로그램",
-        "가족소통"
-      ],
-      "articles": [
-        {
-          "title": "제물포구,‘2026년 치매안심센터 송년회’개최",
-          "source": "정안뉴스",
-          "date": "2026-12-08",
-          "url": "https://www.jungannews.com/news/article.html?no=923135",
-          "verified": "ok"
-        },
-        {
-          "title": "인천 서해구보건소 치매안심센터, '2026년 기억쉼터 송년모임' 개최",
-          "source": "매일일보",
-          "date": "2026-12-04",
-          "url": "https://www.m-i.kr/news/articleView.html?idxno=2027225",
           "verified": "ok"
         }
       ],
