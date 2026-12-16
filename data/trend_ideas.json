@@ -1,6 +1,87 @@
 {
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "ideas": [
+    {
+      "id": "fire-evac-share",
+      "updated": "2026-12-16",
+      "title": "야간 대피 공개",
+      "summary": "야간 화재 대피 훈련과 소방서가 대피가 어려운 시설을 찾아 점검한 소식을 보호자 공지·홈페이지에 공개하는 방식",
+      "tags": [
+        "가족소통",
+        "홍보"
+      ],
+      "articles": [
+        {
+          "title": "동해소방서 피난약자시설 노인요양원 방문 현장점검",
+          "source": "강원도민일보",
+          "date": "2026-12-15",
+          "url": "https://www.kado.net/news/articleView.html?idxno=2091494",
+          "verified": "ok"
+        },
+        {
+          "title": "상가 건물 화재로 요양원 입소자가 대피한 보도",
+          "source": "연합뉴스",
+          "date": "2026-11-24",
+          "url": "https://www.yna.co.kr/view/AKR20261124140700065",
+          "verified": "ok"
+        },
+        {
+          "title": "세종소방본부 도심형 요양원 야간 대피 점검",
+          "source": "뉴스핌",
+          "date": "2026-10-28",
+          "url": "https://newspim.com/news/view/20261028001442",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-15"
+    },
+    {
+      "id": "fee-change-notice",
+      "updated": "2026-12-16",
+      "title": "수가 변경 안내",
+      "summary": "다음 해 장기요양 수가가 정해지면 본인부담·비급여 변동을 보호자에게 먼저 알리고, 급여 본인부담과 식비·상급침실 같은 비급여를 나눠 설명하는 아이디어. 국가 부담 비율을 올리자는 건의는 개인 청구서를 깎는 확정 제도로 쓰지 않는다",
+      "tags": [
+        "가족소통",
+        "홍보"
+      ],
+      "articles": [
+        {
+          "title": "장기요양급여 국가 부담 80% 건의와 요양원 본인부담금 차이",
+          "source": "투데이즈",
+          "date": "2026-12-15",
+          "url": "https://2days.kr/15/12/22/118376/korea-now/wellfare/",
+          "verified": "ok"
+        },
+        {
+          "title": "2027년 장기요양수가 결정사항 안내 및 비급여비용 공지",
+          "source": "효자의집",
+          "date": "2026-11-04",
+          "url": "http://www.hoseowelfare.co.kr/bbs/board.php?bo_table=hyo_noti&wr_id=1274",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-15"
+    },
+    {
+      "id": "christmas-confession",
+      "updated": "2026-12-16",
+      "title": "크리스마스 고백",
+      "summary": "전하지 못한 사랑·감사·위로의 사연을 받아 크리스마스에 전광판으로 보여주는 아이디어",
+      "tags": [
+        "가족소통",
+        "홍보"
+      ],
+      "articles": [
+        {
+          "title": "“요양원 보낸다고 미안해하지 마라”…어머니의 크리스마스 고백",
+          "source": "농민신문",
+          "date": "2026-12-15",
+          "url": "https://n.news.naver.com/article/662/0000110708",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-15"
+    },
     {
       "id": "yearend-memory-gathering",
       "updated": "2026-12-15",
@@ -160,6 +241,25 @@
           "source": "브레이크뉴스",
           "date": "2026-12-10",
           "url": "https://www.breaknews.com/1258762",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-10"
+    },
+    {
+      "id": "hotel-nursing-plan",
+      "updated": "2026-12-16",
+      "title": "호텔형 요양 검토",
+      "summary": "호텔 일부 층이나 남은 부지에 요양원을 두고, 호텔 서비스와 대학 교수진이 만든 치매·재활 프로그램을 붙이는 방안을 검토 중인 아이디어. 인허가 이후의 계획이며 운영 중인 시설로 쓰지 않는다",
+      "tags": [
+        "홍보"
+      ],
+      "articles": [
+        {
+          "title": "화성 푸르미르호텔, ‘요양원 용도변경’ 허가…호텔 유지도 검토",
+          "source": "미주중앙일보",
+          "date": "2026-12-10",
+          "url": "https://www.koreadaily.com/article/20261210211546484",
           "verified": "ok"
         }
       ],
@@ -950,33 +1050,6 @@
         }
       ],
       "last_date": "2026-11-25"
-    },
-    {
-      "id": "fire-evac-share",
-      "updated": "2026-11-25",
-      "title": "야간 대피 공개",
-      "summary": "야간 화재 대피 훈련 장면과 지점별 대피 동선을 보호자 공지·홈페이지에 공개하는 방식",
-      "tags": [
-        "가족소통",
-        "홍보"
-      ],
-      "articles": [
-        {
-          "title": "상가 건물 화재로 요양원 입소자가 대피한 보도",
-          "source": "연합뉴스",
-          "date": "2026-11-24",
-          "url": "https://www.yna.co.kr/view/AKR20261124140700065",
-          "verified": "ok"
-        },
-        {
-          "title": "세종소방본부 도심형 요양원 야간 대피 점검",
-          "source": "뉴스핌",
-          "date": "2026-10-28",
-          "url": "https://newspim.com/news/view/20261028001442",
-          "verified": "ok"
-        }
-      ],
-      "last_date": "2026-11-24"
     },
     {
       "id": "low-salt-kimchi-class",
@@ -1877,26 +1950,6 @@
           "source": "파이낸셜뉴스",
           "date": "2026-11-04",
           "url": "https://www.fnnews.com/news/202611041659379165",
-          "verified": "ok"
-        }
-      ],
-      "last_date": "2026-11-04"
-    },
-    {
-      "id": "fee-change-notice",
-      "updated": "2026-11-11",
-      "title": "수가 변경 안내",
-      "summary": "다음 해 장기요양 수가가 정해지면 본인부담·비급여 변동을 보호자에게 먼저 알리는 아이디어. 고시 원문과 시설 계산을 확인하기 전 인상률을 단정하지 않는다",
-      "tags": [
-        "가족소통",
-        "홍보"
-      ],
-      "articles": [
-        {
-          "title": "2027년 장기요양수가 결정사항 안내 및 비급여비용 공지",
-          "source": "효자의집",
-          "date": "2026-11-04",
-          "url": "http://www.hoseowelfare.co.kr/bbs/board.php?bo_table=hyo_noti&wr_id=1274",
           "verified": "ok"
         }
       ],
