@@ -35,6 +35,8 @@ assert.deepEqual(filterItems({documentId:'kdi-skilled-nursing-2026'}).map(x=>x.f
 assert.deepEqual(filterItems({view:'documents',query:'즉시형 장기요양연금'}).map(x=>x.id), ['kiri-care-annuity-2026']);
 assert.equal(filterItems({documentId:'kiri-care-annuity-2026'})[0].printedPage,17);
 assert.deepEqual(filterItems({query:'손위생 50명'}).map(x=>x.id), ['hand-hygiene-training-compliance']);
+assert.deepEqual(filterItems({query:'주야간보호 충족률 인천 28.3% 경기 32.7%'}).map(x=>x.id), ['day-care-capacity-2026']);
+assert.equal(filterItems({documentId:'integrated-care-supply-2026'})[0].pdfPage, 15);
 assert.deepEqual(filterItems({query:'통합돌봄 78,677명'}).map(x => x.id), ['integrated-care-service-linkage-2026']);
 assert.deepEqual(filterItems({query:'애들레이드 12명'}).map(x => x.id), ['adelaide-gp-interviews-2026']);
 assert.deepEqual(filterItems({query:'Brookings InCARE'}).map(x => x.id), ['brookings-ltss-financing-comparison']);
@@ -78,6 +80,12 @@ for (const doc of data.documents) {
   for (const url of [doc.downloadUrl,doc.sourceUrl,doc.relatedUrl].filter(Boolean)) {
     const parsed = new URL(url);
     assert.equal(parsed.protocol,'https:');
+    if (doc.id === 'integrated-care-supply-2026') {
+      assert.equal(doc.sourceUrl, 'https://www.korea.kr/briefing/pressReleaseView.do?newsId=156784964');
+      assert.equal(doc.downloadUrl, 'https://www.korea.kr/common/download.do?fileId=198568935&tblKey=GMN');
+      assert.ok([doc.sourceUrl, doc.downloadUrl].includes(url));
+      continue;
+    }
     assert.ok(['www.kihasa.re.kr','repository.kihasa.re.kr','nabo.go.kr','sri.kostat.go.kr','www.data.go.kr','www.mohw.go.kr','www.kdi.re.kr','www.kiri.or.kr','www.cambridge.org','www.brookings.edu'].includes(parsed.hostname));
   }
   assert.ok(doc.year <= Number(doc.published.slice(0,4)));

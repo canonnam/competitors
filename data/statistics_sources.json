@@ -1,7 +1,29 @@
 {
-  "reviewedAt": "2026-12-11",
+  "reviewedAt": "2026-12-16",
   "scaleTo": 1800,
   "documents": [
+    {
+      "id": "integrated-care-supply-2026",
+      "downloadUrl": "https://www.korea.kr/common/download.do?fileId=198568935&tblKey=GMN",
+      "sourceUrl": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156784964",
+      "pdfPages": 24,
+      "sha256": "5e8301eec78f8a6b2b6c665b6620841c67cf91f44368cf97379e19a37dcf1abb",
+      "captures": [
+        {
+          "id": "day-care-capacity-2026",
+          "pdfPage": 15,
+          "printedPage": 15,
+          "figure": "붙임 3 시도별 충족률",
+          "image": "/assets/statistics/day-care-capacity-2026.png",
+          "capture": [
+            105,
+            140,
+            1725,
+            1128
+          ]
+        }
+      ]
+    },
     {
       "id": "nabo-dementia-2026",
       "downloadUrl": "https://nabo.go.kr/board/file/down.do?fid=33319730",

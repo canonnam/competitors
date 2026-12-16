@@ -1,6 +1,6 @@
 {
-  "sourceHash": "90ced9f02625c352e9a1d446f4e2ad5a9b0f4e8788131df3a5b279aeae15ae73",
-  "reviewedAt": "2026-12-11",
+  "sourceHash": "c21dd556ff30ddd030121797343c004f6c1dd67e5c580f4d6448a0848a77ac09",
+  "reviewedAt": "2026-12-16",
   "portalUrl": "https://www.kihasa.re.kr/dataportal/kor/databank/DatabankList.html",
   "topics": [
     "기관평가",
@@ -12,6 +12,27 @@
     "디지털 돌봄"
   ],
   "documents": [
+    {
+      "id": "integrated-care-supply-2026",
+      "updatedAt": "2026-12-16T19:59:34+09:00",
+      "title": "지역사회 통합돌봄 실태조사 결과",
+      "author": "국민건강보험공단 통합돌봄정책개발센터",
+      "publisher": "보건복지부",
+      "publication": "지역사회 통합돌봄 첫 실태조사 · 정책브리핑 156784964",
+      "published": "2026.10.13",
+      "survey": "건강보험·장기요양보험 자료와 지방정부 행정조사 등 연계 분석",
+      "periodLabel": "2026년 2~8월",
+      "year": 2026,
+      "pages": "1–24",
+      "pdfPages": 24,
+      "topics": [
+        "입소·수요"
+      ],
+      "summary": "주야간보호를 포함한 16개 서비스의 추정 수요와 공급 여건을 시도별로 비교합니다.",
+      "scope": "전국 229개 시군구의 돌봄 수요와 기관·인력 등을 조사했습니다. 산식은 13쪽, 서비스별 수요는 14쪽, 시도별 충족률은 15쪽에 있습니다.",
+      "sourceUrl": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156784964",
+      "downloadUrl": "https://www.korea.kr/common/download.do?fileId=198568935&tblKey=GMN"
+    },
     {
       "id": "nabo-dementia-2026",
       "updatedAt": "2026-12-11T16:19:03+09:00",
@@ -452,6 +473,28 @@
     }
   ],
   "bookmarks": [
+    {
+      "id": "day-care-capacity-2026",
+      "updatedAt": "2026-12-16T19:59:34+09:00",
+      "documentId": "integrated-care-supply-2026",
+      "topic": "입소·수요",
+      "title": "주야간보호 수요 대비 공급 여건",
+      "periodLabel": "2026년 2~8월",
+      "pdfPage": 15,
+      "printedPage": 15,
+      "figure": "붙임 3 시도별 충족률",
+      "capture": [
+        105,
+        140,
+        1725,
+        1128
+      ],
+      "insight": "주야간보호 충족률은 전국 29.4%, 인천 28.3%, 경기 32.7%입니다. 연간 공급할 수 있는 서비스 규모를 추정 수요로 나눠 백분율로 표시했습니다.",
+      "action": "입소 상담에서 가족이 주야간보호도 검토한다면 가까운 기관의 송영 범위와 이용 가능한 요일을 함께 확인해 보세요.",
+      "caveat": "전국 수치는 시도별 비율의 평균 대신 전국 공급량과 수요량을 합산해 계산했습니다. 실제 이용률이나 개별 시설의 빈자리, 안양시의 수요는 이 표로 알 수 없습니다.",
+      "alt": "16개 통합돌봄 서비스의 전국 및 17개 시도별 충족률과 전국 집계 방식이 담긴 표입니다.",
+      "image": "/assets/statistics/day-care-capacity-2026.png"
+    },
     {
       "id": "care-worker-participation-2024",
       "updatedAt": "2026-12-11T16:19:03+09:00",
