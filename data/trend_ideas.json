@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "ideas": [
     {
       "id": "fire-evac-share",
@@ -2174,14 +2174,21 @@
     },
     {
       "id": "evening-family-concert",
-      "updated": "2026-11-03",
+      "updated": "2026-12-17",
       "title": "저녁 가족 음악회",
-      "summary": "평일 저녁에 로비에서 실내악 공연을 열어 퇴근한 가족도 올 수 있게 하는 가족 초청 음악회",
+      "summary": "평일 저녁 로비의 실내악처럼, 어르신이 익숙한 로비에서 노래·마술 공연을 열고 가족도 함께 보게 하는 아이디어",
       "tags": [
         "프로그램",
         "가족소통"
       ],
       "articles": [
+        {
+          "title": "괴산군립치매전담요양원, ‘웃음꽃 피는 사랑의 예술여행’ 열어",
+          "source": "내외뉴스통신",
+          "date": "2026-12-17",
+          "url": "http://www.nbnnews.co.kr/news/articleView.html?idxno=1078458",
+          "verified": "ok"
+        },
         {
           "title": "괴산군립치매전담요양원 가을밤 음악회",
           "source": "한국사회복지저널",
@@ -2190,7 +2197,7 @@
           "verified": "ok"
         }
       ],
-      "last_date": "2026-10-27"
+      "last_date": "2026-12-17"
     },
     {
       "id": "night-staffing-card",
@@ -3073,6 +3080,105 @@
         }
       ],
       "last_date": "2026-09-07"
+    },
+    {
+      "id": "denture-name-checkup",
+      "updated": "2026-12-17",
+      "title": "틀니 이름 검진",
+      "summary": "치과기공 봉사단이 틀니를 세정·수리하고 이름을 새겨 분실·뒤바뀜을 줄이고, 치과의사가 요양원에서 구강검진을 하는 아이디어. 검진에서 빠진 의료급여 어르신을 다음 해에 먼저 찾아가는 출장검진은 계획이다",
+      "tags": [
+        "프로그램"
+      ],
+      "articles": [
+        {
+          "title": "치구협 “요양원 구강검진 제외된 어르신, 내년에 먼저 찾아간다”",
+          "source": "덴탈다이제스트",
+          "date": "2026-12-16",
+          "url": "https://www.dentalkoo.com/news/articleView.html?idxno=34115",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-16"
+    },
+    {
+      "id": "caregiver-cheer-visit",
+      "updated": "2026-12-17",
+      "title": "요양보호사 응원",
+      "summary": "식사와 양치를 돕는 요양보호사에게 외부 단체가 응원과 선물을 전하는 행사 아이디어",
+      "tags": [
+        "직원사기",
+        "프로그램"
+      ],
+      "articles": [
+        {
+          "title": "치구협 “요양원 구강검진 제외된 어르신, 내년에 먼저 찾아간다”",
+          "source": "덴탈다이제스트",
+          "date": "2026-12-16",
+          "url": "https://www.dentalkoo.com/news/articleView.html?idxno=34115",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-16"
+    },
+    {
+      "id": "invited-yearend-choir",
+      "updated": "2026-12-17",
+      "title": "초청 송년 합창",
+      "summary": "지역 여성·시니어 합창단을 초청해 옛 동요와 캐럴로 송년 공연을 여는 아이디어",
+      "tags": [
+        "프로그램",
+        "지역연계"
+      ],
+      "articles": [
+        {
+          "title": "수원시 장안구 합창단, 요양원 어르신들 앞에서 '오빠생각'부터 '징글벨'까지",
+          "source": "경기타임스 e",
+          "date": "2026-12-16",
+          "url": "https://www.ggtimes.co.kr/news/articleView.html?idxno=400551",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-16"
+    },
+    {
+      "id": "my-room-sensory",
+      "updated": "2026-12-17",
+      "title": "내 방 꾸미기",
+      "summary": "입소 때 쓰던 침대와 살던 물건을 가져오게 하고, 월요일부터 목요일에는 외부 강사가 오감 인지 수업을 한다는 아이디어. 인터뷰에서 운영자가 말한 내용이다",
+      "tags": [
+        "프로그램",
+        "환경"
+      ],
+      "articles": [
+        {
+          "title": "[인터뷰] AI 기반 스마트 요양원 목표…변치 않는 원칙 ‘공간 주인은 어르신’",
+          "source": "김포신문",
+          "date": "2026-12-16",
+          "url": "https://www.igimpo.com/news/articleView.html?idxno=95384",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-16"
+    },
+    {
+      "id": "smart-family-app",
+      "updated": "2026-12-17",
+      "title": "가족 소통 앱",
+      "summary": "낙상 감지·생체 센서와 스마트 기저귀, 음성 기록 자동화, 가족이 건강 상태와 방문 예약을 보는 앱을 도입하는 아이디어. 보도는 요양원 5곳에 두고 개소식을 연다고 적었다",
+      "tags": [
+        "가족소통",
+        "홍보"
+      ],
+      "articles": [
+        {
+          "title": "부산시, AI 기반 스마트요양원 개소…초고령사회 대응 본격화",
+          "source": "뉴스핌",
+          "date": "2026-12-17",
+          "url": "https://www.newspim.com/news/view/20261217000061",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-17"
     }
   ]
 }
