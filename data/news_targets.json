@@ -33,6 +33,7 @@
   {"id":"tscarenote","name":"티에스이노텍 케어노트","query":"(\"티에스이노텍\" OR \"tsinnotek\" OR \"클릭씨앤에스\") (케어노트 OR 방문)","aliases":["티에스이노텍","클릭씨앤에스","TS InnoTeK"],"context":["방문","간호","기록"]},
   {"id":"careworks","name":"케어웍스AI","query":"(\"케어웍스AI\" OR \"케어웍스\" OR \"웰케어스테이션\") (요양 OR 돌봄)","aliases":["케어웍스AI","웰케어스테이션"],"context":["요양","돌봄","평가"]},
   {"id":"senihug","name":"시니허그","query":"(\"시니허그\" OR \"SeniHug\" OR \"시그코퍼레이션\") (요양 OR 센서 OR 헬스케어)","aliases":["시니허그","SeniHug","시그코퍼레이션"],"context":["센서","수면","요양"]},
+  {"id":"busansmart","name":"부산 스마트요양원","query":"(\"스마트요양원\" OR \"부산테크노파크\") (부산 OR AI)","aliases":["부산 스마트요양원","부산테크노파크"],"context":["요양원","AI","부산"]},
   {"id":"bokdori","name":"복도리 케어 (복케어)","query":"(\"복도리\" OR \"복케어\" OR \"텀브샤인\") (요양 OR 돌봄 OR 센서)","aliases":["복도리","복케어","텀브샤인"],"context":["요양","돌봄","센서","낙상"]},
   {"id":"dolbom","name":"슬기로운 돌봄생활","query":"(\"슬기로운 돌봄생활\" OR \"티에프네트웍스\" OR \"TF네트웍스\") (돌봄 OR 요양 OR 기록)","aliases":["슬기로운 돌봄생활","티에프네트웍스"],"context":["돌봄","요양","기록","평가"]},
   {"id":"carebridge","name":"돌봄다리","query":"(\"돌봄다리\" OR \"돌봄테크\") (요양 OR 매칭 OR 재가)","aliases":["돌봄다리","돌봄테크"],"context":["요양","매칭","재가"]},
