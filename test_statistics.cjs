@@ -35,6 +35,9 @@ assert.deepEqual(filterItems({documentId:'kdi-skilled-nursing-2026'}).map(x=>x.f
 assert.deepEqual(filterItems({view:'documents',query:'즉시형 장기요양연금'}).map(x=>x.id), ['kiri-care-annuity-2026']);
 assert.equal(filterItems({documentId:'kiri-care-annuity-2026'})[0].printedPage,17);
 assert.deepEqual(filterItems({query:'손위생 50명'}).map(x=>x.id), ['hand-hygiene-training-compliance']);
+assert.deepEqual(filterItems({query:'1인 가구 36.6% 일반가구'}).map(x=>x.id), ['single-household-share-2025']);
+assert.deepEqual(filterItems({query:'1인 가구 70세 20.7%'}).map(x=>x.id), ['single-households-age70-2025']);
+assert.deepEqual(filterItems({documentId:'single-households-2026'}).map(x=>x.pdfPage).sort(), [47,48]);
 assert.deepEqual(filterItems({query:'주야간보호 충족률 인천 28.3% 경기 32.7%'}).map(x=>x.id), ['day-care-capacity-2026']);
 assert.equal(filterItems({documentId:'integrated-care-supply-2026'})[0].pdfPage, 15);
 assert.deepEqual(filterItems({query:'통합돌봄 78,677명'}).map(x => x.id), ['integrated-care-service-linkage-2026']);
@@ -80,6 +83,12 @@ for (const doc of data.documents) {
   for (const url of [doc.downloadUrl,doc.sourceUrl,doc.relatedUrl].filter(Boolean)) {
     const parsed = new URL(url);
     assert.equal(parsed.protocol,'https:');
+    if (doc.id === 'single-households-2026') {
+      assert.equal(doc.sourceUrl, 'https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793803');
+      assert.equal(doc.downloadUrl, 'https://www.korea.kr/common/download.do?fileId=198610810&tblKey=GMN');
+      assert.ok([doc.sourceUrl, doc.downloadUrl].includes(url));
+      continue;
+    }
     if (doc.id === 'integrated-care-supply-2026') {
       assert.equal(doc.sourceUrl, 'https://www.korea.kr/briefing/pressReleaseView.do?newsId=156784964');
       assert.equal(doc.downloadUrl, 'https://www.korea.kr/common/download.do?fileId=198568935&tblKey=GMN');

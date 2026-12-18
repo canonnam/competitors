@@ -1,6 +1,6 @@
 {
-  "sourceHash": "c21dd556ff30ddd030121797343c004f6c1dd67e5c580f4d6448a0848a77ac09",
-  "reviewedAt": "2026-12-16",
+  "sourceHash": "8b92fe4fe8ee18f9dc4f8cd3eedbcc11e4a27cd6258b00de9ee2060c54e44a2f",
+  "reviewedAt": "2026-12-18",
   "portalUrl": "https://www.kihasa.re.kr/dataportal/kor/databank/DatabankList.html",
   "topics": [
     "기관평가",
@@ -12,6 +12,27 @@
     "디지털 돌봄"
   ],
   "documents": [
+    {
+      "id": "single-households-2026",
+      "updatedAt": "2026-12-18T14:35:38+09:00",
+      "title": "2026 통계로 보는 1인가구",
+      "author": "국가데이터처",
+      "publisher": "국가데이터처",
+      "publication": "국가데이터처 통계 보도자료 · 정책브리핑 156793803",
+      "published": "2026.12.15",
+      "survey": "인구주택총조사, 각 연도 11월 1일 기준",
+      "periodLabel": "2025년 11월 1일",
+      "year": 2025,
+      "pages": "1–72",
+      "pdfPages": 77,
+      "topics": [
+        "입소·수요"
+      ],
+      "summary": "전체 일반가구 중 1인 가구 비중과 혼자 사는 사람들의 연령 구성을 각각 살펴봅니다.",
+      "scope": "전국 일반가구 기준입니다. 통계표 1은 2015~2025년 가구원 수별 현황을, 통계표 2는 2020~2025년 1인 가구의 성별·연령대별 현황을 보여 줍니다. 가구 수는 천 가구 단위로 반올림했습니다.",
+      "sourceUrl": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793803",
+      "downloadUrl": "https://www.korea.kr/common/download.do?fileId=198610810&tblKey=GMN"
+    },
     {
       "id": "integrated-care-supply-2026",
       "updatedAt": "2026-12-16T19:59:34+09:00",
@@ -473,6 +494,50 @@
     }
   ],
   "bookmarks": [
+    {
+      "id": "single-household-share-2025",
+      "updatedAt": "2026-12-18T14:35:38+09:00",
+      "documentId": "single-households-2026",
+      "topic": "입소·수요",
+      "title": "전체 일반가구에서 1인 가구가 차지하는 비중",
+      "periodLabel": "2025년 11월 1일",
+      "pdfPage": 47,
+      "printedPage": 42,
+      "figure": "통계표 1. 가구원수별 가구 현황",
+      "capture": [
+        110,
+        117,
+        1170,
+        1683
+      ],
+      "insight": "2025년 전국 일반가구 2,249만 5천 가구 중 824만 4천 가구가 1인 가구입니다. 비중은 2024년 36.1%에서 2025년 36.6%로 0.5%p 높아졌습니다.",
+      "action": "상담할 때 동거 가족이 있는지, 평소 누가 방문해 도움을 주는지 나누어 물어보세요.",
+      "caveat": "연령과 관계없이 혼자 사는 가구를 모두 포함합니다. 이 비율만으로 고령자 수나 돌봄 수요를 추정하기 어렵습니다.",
+      "alt": "2015년부터 2025년까지 가구원 수에 따른 전국 일반가구 수와 비중, 일반가구의 범위를 설명한 주석입니다.",
+      "image": "/assets/statistics/single-household-share-2025.png"
+    },
+    {
+      "id": "single-households-age70-2025",
+      "updatedAt": "2026-12-18T14:35:38+09:00",
+      "documentId": "single-households-2026",
+      "topic": "입소·수요",
+      "title": "혼자 사는 사람 중 70세 이상은 얼마나 될까",
+      "periodLabel": "2025년 11월 1일",
+      "pdfPage": 48,
+      "printedPage": 43,
+      "figure": "통계표 2. 1인가구 성·연령대별 현황",
+      "capture": [
+        110,
+        117,
+        1170,
+        1625
+      ],
+      "insight": "2025년 전국 1인 가구 824만 4천 가구 가운데 70세 이상이 170만 9천 가구로 20.7%를 차지했습니다. 2024년에는 159만 가구로 19.8%였습니다.",
+      "action": "혼자 지내는 어르신과 상담할 때 정기적으로 연락하는 사람과 응급 시 도움을 요청할 곳을 함께 확인해 보세요.",
+      "caveat": "분모는 모든 연령의 1인 가구입니다. 70세 이상 인구 중 혼자 사는 비율이나 치매 환자의 가구 구성과 구분해야 합니다.",
+      "alt": "2020년부터 2025년까지 전국 1인 가구의 연령대별 가구 수와 구성비를 전체, 남자, 여자로 나눈 표입니다.",
+      "image": "/assets/statistics/single-households-age70-2025.png"
+    },
     {
       "id": "day-care-capacity-2026",
       "updatedAt": "2026-12-16T19:59:34+09:00",

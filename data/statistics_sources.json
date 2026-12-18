@@ -1,7 +1,42 @@
 {
-  "reviewedAt": "2026-12-16",
+  "reviewedAt": "2026-12-18",
   "scaleTo": 1800,
   "documents": [
+    {
+      "id": "single-households-2026",
+      "downloadUrl": "https://www.korea.kr/common/download.do?fileId=198610810&tblKey=GMN",
+      "sourceUrl": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793803",
+      "pdfPages": 77,
+      "sha256": "1ce853c0aaac6670e9043cb1a147279de75497033e60205369a426c62257bf7b",
+      "captures": [
+        {
+          "id": "single-household-share-2025",
+          "pdfPage": 47,
+          "printedPage": 42,
+          "figure": "통계표 1. 가구원수별 가구 현황",
+          "image": "/assets/statistics/single-household-share-2025.png",
+          "capture": [
+            110,
+            117,
+            1170,
+            1683
+          ]
+        },
+        {
+          "id": "single-households-age70-2025",
+          "pdfPage": 48,
+          "printedPage": 43,
+          "figure": "통계표 2. 1인가구 성·연령대별 현황",
+          "image": "/assets/statistics/single-households-age70-2025.png",
+          "capture": [
+            110,
+            117,
+            1170,
+            1625
+          ]
+        }
+      ]
+    },
     {
       "id": "integrated-care-supply-2026",
       "downloadUrl": "https://www.korea.kr/common/download.do?fileId=198568935&tblKey=GMN",
