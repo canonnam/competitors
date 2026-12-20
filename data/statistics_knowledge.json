@@ -1,6 +1,6 @@
 {
-  "sourceHash": "8b92fe4fe8ee18f9dc4f8cd3eedbcc11e4a27cd6258b00de9ee2060c54e44a2f",
-  "reviewedAt": "2026-12-18",
+  "sourceHash": "0782fd210a5ccc3d50abc02fb151dd0a2f59af425163fa172a88c7c4bf1df55c",
+  "reviewedAt": "2026-12-21",
   "portalUrl": "https://www.kihasa.re.kr/dataportal/kor/databank/DatabankList.html",
   "topics": [
     "기관평가",
@@ -12,6 +12,28 @@
     "디지털 돌봄"
   ],
   "documents": [
+    {
+      "id": "kihasa-providers-2026",
+      "updatedAt": "2026-12-21T00:19:27+09:00",
+      "title": "노인장기요양기관 운영 현황 및 정책적 시사점",
+      "author": "이윤경",
+      "publisher": "한국보건사회연구원",
+      "publication": "보건복지포럼 제361호 · DOI 10.23062/2026.11.4",
+      "published": "2026.11.01",
+      "survey": "2025년 장기요양실태조사 기관 조사",
+      "periodLabel": "2025년 장기요양실태조사",
+      "year": 2025,
+      "pages": "35–49",
+      "pdfPages": 16,
+      "topics": [
+        "디지털 돌봄",
+        "돌봄·품질"
+      ],
+      "summary": "주야간보호기관의 디지털 기기 활용과 시설급여 제공 기관의 병원 이송·동행 경험을 확인합니다.",
+      "scope": "표 7은 주야간보호기관 332개소, 표 9는 노인요양시설과 노인요양공동생활가정 387개소의 응답입니다. 표 9의 제공 경험은 조사 시점 기준 지난 1년입니다.",
+      "sourceUrl": "https://www.kihasa.re.kr/publish/regular/hsw/view?seq=77805&volume=77797",
+      "downloadUrl": "https://www.kihasa.re.kr/api/kihasa/file/download?seq=35231"
+    },
     {
       "id": "single-households-2026",
       "updatedAt": "2026-12-18T14:35:38+09:00",
@@ -494,6 +516,50 @@
     }
   ],
   "bookmarks": [
+    {
+      "id": "daycare-rehab-devices-2025",
+      "updatedAt": "2026-12-21T00:19:27+09:00",
+      "documentId": "kihasa-providers-2026",
+      "topic": "디지털 돌봄",
+      "title": "주야간보호기관은 디지털 재활 기기를 얼마나 활용할까",
+      "periodLabel": "2025년 장기요양실태조사",
+      "pdfPage": 12,
+      "printedPage": 45,
+      "figure": "표 7. 주야간보호기관의 전문적 돌봄 서비스 제공률",
+      "capture": [
+        165,
+        303,
+        1178,
+        610
+      ],
+      "insight": "주야간보호기관 332개소 중 디지털 재활 기기를 활용한다고 응답한 비율은 25.5%였습니다. 정보통신기술을 활용한 노인돌봄시스템을 설치한 비율은 5.7%였습니다.",
+      "action": "기관을 비교할 때 재활 활동에 쓰는 기기와 안전 확인용 시스템의 용도를 구분해 물어보세요.",
+      "caveat": "두 항목에 모두 해당하는 기관이 있을 수 있습니다. 이용자별 기기 사용률이나 이용 효과는 이 표에서 알 수 없습니다.",
+      "alt": "주야간보호기관 332개소의 6개 서비스 항목별 제공률과 원자료 출처.",
+      "image": "/assets/statistics/daycare-rehab-devices-2025.png"
+    },
+    {
+      "id": "facility-hospital-escort-2025",
+      "updatedAt": "2026-12-21T00:19:27+09:00",
+      "documentId": "kihasa-providers-2026",
+      "topic": "돌봄·품질",
+      "title": "수급자나 가족의 요청으로 병원 이송·동행을 제공한 시설",
+      "periodLabel": "2025년 장기요양실태조사",
+      "pdfPage": 13,
+      "printedPage": 46,
+      "figure": "표 9. 시설급여 제공 기관의 지난 1년간 수급자·가족의 요청에 의한 서비스 제공 현황",
+      "capture": [
+        164,
+        1034,
+        1178,
+        1612
+      ],
+      "insight": "시설급여 제공 기관 387개소 가운데 지난 1년간 요청에 따라 병원 이송·동행을 제공한 비율은 84.1%였습니다. 노인요양시설 301개소에서는 86.3%, 노인요양공동생활가정 86개소에서는 76.4%였습니다.",
+      "action": "입소 상담에서 병원 방문 시 이동 수단과 동행 인력을 누가 준비하는지 확인해 보세요.",
+      "caveat": "기관의 제공 경험을 집계한 값입니다. 개별 수급자의 병원 이용 비율, 제공 횟수, 비용 부담 주체는 이 수치로 알 수 없습니다.",
+      "alt": "시설 유형별 요청 서비스 제공 비율, 조사 기관 수와 업무 부담 점수의 척도를 담은 표.",
+      "image": "/assets/statistics/facility-hospital-escort-2025.png"
+    },
     {
       "id": "single-household-share-2025",
       "updatedAt": "2026-12-18T14:35:38+09:00",

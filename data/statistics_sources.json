@@ -1,7 +1,42 @@
 {
-  "reviewedAt": "2026-12-18",
+  "reviewedAt": "2026-12-21",
   "scaleTo": 1800,
   "documents": [
+    {
+      "id": "kihasa-providers-2026",
+      "sourceUrl": "https://www.kihasa.re.kr/publish/regular/hsw/view?seq=77805&volume=77797",
+      "downloadUrl": "https://www.kihasa.re.kr/api/kihasa/file/download?seq=35231",
+      "pdfPages": 16,
+      "sha256": "a2c1b6a8107bd84eb7a880c2811bc5e5d2d6afcd7cff7340ca36737846aaea97",
+      "captures": [
+        {
+          "id": "daycare-rehab-devices-2025",
+          "pdfPage": 12,
+          "printedPage": 45,
+          "figure": "표 7. 주야간보호기관의 전문적 돌봄 서비스 제공률",
+          "image": "/assets/statistics/daycare-rehab-devices-2025.png",
+          "capture": [
+            165,
+            303,
+            1178,
+            610
+          ]
+        },
+        {
+          "id": "facility-hospital-escort-2025",
+          "pdfPage": 13,
+          "printedPage": 46,
+          "figure": "표 9. 시설급여 제공 기관의 지난 1년간 수급자·가족의 요청에 의한 서비스 제공 현황",
+          "image": "/assets/statistics/facility-hospital-escort-2025.png",
+          "capture": [
+            164,
+            1034,
+            1178,
+            1612
+          ]
+        }
+      ]
+    },
     {
       "id": "single-households-2026",
       "downloadUrl": "https://www.korea.kr/common/download.do?fileId=198610810&tblKey=GMN",
