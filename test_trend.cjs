@@ -8,12 +8,12 @@ const data = JSON.parse(fs.readFileSync('data/trend_ideas.json', 'utf8'));
 const ideas = prepareIdeas(data);
 
 test('merged trend ideas stay newest-first and keep blocked links', () => {
-  assert.equal(data.updated, '2026-12-18');
+  assert.equal(data.updated, '2026-12-22');
   assert.equal(ideas.length, 139);
-  assert.equal(ideas.reduce((sum, idea) => sum + idea.articles.length, 0), 212);
-  assert.equal(ideas.filter(idea => idea.articles.length >= 2).length, 42);
-  assert.equal(ideas[0].id, 'opening-single-rehab');
-  assert.equal(ideas[0].lastDate, '2026-12-18');
+  assert.equal(ideas.reduce((sum, idea) => sum + idea.articles.length, 0), 213);
+  assert.equal(ideas.filter(idea => idea.articles.length >= 2).length, 43);
+  assert.equal(ideas[0].id, 'community-child-share');
+  assert.equal(ideas[0].lastDate, '2026-12-22');
   assert.equal(ideas.filter(idea => idea.articles.some(article => article.url.includes('freeboard_id=2478'))).length, 1);
   const cheer = ideas.find(idea => idea.id === 'csat-cheer-letter');
   assert.equal(cheer.lastDate, '2026-11-02');
@@ -50,7 +50,7 @@ test('a newer article on an old idea moves that card first', () => {
 
 test('article identities follow each idea article for the unread count', () => {
   const ids = articleIds(data);
-  assert.equal(ids.length, 212);
+  assert.equal(ids.length, 213);
   assert.equal(new Set(ids).size, ids.length);
   const sample = {ideas: [
     {id:'old', articles:[{date:'2026-11-03', url:'https://example.com/new'}, {date:'2020-01-01', url:'https://example.com/old'}]},
@@ -63,7 +63,7 @@ test('article identities follow each idea article for the unread count', () => {
     'old\n2020-01-01\nhttps://example.com/old',
     'recent\n2026-10-01\nhttps://example.com/old'
   ]);
-  assert.equal(homeMeta(data), '최근 기사 2026. 12. 18 · 아이디어 139개');
+  assert.equal(homeMeta(data), '최근 기사 2026. 12. 22 · 아이디어 139개');
   const html = fs.readFileSync('index.html', 'utf8');
   assert.match(html, /id="home-trend-meta" class="meta">최근 기사 확인 중/);
   assert.ok(html.includes('/assets/trend.js?v=20261112-today'));
@@ -182,10 +182,17 @@ test('curated cards use their own reflection date, including updated ideas with 
   ]));
   const thirtyeighth=ideas.filter(idea=>isToday(idea.updated,now+37*86400000));
   assert.deepEqual(new Set(thirtyeighth.map(idea=>idea.id)),new Set([
-    'opening-single-rehab','oral-care-recommendation','eval-incentive-trip','community-child-share'
+    'opening-single-rehab','oral-care-recommendation','eval-incentive-trip'
   ]));
-  assert.ok([...today,...next,...third,...sixth,...seventh,...eighth,...ninth,...tenth,...thirteenth,...fourteenth,...fifteenth,...sixteenth,...seventeenth,...twentieth,...twentyfirst,...twentysecond,...twentythird,...twentyfourth,...twentyseventh,...twentyeighth,...twentyninth,...thirtieth,...thirtyfourth,...thirtyfifth,...thirtysixth,...thirtyseventh,...thirtyeighth].every(idea=>idea.lastDate<=idea.updated));
   assert.equal(ideas.some(idea=>isToday(idea.updated,now+38*86400000)),false);
+  assert.equal(ideas.some(idea=>isToday(idea.updated,now+39*86400000)),false);
+  assert.equal(ideas.some(idea=>isToday(idea.updated,now+40*86400000)),false);
+  const fortysecond=ideas.filter(idea=>isToday(idea.updated,now+41*86400000));
+  assert.deepEqual(new Set(fortysecond.map(idea=>idea.id)),new Set([
+    'community-child-share'
+  ]));
+  assert.ok([...today,...next,...third,...sixth,...seventh,...eighth,...ninth,...tenth,...thirteenth,...fourteenth,...fifteenth,...sixteenth,...seventeenth,...twentieth,...twentyfirst,...twentysecond,...twentythird,...twentyfourth,...twentyseventh,...twentyeighth,...twentyninth,...thirtieth,...thirtyfourth,...thirtyfifth,...thirtysixth,...thirtyseventh,...thirtyeighth,...fortysecond].every(idea=>idea.lastDate<=idea.updated));
+  assert.equal(ideas.some(idea=>isToday(idea.updated,now+42*86400000)),false);
 });
 
 test('more button pages newest-first results and a new search starts over', () => {
