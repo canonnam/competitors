@@ -1,6 +1,6 @@
 {
-  "sourceHash": "0782fd210a5ccc3d50abc02fb151dd0a2f59af425163fa172a88c7c4bf1df55c",
-  "reviewedAt": "2026-12-21",
+  "sourceHash": "40fcbd9062531e3cda2fd115e71152a7be0ae12443f3272cac992cdbe195a037",
+  "reviewedAt": "2026-12-22",
   "portalUrl": "https://www.kihasa.re.kr/dataportal/kor/databank/DatabankList.html",
   "topics": [
     "기관평가",
@@ -12,6 +12,27 @@
     "디지털 돌봄"
   ],
   "documents": [
+    {
+      "id": "jkda-oral-care-2026",
+      "updatedAt": "2026-12-22T14:36:14+09:00",
+      "title": "요양시설 입소 노인의 구강건강 실태와 요양보호사의 구강관리 경험 및 교육요구도: 혼합연구",
+      "author": "신민주·고재훈·최은재·권혜진·김선집·이효진·서혜원·임지준·이정아·조현재",
+      "publisher": "대한치과의사협회",
+      "publication": "대한치과의사협회지 64권 8호 · DOI 10.22974/jkda.2026.64.8.002",
+      "published": "2026.08.31",
+      "survey": "서울 소재 요양기관 4곳의 입소자 조사",
+      "periodLabel": "조사 시기 미기재 · 2026년 8월 발행",
+      "year": null,
+      "pages": "275–284",
+      "pdfPages": 10,
+      "topics": [
+        "돌봄·품질"
+      ],
+      "summary": "입소자가 칫솔질을 스스로 할 수 있었는지, 일부 또는 전부 도움을 받았는지 살펴봅니다.",
+      "scope": "서울 4개 기관의 조사 참여자 171명 중 데이케어 이용자를 제외한 입소자 132명을 분석했습니다. 표 2의 칫솔질 도움 항목에 기록이 있는 사람은 128명입니다.",
+      "sourceUrl": "https://www.jkda.or.kr/journal/view.php?number=7343",
+      "downloadUrl": "https://www.jkda.or.kr/upload/pdf/jkda-2026-64-8-002.pdf"
+    },
     {
       "id": "kihasa-providers-2026",
       "updatedAt": "2026-12-21T00:19:27+09:00",
@@ -516,6 +537,36 @@
     }
   ],
   "bookmarks": [
+    {
+      "id": "toothbrushing-assistance-seoul",
+      "documentId": "jkda-oral-care-2026",
+      "updatedAt": "2026-12-22T14:36:14+09:00",
+      "topic": "돌봄·품질",
+      "title": "요양시설에서 칫솔질에 도움이 필요했던 입소자",
+      "periodLabel": "조사 시기 미기재 · 2026년 8월 발행",
+      "metric": "54.7%",
+      "metricLabel": "칫솔질에 일부 또는 전부 도움이 필요했던 비율(70명/128명)",
+      "pdfPage": 4,
+      "printedPage": 278,
+      "figure": "표 2",
+      "rows": [
+        [
+          "스스로 칫솔질",
+          "58명"
+        ],
+        [
+          "부분적인 도움 필요",
+          "19명"
+        ],
+        [
+          "전적인 도움 필요",
+          "51명"
+        ]
+      ],
+      "insight": "서울 4개 요양기관에서 칫솔질 도움 여부를 확인한 입소자 128명 중 70명(54.7%)이 도움을 필요로 했습니다.",
+      "action": "입소 상담 때 칫솔질 중 스스로 하는 동작과 평소 도움받는 동작을 나누어 물어볼 수 있습니다.",
+      "caveat": "전체 분석 대상 132명 중 이 항목에 기록이 있는 128명이 분모입니다. 서울 4개 기관의 결과여서 전국 요양시설 입소자 전체의 비율로 해석하기 어렵습니다."
+    },
     {
       "id": "daycare-rehab-devices-2025",
       "updatedAt": "2026-12-21T00:19:27+09:00",

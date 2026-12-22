@@ -1,7 +1,15 @@
 {
-  "reviewedAt": "2026-12-21",
+  "reviewedAt": "2026-12-22",
   "scaleTo": 1800,
   "documents": [
+    {
+      "id": "jkda-oral-care-2026",
+      "downloadUrl": "https://www.jkda.or.kr/upload/pdf/jkda-2026-64-8-002.pdf",
+      "sourceUrl": "https://www.jkda.or.kr/journal/view.php?number=7343",
+      "pdfPages": 10,
+      "sha256": "178f45a3db872b4355acf8fe0e7c38ba09c1e4d5b345b6557f665b726768f6c6",
+      "captures": []
+    },
     {
       "id": "kihasa-providers-2026",
       "sourceUrl": "https://www.kihasa.re.kr/publish/regular/hsw/view?seq=77805&volume=77797",
