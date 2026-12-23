@@ -9,17 +9,21 @@
   <meta name="description" content="안양점과 인천점의 차입처별 원금, 실제 상환과 기준일 잔액을 확인합니다.">
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="stylesheet" href="/assets/operating-costs.css">
+  <link rel="stylesheet" href="/assets/business-plan-library.css">
+  <link rel="stylesheet" href="/assets/governance-library.css">
   <link rel="stylesheet" href="/assets/borrowing-status.css">
   <link rel="stylesheet" href="/assets/site.css">
   <script src="/assets/site.js" defer></script>
   <link rel="stylesheet" href="/assets/navigation.css?v=20260917-ui1">
   <script src="/assets/news-badge.js?v=20261112-today" defer></script>
   <script src="/assets/support-resources.js?v=20261112-today" defer></script><script src="/assets/navigation.js?v=20261112-today" defer></script>
+  <script src="/assets/library-popup.js" defer></script>
+  <script src="/assets/governance-library.js" defer></script>
   <script src="/assets/borrowing-balances.js" defer></script>
   <script src="/assets/borrowing-status.js" defer></script>
   <link rel="stylesheet" href="/assets/ui-foundation.css?v=20261006-single">
 <script src="/assets/ui-help.js?v=20261006-single" defer></script></head>
-<body class="kb-detail" data-feedback-page="borrowing-status">
+<body class="kb-detail" data-feedback-page="borrowing-status" data-library-kind="borrowing">
   <header class="kb-header"><div class="kb-header-inner"><a class="kb-brand" href="/">더비다 지식 창고</a><nav class="kb-actions" aria-label="공통 메뉴"><span class="kb-site-links"><a class="kb-site-link" href="https://www.thevida.co.kr/" target="_blank" rel="noopener noreferrer" aria-label="홈페이지 (새 탭)"><span class="kb-menu-icon" style="--kb-icon:url(/assets/icons/line/website.svg)" aria-hidden="true"></span><span>홈페이지</span></a><a class="kb-site-link" href="https://admin.thevida.co.kr/" target="_blank" rel="noopener noreferrer" aria-label="관리자 (새 탭)"><span class="kb-menu-icon" style="--kb-icon:url(/assets/icons/settings.svg)" aria-hidden="true"></span><span>관리자</span></a></span><button class="kb-feedback-button" type="button" onclick="openFeedback()">개선요청</button></nav></div></header>
   <main>
     <section class="kb-page-heading">
@@ -31,6 +35,18 @@
       <p id="balance-status" role="status" class="notice">차입 원금 자료를 불러오고 있습니다.</p>
       <button type="button" id="balance-retry" hidden>원금 자료 다시 불러오기</button>
       <div id="balance-branches" class="branch-grid"></div>
+      <section id="borrowing-documents" aria-labelledby="repayment-title">
+        <div class="bp-toolbar">
+          <h3 id="repayment-title">잔액·원금 상환이력 원본</h3>
+          <div class="bp-filters">
+            <label for="bp-branch">자료 지점<select id="bp-branch"><option value="incheon">인천점</option><option value="anyang">안양점</option></select></label>
+            <button type="button" class="ui-button" id="bp-open">상환표 등록</button>
+          </div>
+        </div>
+        <p id="bp-message" class="ui-status" role="status" aria-live="polite">상환표를 불러오고 있습니다.</p>
+        <button id="bp-retry" type="button" class="ui-button" hidden>상환표 다시 불러오기</button>
+        <div id="bp-list"></div>
+      </section>
     </section>
     <section id="payee-section" class="section principal-section" aria-labelledby="payee-title" hidden>
       <div class="section-heading"><h2 id="payee-title">수취인별 원금·이자 지급</h2></div>
@@ -71,5 +87,16 @@
       <footer>THE VIDA <span>매달의 숫자를, 더 선명하게.</span></footer>
     </div>
   </main>
+<dialog id="bp-dialog" class="bp-dialog" aria-labelledby="bp-dialog-title"><div class="bp-dialog-heading"><h2 id="bp-dialog-title">상환표 등록</h2><button type="button" class="ui-button" id="bp-close" aria-label="상환표 등록 창 닫기">닫기</button></div>
+<form id="bp-form"><div class="bp-form-grid">
+<label for="bp-form-branch">지점<select id="bp-form-branch"><option value="incheon">인천점</option><option value="anyang">안양점</option></select></label>
+<label for="bp-form-year">대상 연도<input id="bp-form-year" type="number" min="2000" max="2100" required></label>
+<label for="gl-role">자료 구분<select id="gl-role"><option value="borrowing">잔액·상환이력</option></select></label><label for="gl-date">문서 일자<input id="gl-date" placeholder="2026-03-13 또는 2026-03" maxlength="10" aria-describedby="gl-date-help"></label><span id="gl-date-help" class="bp-file-help bp-wide">상환표의 기준일을 입력합니다. 확인되지 않으면 비워 두고 메모에 적어주세요.</span>
+<label for="bp-form-title" class="bp-wide">자료 제목<input id="bp-form-title" maxlength="150" required></label>
+<label for="bp-form-file" class="bp-wide">원본 파일<input id="bp-form-file" type="file" accept=".hwp,.hwpx,.docx,.pdf" aria-describedby="bp-file-help" required></label>
+<span id="bp-file-help" class="bp-file-help bp-wide">HWP · HWPX · DOCX · PDF, 최대 64MB</span>
+<label for="bp-form-note" class="bp-wide">메모 <span class="bp-file-help">선택 사항</span><textarea id="bp-form-note" maxlength="1500" rows="3"></textarea></label><label class="bp-wide gl-check"><span><input id="gl-needs-review" type="checkbox"> 내용 확인 필요</span></label>
+</div><p id="bp-form-context" class="bp-note"></p><p id="bp-form-message" class="ui-status" role="status" aria-live="polite" hidden></p>
+<div class="bp-actions"><button type="button" class="ui-button" id="bp-cancel">취소</button><button type="submit" class="ui-button ui-button--primary">등록</button></div></form></dialog>
 </body>
 </html>

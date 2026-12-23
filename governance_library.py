@@ -8,17 +8,22 @@ import uuid
 from contextlib import closing
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import quote, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 
 import business_plan_library as files
+import facility_access
 import facility_observation as api
 import wiki_chat
 
 PREFIX = '/api/governance-library'
+BORROWING_DOCS = PREFIX + '/borrowing'
+# The two branch copies and all their revisions retain their original file URLs.
+LEGACY_BORROWING_KEY = 'borrowing-repayment-20261222'
+BORROWING_ROWS = "(kind='borrowing' OR (kind='committee' AND record_key=?))"
 MAX_FILE = 64 * 1024 * 1024
-KINDS = {'rules': '운영규정', 'committee': '운영위원회', 'safety': '안전관리계획서', 'infection': '감염병 지침', 'budget': '예산서·예산안'}
+KINDS = {'rules': '운영규정', 'committee': '운영위원회', 'safety': '안전관리계획서', 'infection': '감염병 지침', 'budget': '예산서·예산안', 'borrowing': '잔액·상환이력'}
 ROLES = {'rules': '운영규정', 'minutes': '회의록', 'materials': '회의자료', 'resolution': '심의·의결 자료', 'safety': '안전관리계획서', 'infection': '감염병 지침', 'budget': '예산서·예산안'}
-KIND_ROLES = {'rules': ('rules',), 'committee': ('minutes', 'materials', 'resolution'), 'safety': ('safety',), 'infection': ('infection',), 'budget': ('budget',)}
+KIND_ROLES = {'rules': ('rules',), 'committee': ('minutes',), 'safety': ('safety',), 'infection': ('infection',), 'budget': ('budget',), 'borrowing': ('borrowing',)}
 ANNUAL_KINDS = frozenset(('safety', 'infection', 'budget'))
 FIELDS = 'id,branch,kind,record_key,year,document_date,role,revision,title,filename,mime,sha256,size,note,needs_review,created_at'
 
@@ -48,6 +53,8 @@ def metadata(row):
     for old,new in [('record_key','recordKey'),('document_date','documentDate'),('needs_review','needsReview'),('created_at','createdAt')]:
         d[new] = d.pop(old)
     d['needsReview'] = bool(d['needsReview'])
+    if d['kind'] == 'committee' and d['recordKey'] == LEGACY_BORROWING_KEY:
+        d['kind'] = d['role'] = 'borrowing'
     d['downloadUrl'] = f"{PREFIX}/files/{d['id']}"
     return d
 
@@ -84,10 +91,13 @@ def latest_reviews(db):
     return list(latest.values())
 
 
-def report():
+def report(*, borrowing=False):
     with closing(connect()) as db:
-        docs = [metadata(r) for r in db.execute(f'SELECT {FIELDS} FROM documents ORDER BY year DESC,document_date DESC,revision DESC')]
-        reviews = latest_reviews(db)
+        scope = BORROWING_ROWS if borrowing else 'NOT ' + BORROWING_ROWS
+        docs = [metadata(r) for r in db.execute(
+            f'SELECT {FIELDS} FROM documents WHERE {scope} ORDER BY year DESC,document_date DESC,revision DESC',
+            (LEGACY_BORROWING_KEY,))]
+        reviews = [] if borrowing else latest_reviews(db)
     return {'documents':docs,'reviews':reviews,'maxFileBytes':MAX_FILE}
 
 
@@ -100,12 +110,16 @@ def validate_common(body):
     return body['branch'],version
 
 
-def save(body):
+def save(body, *, borrowing=False):
     branch,version=validate_common(body)
     kind=body.get('kind'); role=body.get('role')
     if not isinstance(kind,str) or kind not in KINDS or not isinstance(role,str) or role not in KIND_ROLES[kind]:
         raise ValueError('자료 구분을 확인해주세요.')
     key=files.clean_text(body.get('recordKey',''),80,'자료 식별자') or uuid.uuid4().hex
+    if borrowing != (kind == 'borrowing') or (kind == 'committee' and key == LEGACY_BORROWING_KEY):
+        raise ValueError('자료를 등록할 화면을 확인해주세요.')
+    if borrowing and key == LEGACY_BORROWING_KEY:
+        kind, role = 'committee', 'materials'
     if not re.fullmatch(r'[a-zA-Z0-9_-]{1,80}',key):raise ValueError('자료 식별자를 확인해주세요.')
     year=body.get('year'); date=body.get('documentDate','')
     if type(year) is not int or not 2000<=year<=2100:raise ValueError('연도를 확인해주세요.')
@@ -170,12 +184,18 @@ def save_review(body):
 
 def download(handler,ident,head):
     if not re.fullmatch(r'[a-f0-9]{32}',ident):raise api.ApiError(404,'자료를 찾지 못했습니다.')
-    with closing(connect()) as db:row=db.execute('SELECT filename,mime,content,sha256 FROM documents WHERE id=?',(ident,)).fetchone()
-    if not row:raise api.ApiError(404,'자료를 찾지 못했습니다.')
+    with closing(connect()) as db:
+        entry = db.execute(f'SELECT {BORROWING_ROWS} FROM documents WHERE id=?', (LEGACY_BORROWING_KEY, ident)).fetchone()
+        if not entry:raise api.ApiError(404,'자료를 찾지 못했습니다.')
+        if entry[0] and not facility_access.require_borrowing(handler):
+            return
+        row=db.execute('SELECT filename,mime,content,sha256 FROM documents WHERE id=?',(ident,)).fetchone()
     raw=row['content']
     if hashlib.sha256(raw).hexdigest()!=row['sha256']:raise api.ApiError(503,'원본 확인에 실패했습니다.')
     handler.send_response(200);handler.send_header('Content-Type',row['mime'])
-    handler.send_header('Content-Disposition','attachment; filename="document'+Path(row['filename']).suffix.lower()+'"; filename*=UTF-8\'\''+quote(row['filename'],safe=''))
+    inline = entry[0] and row['mime'] == 'application/pdf' and parse_qs(urlsplit(handler.path).query).get('view') == ['inline']
+    disposition = 'inline' if inline else 'attachment'
+    handler.send_header('Content-Disposition',disposition+'; filename="document'+Path(row['filename']).suffix.lower()+'"; filename*=UTF-8\'\''+quote(row['filename'],safe=''))
     handler.send_header('Content-Length',str(len(raw)));handler.send_header('Cache-Control','no-store, private');handler.end_headers()
     if not head:handler.wfile.write(raw)
 
@@ -185,13 +205,16 @@ def handle(handler,method):
     if path!=PREFIX and not path.startswith(PREFIX+'/'):return False
     head=method=='HEAD'
     try:
-        if path==PREFIX and method in ('GET','HEAD'):api.send(handler,200,report(),head)
-        elif path in (PREFIX,PREFIX+'/reviews') and method=='POST':
+        borrowing = path == BORROWING_DOCS
+        if borrowing and not facility_access.require_borrowing(handler):
+            return True
+        if path in (PREFIX,BORROWING_DOCS) and method in ('GET','HEAD'):api.send(handler,200,report(borrowing=borrowing),head)
+        elif path in (PREFIX,BORROWING_DOCS,PREFIX+'/reviews') and method=='POST':
             api.same_origin(handler)
             if handler.headers.get('Content-Type','').split(';')[0]!='application/json':raise ValueError('등록 형식을 확인해주세요.')
             review=path.endswith('/reviews')
             body=wiki_chat.read_json(handler,100000 if review else MAX_FILE*4//3+40000)
-            result=save_review(body) if review else save(body)
+            result=save_review(body) if review else save(body,borrowing=borrowing)
             api.send(handler,200 if result['duplicate'] else 201,result)
         elif path.startswith(PREFIX+'/files/') and method in ('GET','HEAD'):download(handler,path[len(PREFIX+'/files/'):],head)
         else:raise api.ApiError(405,'지원하지 않는 요청입니다.')

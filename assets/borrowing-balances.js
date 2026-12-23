@@ -62,6 +62,22 @@
     card.append(element('strong', 'principal-total', included.length ? won(total) : '잔액 확인 필요'),
       element('p', 'principal-note', branch.description));
     branch.loans.forEach(loan => card.append(loanDetails(loan)));
+    const documents = element('a', 'ui-button', '잔액·상환이력 원본');
+    const url = new URL(location.href);
+    url.searchParams.set('branch', branch.id);
+    url.hash = 'borrowing-documents';
+    documents.href = url.href;
+    documents.setAttribute('aria-label', branch.name + ' 잔액·상환이력 원본 보기');
+    documents.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const select = document.getElementById('bp-branch');
+      select.value = branch.id;
+      select.dispatchEvent(new Event('change'));
+      document.getElementById('borrowing-documents').scrollIntoView();
+      select.focus({preventScroll: true});
+    });
+    card.append(documents);
     return card;
   }
 

@@ -91,11 +91,11 @@ def catalog_dates(path, *groups):
             yield item.get('updatedAt')
 
 
-def sqlite_dates(path, query):
+def sqlite_dates(path, query, parameters=()):
     if path is None or not path.is_file():
         return
     with closing(sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True, timeout=2)) as db:
-        yield from db.execute(query).fetchone()
+        yield from db.execute(query, parameters).fetchone()
 
 
 def visibility_dates():
@@ -170,7 +170,12 @@ def recent(root, now=None):
         'infection-guidelines': lambda: sqlite_dates(governance_library.db_path(), "SELECT MAX(created_at) FROM documents WHERE kind='infection'"),
         'budget-library': lambda: sqlite_dates(governance_library.db_path(), "SELECT MAX(created_at) FROM documents WHERE kind='budget'"),
         'safety-plan-library': lambda: sqlite_dates(governance_library.db_path(), "SELECT MAX(created_at) FROM documents WHERE kind='safety'"),
-        'operating-committee': lambda: sqlite_dates(governance_library.db_path(), "SELECT MAX(created_at) FROM documents WHERE kind='committee'"),
+        'operating-committee': lambda: sqlite_dates(governance_library.db_path(),
+            "SELECT MAX(created_at) FROM documents WHERE kind='committee' AND record_key!=?",
+            (governance_library.LEGACY_BORROWING_KEY,)),
+        'borrowing-status': lambda: sqlite_dates(governance_library.db_path(),
+            'SELECT MAX(created_at) FROM documents WHERE ' + governance_library.BORROWING_ROWS,
+            (governance_library.LEGACY_BORROWING_KEY,)),
         'erp-longterm-verification': lambda: [erp_longterm_verification.read_report().get('publishedAt')],
         'payroll-insurance': lambda: monthly_updates(payroll_insurance.root(), payroll_insurance.MONTH,
                                                     lambda report: [report['checkedAt']]),

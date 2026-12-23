@@ -168,6 +168,37 @@ test('catalog cards, saved statistics and competitor detail share their item tim
   expire(market);
 });
 
+test('minutes, archived materials and borrowing originals keep distinct views', async t => {
+  const base = {branch:'incheon',year:2026,documentDate:today,createdAt:today,revision:1,
+    size:100,filename:'sample.pdf',mime:'application/pdf',downloadUrl:'/example-file'};
+  const minutes = {...base,kind:'committee',role:'minutes',recordKey:'one',title:'차입 안건 회의록',id:'minutes'};
+  const archive = {...minutes,role:'materials',recordKey:'two',title:'과거 회의자료',id:'archive'};
+  const w = await page(t,'operating-committee',['news-badge.js','library-popup.js','governance-library.js'],
+    {documents:[minutes,archive],reviews:[]});
+  assert.equal(w.document.querySelectorAll('#bp-list article').length,1);
+  assert.match(w.document.querySelector('#bp-summary').textContent,/회의록 1건/);
+  assert.equal(w.document.querySelector('#gl-archive').open,false);
+  assert.match(w.document.querySelector('#gl-archive-list').textContent,/과거 회의자료/);
+  assert.deepEqual([...w.document.querySelector('#gl-role').options].map(o=>o.value),['minutes']);
+
+  const original = {...base,kind:'borrowing',role:'borrowing',recordKey:'source',
+    title:'지점별 상환표',id:'old',createdAt:yesterday};
+  const latest = {...original,title:'통합 상환표',id:'new',revision:2,createdAt:today};
+  const b = await page(t,'borrowing-status',['news-badge.js','library-popup.js','governance-library.js'],
+    {documents:[original,latest,{...original,branch:'anyang',title:'다른 지점 원본',id:'other'}],reviews:[]});
+  const doc=b.document;
+  assert.match(doc.querySelector('#bp-list article .bp-title').textContent,/통합 상환표 N/);
+  assert.equal(doc.querySelector('#bp-list .bp-history-item [data-news-day]'),null);
+  assert.equal(doc.querySelector('#bp-list .bp-actions a').search,'?view=inline');
+  b.history.replaceState(null,'','?year=2025');
+  doc.querySelector('#bp-branch').value='anyang';
+  doc.querySelector('#bp-branch').dispatchEvent(new b.Event('change'));
+  assert.match(doc.querySelector('#bp-list').textContent,/다른 지점 원본/);
+  assert.doesNotMatch(doc.querySelector('#bp-list').textContent,/통합 상환표/);
+  assert.equal(new URL(b.location).searchParams.get('year'),'2025');
+  expire(b);
+});
+
 test('dashboard shortcuts and refreshed metrics use the same dates as categories and home cards', async t => {
   const w = await page(t, 'index', ['news-badge.js', 'dashboard.js', 'navigation.js']);
   const doc = w.document;

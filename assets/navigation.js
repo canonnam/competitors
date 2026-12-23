@@ -34,7 +34,7 @@
     {id:'operating-regulations', category:'evaluation', title:'운영규정', description:'최신 규정과 개정 이력', keywords:'인천점 안양점 운영규정 회의록 개정 전출금 문서 자료함 지점별 최신'},
     {id:'infection-guidelines', category:'evaluation', title:'감염병 지침', description:'감염병별 대처 지침', keywords:'인천점 안양점 감염병 감염관리 코로나 독감 결핵 옴 노로바이러스 소독 지침 자료함 지점별 개정 이력'},
     {id:'safety-plan-library', category:'evaluation', title:'안전관리계획서', description:'연간 안전계획과 수정 이력', keywords:'인천점 안양점 안전관리 연간 소방 재난 점검 훈련 소독 계획서 지점별 안전관리계획'},
-    {id:'operating-committee', category:'evaluation', title:'운영위원회', description:'회의록·회의자료와 안건', keywords:'인천점 안양점 운영위원회 회의록 개정 전출금 문서 자료함 지점별 확인'},
+    {id:'operating-committee', category:'evaluation', title:'운영위원회', description:'지점별 운영위원회 회의록', keywords:'인천점 안양점 운영위원회 회의록 개정 전출금 문서 자료함 지점별 확인'},
     {id:'competitors', category:'market', title:'경쟁사 분석', description:'ERP·AI·디지털 돌봄 서비스 비교', keywords:'시장 기능 가격 운영 모델'},
     {id:'competitor-uiux', category:'market', title:'경쟁사 UIUX 분석', description:'엔젤·케어포·더비다 화면 비교와 실입력 사용성 테스트', keywords:'UIUX UX 사용성 화면비교 UXTEST 실입력 엔젤시스템 케어포 더비다 입소자 투약 본인부담금 메시지'},
     {id:'competitor-news', category:'market', title:'경쟁사 및 요양원 뉴스', description:'업계 소식과 사건·안전·정책 기사', keywords:'경쟁 뉴스 낙상 제도 사고'},

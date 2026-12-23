@@ -51,6 +51,13 @@
 .principal-payments { padding-left: 20px; margin: 8px 0; font-variant-numeric: tabular-nums; }
 .principal-review { border-left: 3px solid #95701c; padding-left: 10px; }
 .loan-flow-title { margin: 36px 0 12px; }
+.principal-card > .ui-button { margin-top: 12px; }
+#borrowing-documents { margin-top: 24px; scroll-margin-top: 80px; }
+#borrowing-documents .bp-toolbar { margin: 0 0 12px; }
+#borrowing-documents h3 { margin: 0; }
+#borrowing-documents .bp-filters { gap: 8px; }
+#borrowing-documents .bp-card-actions { flex-wrap: wrap; }
+#borrowing-documents .bp-year:only-child { grid-column: 1 / -1; }
 @media (max-width: 480px) {
   .principal-record summary { grid-template-columns: 1fr; }
   .principal-amount { margin-left: 14px; }

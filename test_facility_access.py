@@ -172,6 +172,47 @@ class MapAccessTests(unittest.TestCase):
             self.assertIn('Retry-After', headers)
             self.assertEqual(self.call(A.BORROWING_SESSION, 'POST', {'password': '0099'}, cookie=self.login())[0], 429)
 
+    def test_borrowing_documents_keep_legacy_files_and_branch_revisions(self):
+        from contextlib import closing
+        import governance_library as lib
+        from test_governance_library import payload
+        config = {'GOVERNANCE_LIBRARY_DB_PATH': str(Path(self.folder.name) / 'library.db'),
+                  A.BORROWING_HASH_ENV: A.make_password_hash('1234')}
+        with patch.dict(os.environ, config):
+            # Reproduce the rows written by the previous version of the library.
+            for branch in ['incheon', 'anyang']:
+                lib.save(payload(branch=branch, recordKey='fixture-key'))
+            with closing(lib.connect()) as db, db:
+                db.execute("UPDATE documents SET record_key=?, role='materials'", (lib.LEGACY_BORROWING_KEY,))
+            minute = lib.save(payload(title='차입 안건을 포함한 회의록'))['document']
+            site = self.login()
+            self.assertEqual([d['id'] for d in json.loads(self.call(lib.PREFIX, cookie=site)[2])['documents']], [minute['id']])
+            self.assertEqual(self.call(lib.BORROWING_DOCS, cookie=site)[0], 401)
+            code, headers, _ = self.call(A.BORROWING_SESSION, 'POST', {'password':'1234'}, cookie=site)
+            self.assertEqual(code, 200)
+            both = site + '; ' + headers['Set-Cookie'].split(';')[0]
+            docs = json.loads(self.call(lib.BORROWING_DOCS, cookie=both)[2])['documents']
+            self.assertEqual({(d['branch'],d['kind'],d['revision']) for d in docs},
+                             {('incheon','borrowing',1),('anyang','borrowing',1)})
+            for d in docs:
+                for method in ['GET','HEAD']:
+                    self.assertEqual(self.call(d['downloadUrl'], method, cookie=site)[0], 401)
+                code, headers, raw = self.call(d['downloadUrl']+'?view=inline', cookie=both)
+                self.assertEqual((code,raw), (200,b'%PDF-1.4\noriginal'))
+                self.assertTrue(headers['Content-Disposition'].startswith('inline;'))
+            revision = payload(kind='borrowing', role='borrowing', recordKey=lib.LEGACY_BORROWING_KEY,
+                               expectedRevision=1, contentBase64='JVBERi0xLjQKdjI=')
+            self.assertEqual(self.call(lib.BORROWING_DOCS, 'POST', revision, cookie=site)[0], 401)
+            self.assertEqual(self.call(lib.PREFIX, 'POST', revision, cookie=site)[0], 400)
+            self.assertEqual(self.call(lib.PREFIX, 'POST', payload(recordKey=lib.LEGACY_BORROWING_KEY), cookie=site)[0], 400)
+            self.assertEqual(self.call(lib.PREFIX, 'POST', payload(role='materials'), cookie=site)[0], 400)
+            for expected in (201,200):
+                code, _, raw = self.call(lib.BORROWING_DOCS, 'POST', revision, cookie=both)
+                self.assertEqual((code,json.loads(raw)['document']['revision']), (expected,2))
+            versions = lib.report(borrowing=True)['documents']
+            self.assertEqual(sorted((d['branch'],d['revision']) for d in versions),
+                             [('anyang',1),('anyang',2),('incheon',1)])
+
     def test_all_read_and_write_apis_are_denied_before_dispatch_without_cookie(self):
         routes = ('/api/borrowing-balances','/api/operating-report','/api/card-updates','/api/erp-longterm-verification','/api/naver-ads','/api/competitor-news',
             '/api/maps-config','/api/nearby-facilities','/api/claim-check',
