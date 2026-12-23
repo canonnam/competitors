@@ -34,7 +34,7 @@ class Page(HTMLParser):
 
 class UIConsistencyTest(unittest.TestCase):
     def test_every_internal_page_loads_one_shared_foundation_last(self):
-        pages = sorted(ROOT.glob('*.html'))
+        pages = [*sorted(ROOT.glob('*.html')), ROOT / 'templates/borrowing-access.html']
         self.assertTrue(pages, 'No HTML entry points found')
         for path in pages:
             if path.name in EXTERNAL_PAGES | AUTH_PAGES:

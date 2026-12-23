@@ -129,6 +129,10 @@ class MapAccessTests(unittest.TestCase):
                 code, headers, raw = self.call(address, cookie=site)
                 self.assertEqual(code, 200)
                 self.assertIn(A.BORROWING_SESSION, raw.decode())
+                self.assertIn(b'/assets/navigation.js', raw)
+                self.assertIn(b'<main>', raw)
+                self.assertNotIn(b'/assets/borrowing-balances.js', raw)
+                self.assertNotIn(b'/assets/borrowing-status.js', raw)
                 self.assertNotIn(b'balance-branches', raw)
                 self.assertIn('no-store', headers['Cache-Control'])
             for address in (balances, detail):

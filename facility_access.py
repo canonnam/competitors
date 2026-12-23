@@ -2,7 +2,6 @@
 from http.cookies import SimpleCookie, CookieError
 from pathlib import Path
 from contextlib import closing
-from string import Template
 import hashlib
 import hmac
 import ipaddress
@@ -310,15 +309,8 @@ def require_borrowing(handler):
 
 
 def gate_page(handler, *, borrowing=False):
-    template = Template((ROOT / 'facility-map-login.html').read_text(encoding='utf-8'))
-    raw = template.substitute(
-        heading='차입금 현황 비밀번호' if borrowing else '비밀번호를 입력해주세요',
-        description='잔액과 거래 내역을 보려면 차입금 현황 비밀번호를 입력해주세요.' if borrowing else '지식 창고를 이용하려면 비밀번호가 필요합니다.',
-        action=BORROWING_SESSION if borrowing else PREFIX + 'session',
-        inputmode='numeric' if borrowing else 'text',
-        submit='차입금 현황 열기' if borrowing else '지식 창고 들어가기',
-        duration='현재 지식 창고 로그인 동안 인증을 유지합니다.' if borrowing else '이 브라우저에서 24시간 동안 인증을 유지합니다.',
-    ).encode()
+    page = 'templates/borrowing-access.html' if borrowing else 'facility-map-login.html'
+    raw = (ROOT / page).read_bytes()
     handler.send_response(200)
     handler.send_header('Content-Type', 'text/html; charset=utf-8')
     handler.send_header('Cache-Control', 'no-store, private')
