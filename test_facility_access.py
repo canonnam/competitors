@@ -93,10 +93,10 @@ class MapAccessTests(unittest.TestCase):
                      '/%73upport-share.html?token=demo','/staff-eval-session.html?token=demo'):
             self.assertIn('map-access-form',self.call(path)[2].decode())
 
-    def test_one_site_cookie_opens_every_page_and_map_without_another_password(self):
+    def test_site_cookie_opens_all_general_pages_and_the_map(self):
         cookie=self.login()
         for page in sorted(Path(__file__).parent.glob('*.html')):
-            if page.name == 'facility-map-login.html': continue
+            if page.name in ('facility-map-login.html', 'borrowing-status.html'): continue
             with self.subTest(page=page.name):
                 code,headers,raw=self.call('/'+page.name+'?shared=1',cookie=cookie)
                 self.assertEqual(code,200)
@@ -104,6 +104,69 @@ class MapAccessTests(unittest.TestCase):
                 self.assertIn('no-store',headers['Cache-Control'])
                 self.assertIn('Cookie',headers['Vary'])
                 self.assertEqual(raw,page.read_bytes())
+
+    def test_borrowing_unlock_requires_current_site_session_and_preserves_general_reports(self):
+        password = '0042'
+        page = '/borrowing-status.html?year=2026'
+        balances = '/api/borrowing-balances'
+        general = '/api/operating-report'
+        detail = general + '?view=borrowing'
+        monthly = {'month': '2026-01', 'financing': 200, 'financingTransactions': [{'income': 200}],
+                   'financingBreakdown': [{'type': 'other-borrowing', 'income': 200}]}
+        report = {'branches': [{'id': 'demo', 'months': [monthly]}]}
+        report_file = Path(self.folder.name) / 'operating.json'
+        report_file.write_text(json.dumps(report))
+        snapshot_file = Path(self.folder.name) / 'balances.json'
+        snapshot_file.write_text('{"branches":[{"id":"demo"}]}')
+        config = {A.BORROWING_HASH_ENV: A.make_password_hash(password), 'BORROWING_BALANCES_PATH': str(snapshot_file)}
+        with patch.dict(os.environ, config), patch('app.OPERATING_REPORT_PATH', report_file):
+            self.assertEqual(self.call(A.BORROWING_SESSION, 'POST', {'password': password})[0], 401)
+            site = self.login()
+            def submit(pin):
+                return self.call(A.BORROWING_SESSION, 'POST', {'password': pin}, cookie=site)
+
+            for address in (page, '/%62orrowing-status.html'):
+                code, headers, raw = self.call(address, cookie=site)
+                self.assertEqual(code, 200)
+                self.assertIn(A.BORROWING_SESSION, raw.decode())
+                self.assertNotIn(b'balance-branches', raw)
+                self.assertIn('no-store', headers['Cache-Control'])
+            for address in (balances, detail):
+                for method in ('GET', 'HEAD'):
+                    code, headers, raw = self.call(address, method, cookie=site)
+                    self.assertEqual(code, 401)
+                    self.assertIn('Cookie', headers['Vary'])
+                    if method == 'GET':
+                        self.assertEqual(json.loads(raw)['code'], 'borrowing_locked')
+                    else:
+                        self.assertEqual(raw, b'')
+            result = json.loads(self.call(general, cookie=site)[2])
+            self.assertEqual(result['branches'][0]['months'], [{'month': '2026-01', 'financing': 200}])
+            self.assertEqual(submit(TEST_PASSWORD)[0], 401)
+            self.assertEqual(submit('42')[0], 401)
+            code, headers, _ = submit(password)
+            self.assertEqual(code, 200)
+            self.assertIn('HttpOnly', headers['Set-Cookie'])
+            second = headers['Set-Cookie'].split(';')[0]
+            both = site + '; ' + second
+            self.assertIn(b'balance-branches', self.call(page, cookie=both)[2])
+            self.assertEqual(json.loads(self.call(balances, cookie=both)[2]), json.loads(snapshot_file.read_text()))
+            self.assertEqual(json.loads(self.call(detail, cookie=both)[2]), report)
+            self.assertEqual(self.call(detail, cookie=second)[0], 401)
+            self.assertEqual(self.call(detail, cookie=self.login() + '; ' + second)[0], 401)
+            with patch.dict(os.environ, {A.BORROWING_HASH_ENV: ''}):
+                self.assertEqual(self.call(balances, cookie=both)[0], 401)
+                self.assertEqual(submit(password)[0], 503)
+
+    def test_borrowing_failure_limit_is_independent_of_site_login(self):
+        with patch.dict(os.environ, {A.BORROWING_HASH_ENV: A.make_password_hash('0099')}):
+            site = self.login()
+            for _ in range(A.MAX_FAILURES - 1):
+                self.assertEqual(self.call(A.BORROWING_SESSION, 'POST', {'password': 'wrong'}, cookie=site)[0], 401)
+            code, headers, _ = self.call(A.BORROWING_SESSION, 'POST', {'password': 'wrong'}, cookie=site)
+            self.assertEqual(code, 429)
+            self.assertIn('Retry-After', headers)
+            self.assertEqual(self.call(A.BORROWING_SESSION, 'POST', {'password': '0099'}, cookie=self.login())[0], 429)
 
     def test_all_read_and_write_apis_are_denied_before_dispatch_without_cookie(self):
         routes = ('/api/borrowing-balances','/api/operating-report','/api/card-updates','/api/erp-longterm-verification','/api/naver-ads','/api/competitor-news',

@@ -177,7 +177,12 @@ class OperatingEndpointTests(unittest.TestCase):
                 self.assertEqual(response.read(),b'')
                 self.assertGreater(int(response.headers['Content-Length']),0)
         with urllib.request.urlopen(self.request('/api/operating-report')) as response:
-            self.assertEqual(json.load(response),REPORT)
+            expected = json.loads(json.dumps(REPORT))
+            for branch in expected['branches']:
+                for month in branch['months']:
+                    month.pop('financingTransactions', None)
+                    month.pop('financingBreakdown', None)
+            self.assertEqual(json.load(response),expected)
             self.assertEqual(response.headers['Cache-Control'],'no-store')
         with urllib.request.urlopen(self.request('/api/operating-report?summary=1')) as response:
             self.assertEqual(json.load(response), {'updatedAt': REPORT['updatedAt']})

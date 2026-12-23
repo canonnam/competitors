@@ -93,7 +93,7 @@
     $('dashboard').hidden = true;
     $('status').textContent = '차입금 자료를 불러오고 있습니다.';
     try {
-      const response = await fetch('/api/operating-report');
+      const response = await fetch('/api/operating-report?view=borrowing', {cache: 'no-store'});
       if (!response.ok) throw new Error('report unavailable');
       report = await response.json();
       if (report.schemaVersion !== 1 || report.branches?.length !== 2 || report.branches.some(branch => branch.months.some(month => !Array.isArray(month.financingBreakdown) || !Array.isArray(month.financingTransactions)))) throw new Error('financing data unavailable');

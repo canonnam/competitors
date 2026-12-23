@@ -5,7 +5,7 @@ const vm = require('node:vm');
 
 function screen(response) {
   const fields = {
-    'map-access-form': { addEventListener(_name, submit) { this.submit = submit; } },
+    'map-access-form': { action: '/api/site-access/session', addEventListener(_name, submit) { this.submit = submit; } },
     'map-access-submit': { disabled: false },
     'map-access-password': { value: 'synthetic-password', focus() { this.focused = true; } },
     'map-access-error': { hidden: true, dataset: {} },

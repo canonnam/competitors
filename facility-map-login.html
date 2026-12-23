@@ -2,26 +2,26 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>비밀번호 입력 | 더비다 지식 창고</title>
+  <title>$heading | 더비다 지식 창고</title>
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
   <link rel="icon" href="/favicon.ico">
   <link rel="stylesheet" href="/assets/site-access.css?v=20261008-access1">
-  <script src="/assets/facility-map-login.js?v=20261008-access1" defer></script>
+  <script src="/assets/facility-map-login.js?v=20261223" defer></script>
   <link rel="stylesheet" href="/assets/ui-foundation.css?v=20260917-gnb2">
 </head>
 <body class="ui-standalone site-access">
   <main class="site-access-main">
     <section class="site-access-card" aria-labelledby="access-heading">
       <p class="site-access-brand">더비다 지식 창고</p>
-      <h1 id="access-heading">비밀번호를 입력해주세요</h1>
-      <p class="site-access-description">지식 창고를 이용하려면 비밀번호가 필요합니다.</p>
-      <form id="map-access-form" class="site-access-form">
+      <h1 id="access-heading">$heading</h1>
+      <p class="site-access-description">$description</p>
+      <form id="map-access-form" class="site-access-form" method="post" action="$action">
         <label for="map-access-password">비밀번호</label>
-        <input id="map-access-password" name="password" type="password" autocomplete="current-password" maxlength="1024" required autofocus aria-describedby="access-duration">
-        <button class="ui-button ui-button--primary" id="map-access-submit" type="submit">지식 창고 들어가기</button>
+        <input id="map-access-password" name="password" type="password" inputmode="$inputmode" autocomplete="current-password" maxlength="1024" required autofocus aria-describedby="access-duration">
+        <button class="ui-button ui-button--primary" id="map-access-submit" type="submit">$submit</button>
         <p id="map-access-error" class="ui-status" role="status" aria-live="polite" hidden></p>
       </form>
-      <p id="access-duration" class="site-access-duration">이 브라우저에서 24시간 동안 인증을 유지합니다. 비밀번호를 연속 10회 틀리면 1시간 동안 로그인이 제한됩니다.</p>
+      <p id="access-duration" class="site-access-duration">$duration 비밀번호를 연속 10회 틀리면 1시간 동안 로그인이 제한됩니다.</p>
     </section>
   </main>
 </body>

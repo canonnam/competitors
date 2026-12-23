@@ -38,6 +38,7 @@ import staff_eval
 import clarity_report
 
 ROOT = Path(__file__).resolve().parent
+OPERATING_REPORT_PATH = ROOT / 'data' / 'operating_report.json'
 # Every name here must also be COPY'd into the image. See test_static_pages.py.
 PUBLIC_PAGES = frozenset({
     "website-requests.html", "support-prep.html", "payroll.html", "claim-check.html",
@@ -307,10 +308,21 @@ class App(SimpleHTTPRequestHandler):
             self.wfile.write(raw)
 
     def send_operating_report(self, head_only=False):
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+        borrowing = query.get('view') == ['borrowing']
+        if borrowing and not facility_access.require_borrowing(self):
+            return
         try:
-            raw = (ROOT / "data" / "operating_report.json").read_bytes()
-            if urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get('summary') == ['1']:
+            raw = OPERATING_REPORT_PATH.read_bytes()
+            if query.get('summary') == ['1']:
                 raw = json.dumps({'updatedAt': json.loads(raw).get('updatedAt')}).encode()
+            elif not borrowing:
+                report = json.loads(raw)
+                for branch in report['branches']:
+                    for month in branch['months']:
+                        month.pop('financingTransactions', None)
+                        month.pop('financingBreakdown', None)
+                raw = json.dumps(report, ensure_ascii=False, separators=(',', ':')).encode()
             status = 200
         except (OSError, ValueError):
             raw = json.dumps({"error": "운영비 자료를 불러오지 못했습니다."}, ensure_ascii=False).encode()

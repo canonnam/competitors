@@ -1,8 +1,8 @@
 """Site-wide password gate, reusing the map's server-only password hash."""
 from http.cookies import SimpleCookie, CookieError
-from io import BytesIO
 from pathlib import Path
 from contextlib import closing
+from string import Template
 import hashlib
 import hmac
 import ipaddress
@@ -22,6 +22,9 @@ LEGACY_PREFIX = '/api/facility-map-access/'
 COOKIE = 'vida_knowledge_access'
 TTL = 24 * 60 * 60
 HASH_ENV = 'FACILITY_MAP_PASSWORD_HASH'
+BORROWING_HASH_ENV = 'BORROWING_PASSWORD_HASH'
+BORROWING_COOKIE = 'vida_borrowing_access'
+BORROWING_SESSION = '/api/borrowing-access/session'
 ROOT = Path(__file__).resolve().parent
 LOGIN_ASSETS = {
     ROOT / 'favicon.ico', ROOT / 'robots.txt',
@@ -46,8 +49,8 @@ def make_password_hash(password):
     return f'pbkdf2_sha256$600000${salt}${digest}'
 
 
-def setting():
-    value = os.getenv(HASH_ENV, '')
+def setting(name=HASH_ENV):
+    value = os.getenv(name, '')
     return value if re.fullmatch(r'pbkdf2_sha256\$600000\$[a-f0-9]{32}\$[a-f0-9]{64}', value) else ''
 
 
@@ -61,12 +64,19 @@ def issue_cookie():
     return payload + '.' + signature(payload)
 
 
+def cookie_value(handler, name):
+    try:
+        cookies = SimpleCookie(handler.headers.get('Cookie', ''))
+        return cookies[name].value if name in cookies else ''
+    except (ValueError, TypeError, CookieError):
+        return ''
+
+
 def authorized(handler):
     if not setting():
         return False
     try:
-        cookies = SimpleCookie(handler.headers.get('Cookie', ''))
-        token = cookies[COOKIE].value if COOKIE in cookies else ''
+        token = cookie_value(handler, COOKIE)
         if not re.fullmatch(r'\d{10}\.[a-f0-9]{48}\.[a-f0-9]{64}', token):
             return False
         expiry, nonce, digest = token.split('.')
@@ -75,9 +85,23 @@ def authorized(handler):
         return False
 
 
-def cookie_header(handler, value='', age=0):
+def borrowing_token(handler):
+    stored = setting(BORROWING_HASH_ENV)
+    site_token = cookie_value(handler, COOKIE)
+    if not stored or not site_token:
+        return ''
+    return hmac.new(stored.encode(), ('borrowing-session:' + site_token).encode(), hashlib.sha256).hexdigest()
+
+
+def borrowing_authorized(handler):
+    expected = borrowing_token(handler)
+    token = cookie_value(handler, BORROWING_COOKIE)
+    return bool(expected and re.fullmatch(r'[a-f0-9]{64}', token) and hmac.compare_digest(expected, token))
+
+
+def cookie_header(handler, value='', age=0, name=COOKIE):
     local = urlsplit('//' + handler.headers.get('Host', '')).hostname in ('localhost', '127.0.0.1', '::1')
-    return f'{COOKIE}={value}; Path=/; Max-Age={age}; HttpOnly; SameSite=Strict' + ('' if local else '; Secure')
+    return f'{name}={value}; Path=/; Max-Age={age}; HttpOnly; SameSite=Strict' + ('' if local else '; Secure')
 
 
 def require(handler, head=False):
@@ -171,8 +195,10 @@ def record_attempt(key, correct):
                          remaining=remaining, code='incorrect_password')
 
 
-def verify_password(handler, password, stored):
+def verify_password(handler, password, stored, *, borrowing=False):
     key = client_key(handler)
+    if borrowing:
+        key = 'borrowing:' + key
     check_attempt(key)
     if not VERIFY_SLOTS.acquire(blocking=False):
         raise LoginError(429, '로그인 요청이 많습니다. 잠시 후 다시 시도해주세요.', retry_after=1, code='login_busy')
@@ -213,24 +239,31 @@ def handle(handler, method):
     handler._site_access_protected = True
     handler._site_cache_sent = False
     handler._site_vary_sent = False
-    if path in (PREFIX + 'session', LEGACY_PREFIX + 'session'):
+    borrowing = path == BORROWING_SESSION
+    if borrowing or path in (PREFIX + 'session', LEGACY_PREFIX + 'session'):
         head = method == 'HEAD'
+        if borrowing and not require(handler, head):
+            return True
+        name = BORROWING_COOKIE if borrowing else COOKIE
         try:
             if method in ('GET', 'HEAD'):
-                erp.send(handler, 200, {'unlocked': authorized(handler)}, head)
+                unlocked = borrowing_authorized(handler) if borrowing else authorized(handler)
+                erp.send(handler, 200, {'unlocked': unlocked}, head)
             elif method == 'POST':
                 erp.same_origin(handler)
                 password = erp.body(handler).get('password')
                 if not isinstance(password, str) or not 1 <= len(password) <= 1024:
                     raise erp.ApiError(400, '비밀번호를 입력해주세요.')
-                stored = setting()
+                stored = setting(BORROWING_HASH_ENV if borrowing else HASH_ENV)
                 if not stored:
-                    raise erp.ApiError(503, '지식 창고 비밀번호 설정을 확인해주세요.')
-                verify_password(handler, password, stored)
-                erp.send(handler, 200, {'unlocked': True}, cookie=cookie_header(handler, issue_cookie(), TTL))
+                    area = '차입금 현황' if borrowing else '지식 창고'
+                    raise erp.ApiError(503, f'{area} 비밀번호 설정을 확인해주세요.')
+                verify_password(handler, password, stored, borrowing=borrowing)
+                token = borrowing_token(handler) if borrowing else issue_cookie()
+                erp.send(handler, 200, {'unlocked': True}, cookie=cookie_header(handler, token, TTL, name))
             elif method == 'DELETE':
                 erp.same_origin(handler)
-                erp.send(handler, 200, {'unlocked': False}, cookie=cookie_header(handler))
+                erp.send(handler, 200, {'unlocked': False}, cookie=cookie_header(handler, name=name))
             else:
                 raise erp.ApiError(405, '지원하지 않는 요청입니다.')
         except erp.ApiError as error:
@@ -246,6 +279,11 @@ def handle(handler, method):
         handler._site_access_protected = False
         return False
     if authorized(handler):
+        if resolved == ROOT / 'borrowing-status.html' and method in ('GET', 'HEAD') and not borrowing_authorized(handler):
+            gate_page(handler, borrowing=True)
+            return True
+        if path == '/api/borrowing-balances' and not require_borrowing(handler):
+            return True
         if method not in ('GET', 'HEAD'):
             try:
                 erp.same_origin(handler)
@@ -258,19 +296,34 @@ def handle(handler, method):
     api = relative is not None and relative.parts and relative.parts[0] == 'api'
     hidden = relative is not None and any(part.startswith('.') for part in relative.parts)
     if method in ('GET', 'HEAD') and not api and not hidden and resolved.suffix.lower() in ('', '.html'):
-        with gate_page(handler) as page:
-            if method == 'GET':
-                handler.wfile.write(page.read())
+        gate_page(handler)
         return True
     return not require(handler, method == 'HEAD')
 
 
-def gate_page(handler):
-    raw = (Path(__file__).resolve().parent / 'facility-map-login.html').read_bytes()
+def require_borrowing(handler):
+    # Called only after the site-wide session check.
+    if borrowing_authorized(handler):
+        return True
+    erp.send(handler, 401, {'error': '차입금 현황 비밀번호를 입력해주세요.', 'code': 'borrowing_locked'}, handler.command == 'HEAD')
+    return False
+
+
+def gate_page(handler, *, borrowing=False):
+    template = Template((ROOT / 'facility-map-login.html').read_text(encoding='utf-8'))
+    raw = template.substitute(
+        heading='차입금 현황 비밀번호' if borrowing else '비밀번호를 입력해주세요',
+        description='잔액과 거래 내역을 보려면 차입금 현황 비밀번호를 입력해주세요.' if borrowing else '지식 창고를 이용하려면 비밀번호가 필요합니다.',
+        action=BORROWING_SESSION if borrowing else PREFIX + 'session',
+        inputmode='numeric' if borrowing else 'text',
+        submit='차입금 현황 열기' if borrowing else '지식 창고 들어가기',
+        duration='현재 지식 창고 로그인 동안 인증을 유지합니다.' if borrowing else '이 브라우저에서 24시간 동안 인증을 유지합니다.',
+    ).encode()
     handler.send_response(200)
     handler.send_header('Content-Type', 'text/html; charset=utf-8')
     handler.send_header('Cache-Control', 'no-store, private')
     handler.send_header('Vary', 'Cookie')
     handler.send_header('Content-Length', str(len(raw)))
     handler.end_headers()
-    return BytesIO(raw)
+    if handler.command != 'HEAD':
+        handler.wfile.write(raw)
