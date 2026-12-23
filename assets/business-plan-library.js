@@ -35,10 +35,13 @@
       const block=node('div',history?'bp-history-item':'');
       block.append(win.NewsBadge.appendToday(node('p','bp-title',item.title), item.createdAt));
       const size=item.size>=1024*1024?(item.size/1024/1024).toFixed(1)+' MB':Math.max(1,Math.round(item.size/1024))+' KB';
-      block.append(node('p','bp-meta',item.filename+' · '+size));
       const stamp=new Date(item.createdAt).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'});
       block.append(node('p','bp-meta','등록 '+stamp+' · 버전 '+item.revision));
-      if(item.note)block.append(node('p','bp-note',item.note));
+      const details=node('details','bp-details');
+      details.append(node('summary','','자료 상세'));
+      if(item.note)details.append(node('p','bp-note',item.note));
+      details.append(node('p','bp-meta',item.filename+' · '+size));
+      block.append(details);
       const actions=node('div','bp-actions'), link=node('a','ui-button','원본 다운로드');
       link.href=item.downloadUrl;link.download=item.filename;
       link.setAttribute('aria-label',branches[item.branch]+' '+item.title+' 버전 '+item.revision+' 원본 다운로드');

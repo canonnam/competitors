@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const {reviewItems,select}=require('./assets/governance-library.js');
+const {reviewItems,reviewPoints,select}=require('./assets/governance-library.js');
 test('committee reviews separate years and scopes while retaining unscoped older checks',()=>{
  const review={checks:[
   {scope:'committee',year:2025,title:'지난해'},
@@ -18,4 +18,11 @@ test('review-only candidates use latest original without resurrecting an old war
  const docs=[{...base,id:'old',revision:1,needsReview:true},{...base,id:'new',revision:2,needsReview:false},{...base,id:'other',branch:'incheon',revision:1,needsReview:true}];
  assert.deepEqual(select(docs,'anyang','committee','2026').filter(d=>d.needsReview),[]);
  assert.equal(docs.length,3);
+});
+
+test('popup bullets retain dates, decimal amounts, negation and completed actions',()=>{
+ const text='2026. 12. 3. 회의록과 원본을 대조했다. 1.5% 증액은 확정되지 않았다.\n- 원본 서명을 확인해 주세요.';
+ assert.deepEqual(reviewPoints(text),['2026. 12. 3. 회의록과 원본을 대조했음','1.5% 증액은 확정되지 않았음','원본 서명을 확인하기']);
+ assert.deepEqual(reviewPoints(''),[]);
+ assert.deepEqual(reviewPoints('일정 미정; 참석자 확인 필요'),['일정 미정','참석자 확인 필요']);
 });
