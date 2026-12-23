@@ -48,3 +48,40 @@
  .bp-dialog {padding:16px}
  .bp-form-grid {grid-template-columns:1fr}
 }
+
+.bp-column,.gl-records > .bp-year,.bp-record {display:flex;flex-direction:column;min-width:0}
+.bp-record {flex:1}
+.bp-card-actions {flex-wrap:nowrap;justify-content:flex-start;column-gap:clamp(2px,1%,8px);container-type:inline-size}
+.bp-record > .bp-card-actions {margin-top:auto;padding-top:12px}
+.bp-card-actions > .ui-button,.bp-card-actions > .bp-popup-control > button {white-space:nowrap}
+@container (max-width:370px) {
+ body.kb-navigable .bp-card-actions > .ui-button,
+ body.kb-navigable .bp-card-actions > .bp-popup-control > button {padding-inline:5px;font-size:13px}
+}
+@container (max-width:274px) {
+ body.kb-navigable .bp-card-actions > .ui-button,
+ body.kb-navigable .bp-card-actions > .bp-popup-control > button {padding-inline:2px}
+}
+.bp-document-dialog {width:min(620px,calc(100% - 32px));overflow-wrap:anywhere}
+.bp-document-dialog .bp-dialog-heading {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;margin-bottom:4px}
+.bp-document-dialog .bp-dialog-heading h2 {line-height:1.45}
+.bp-document-dialog .bp-meta {margin-top:4px}
+
+@media screen {
+ .bp-document-dialog[open] {display:flex;flex-direction:column;max-height:min(82dvh,760px);overflow:hidden}
+ .bp-document-dialog .bp-popup-body {min-height:0;overflow-y:auto;overscroll-behavior:contain}
+ .bp-document-dialog .bp-dialog-heading,.bp-document-dialog > .bp-meta {flex:none}
+}
+@media print {
+ .bp-popup-control > button,.bp-document-dialog .bp-dialog-heading button {display:none}
+ .bp-document-dialog,.bp-document-dialog[open] {display:block;position:static;width:auto;max-height:none;margin:0;padding:0;border:0;overflow:visible}
+ .bp-card-actions {display:block;container-type:normal}
+ .bp-history-control > button {display:inline}
+ .bp-history-control:has(> dialog[open]) > button,.bp-history-control > dialog:not([open]) {display:none}
+ .bp-document-dialog::backdrop {background:transparent}
+ .bp-document-dialog details::details-content {display:block;content-visibility:visible}
+}
+
+@media screen and (max-width:360px) {
+ .gl-records .bp-record > .bp-card-actions {margin-inline:-8px}
+}

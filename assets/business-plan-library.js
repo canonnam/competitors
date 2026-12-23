@@ -32,17 +32,16 @@
       if(years.includes(Number(requested)))$('bp-year').value=requested;
     }
     function fileView(item, history=false) {
-      const block=node('div',history?'bp-history-item':'');
+      const block=node('div',history?'bp-history-item':'bp-record');
       block.append(win.NewsBadge.appendToday(node('p','bp-title',item.title), item.createdAt));
       const size=item.size>=1024*1024?(item.size/1024/1024).toFixed(1)+' MB':Math.max(1,Math.round(item.size/1024))+' KB';
       const stamp=new Date(item.createdAt).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'});
       block.append(node('p','bp-meta','등록 '+stamp+' · 버전 '+item.revision));
-      const details=node('details','bp-details');
-      details.append(node('summary','','자료 상세'));
-      if(item.note)details.append(node('p','bp-note',item.note));
-      details.append(node('p','bp-meta',item.filename+' · '+size));
-      block.append(details);
-      const actions=node('div','bp-actions'), link=node('a','ui-button','원본 다운로드');
+      const info=history?block:node('details','bp-details');
+      if(!history){info.append(node('summary','','자료 상세'));block.append(info);}
+      if(item.note)info.append(node('p','bp-note',item.note));
+      info.append(node('p','bp-meta',item.filename+' · '+size));
+      const actions=node('div',history?'bp-actions':'bp-actions bp-card-actions'), link=node('a','ui-button','원본 다운');
       link.href=item.downloadUrl;link.download=item.filename;
       link.setAttribute('aria-label',branches[item.branch]+' '+item.title+' 버전 '+item.revision+' 원본 다운로드');
       actions.append(link);block.append(actions);return block;
@@ -68,12 +67,18 @@
           if(list.length)badge.dataset.status='success';top.append(badge);column.append(top);
           if(list.length) {
             column.append(fileView(list[0]));
-            if(list.length>1) {const history=node('details','bp-history');history.append(node('summary','','이전 버전 '+(list.length-1)+'건'));list.slice(1).forEach(item=>history.append(fileView(item,true)));column.append(history);}
           } else column.append(node('p','bp-note','아직 등록된 '+label+'가 없습니다.'));
           const add=node('button','ui-button',list.length?'수정본 등록':'자료 등록');add.type='button';
           add.setAttribute('aria-label',branches[branch]+' '+year+'년 '+label+' '+add.textContent);
           add.addEventListener('click',()=>openForm(branch,year,kind));
-          let actions=column.querySelector('.bp-actions');if(!actions){actions=node('div','bp-actions');column.append(actions);}actions.append(add);cols.append(column);
+          let actions=column.querySelector('.bp-card-actions');
+          if(!actions){actions=node('div','bp-actions bp-card-actions');column.append(actions);}
+          actions.append(add);
+          if(list.length>1){
+            const previous=list.slice(1).map(item=>fileView(item,true));
+            actions.append(win.LibraryPopup.history(list[0].title,branches[branch]+' · '+year+'년 · '+label,previous));
+          }
+          cols.append(column);
         }
         section.append(cols);$('bp-list').append(section);
       }

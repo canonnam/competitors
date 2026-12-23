@@ -81,11 +81,25 @@ for (const [name, kind] of Object.entries(libraries)) {
         {scope:'plan', title:'사업계획 전출금', detail:'원장 대조', status:'review', updatedAt:today}
       );
     }
-    const w = await page(t, name, ['news-badge.js', 'navigation.js', 'governance-library.js', 'business-plan-library.js'],
+    const w = await page(t, name, ['news-badge.js', 'navigation.js', 'library-popup.js', 'governance-library.js', 'business-plan-library.js'],
       {documents, reviews:[review]});
     const doc = w.document;
     assert.equal(doc.querySelector('#bp-list .bp-title .news-new-mark')?.parentNode.textContent, '원본 1 N');
     assert.equal(doc.querySelectorAll('#bp-list .bp-title .news-new-mark').length, 1);
+    const actions=doc.querySelector('#bp-list .bp-card-actions');
+    const controls=[...actions.querySelectorAll(':scope > .ui-button, :scope > .bp-popup-control > button')];
+    assert.deepEqual(controls.slice(0,2).map(b=>b.textContent),['원본 다운','수정본 등록']);
+    assert.equal(controls.at(-1).textContent,'이전 버전');
+    if(kind==='committee')assert.equal(controls[2].textContent,'대조 결과');
+    const history=actions.querySelector('.bp-history-control dialog');
+    assert.equal(history.open,false);
+    controls.at(-1).click();
+    assert.equal(history.open,true);
+    assert.deepEqual([...history.querySelectorAll('.bp-title')].map(n=>n.textContent),['원본 0']);
+    assert.equal(history.querySelector('.bp-history-item a').getAttribute('aria-label'),'인천점 원본 0 버전 1 원본 다운로드');
+    assert.equal(history.querySelectorAll('dialog, .bp-card-actions').length,0);
+    history.querySelector('.bp-dialog-heading button').click();
+    assert.equal(history.open,false);
     const marks = selector => doc.querySelectorAll(selector + ' [data-kb-updated="' + name + '"]:not([hidden])');
     assert.ok(marks('#kb-navigation').length);
     assert.equal(marks('[data-kb-feature-links]').length, 1);
@@ -98,16 +112,16 @@ for (const [name, kind] of Object.entries(libraries)) {
     }
     if (kind === 'committee') {
       const card = doc.querySelector('#gl-doc-doc1');
-      assert.equal(card.querySelector('.gl-review-dialog').open, false);
+      assert.equal(card.querySelector('.gl-review-trigger + .bp-document-dialog').open, false);
       assert.equal(card.querySelectorAll('.gl-review-item').length, 1);
       assert.equal(card.querySelector('.gl-review-item strong [data-news-day]').parentNode.textContent, '확인 1 N');
       assert.equal(card.querySelectorAll('.gl-sources a').length, 2);
       card.querySelector('.gl-review-trigger').click();
-      assert.equal(card.querySelector('.gl-review-dialog').open, true);
-      assert.equal(card.querySelector('.gl-review-dialog .gl-points li').textContent, '근거');
-      card.querySelector('.gl-review-dialog .bp-dialog-heading button').click();
-      assert.equal(card.querySelector('.gl-review-dialog').open, false);
-      assert.equal(card.querySelectorAll('.gl-review-trigger [data-news-day]').length, 1);
+      assert.equal(card.querySelector('.gl-review-trigger + .bp-document-dialog').open, true);
+      assert.equal(card.querySelector('.gl-review-trigger + .bp-document-dialog .gl-points li').textContent, '근거');
+      card.querySelector('.gl-review-trigger + .bp-document-dialog .bp-dialog-heading button').click();
+      assert.equal(card.querySelector('.gl-review-trigger + .bp-document-dialog').open, false);
+      assert.equal(card.querySelectorAll('.gl-review-status [data-news-day]').length, 1);
       assert.equal(doc.querySelectorAll('#gl-review .gl-review-trigger [data-news-day]').length, 1);
       assert.equal(doc.querySelector('#gl-review .gl-review-item strong').textContent, '확인 0');
       assert.equal(doc.querySelectorAll('#gl-review .gl-review-item [data-news-day]').length, 0);

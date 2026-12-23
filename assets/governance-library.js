@@ -51,35 +51,6 @@
    for(const point of points)list.append(node('li','',point));
    parent.append(node('h4','gl-list-label',label),list);
   }
-  let nextDialog=0;
-  function reviewPopup(trigger,title,context,content){
-   const wrapper=node('div','gl-review-control');
-   const dialog=node('dialog','bp-dialog gl-review-dialog');
-   const head=node('div','bp-dialog-heading');
-   const heading=node('h2','',title);
-   heading.id='gl-dialog-title-'+(++nextDialog);
-   dialog.setAttribute('aria-labelledby',heading.id);
-   trigger.type='button';
-   trigger.setAttribute('aria-haspopup','dialog');
-   const close=node('button','ui-button','닫기');
-   close.type='button';
-   close.addEventListener('click',()=>dialog.close());
-   head.append(heading,close);
-   dialog.append(head,node('p','bp-meta',context),content);
-   trigger.addEventListener('click',()=>{
-    dialog.showModal();
-    content.scrollTop=0;
-    close.focus({preventScroll:true});
-   });
-   dialog.addEventListener('click',e=>{
-    if(e.target!==dialog)return;
-    const r=dialog.getBoundingClientRect();
-    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
-   });
-   dialog.addEventListener('close',()=>trigger.focus({preventScroll:true}));
-   wrapper.append(trigger,dialog);
-   return wrapper;
-  }
   function checkView(check,sources){
    const item=node('div','gl-review-item');
    const state=node('span','gl-verdict',check.status==='review'?'확인 필요':'대조됨');
@@ -103,7 +74,7 @@
    const checks=unlinked.filter(c=>!onlyReview||c.status==='review');
    const related=kind==='committee'?reviewItems(review,'plan',year):[];
    if(kind==='rules'&&!reviewItems(review,kind,year).length)return;
-   const panel=node('div','gl-popup-body');
+   const panel=node('div','');
    const pending=checks.filter(c=>c.status==='review').length;
    const label=pending?'공통 확인 사항 '+pending+'건':checks.length?'공통 검토 '+checks.length+'건':'검토 기록';
    const trigger=marked('button','gl-review-trigger',label,review.sectionUpdatedAt?.[kind]);
@@ -124,11 +95,11 @@
     const stamp=new Date(date).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'});
     panel.append(node('p','bp-meta',kind==='rules'?'운영규정 검토 '+stamp:'검토 등록 '+stamp+' · 버전 '+review.revision));
    }
-   block.append(reviewPopup(trigger,label,branches[review.branch]+' · '+(year==='all'?'전체 연도':year+'년'),panel));
+   block.append(win.LibraryPopup.create(trigger,label,branches[review.branch]+' · '+(year==='all'?'전체 연도':year+'년'),panel));
    block.hidden=false;
   }
   function fileView(d,checks,sources,historical=false){
-   const block=node('div',historical?'bp-history-item':'');
+   const block=node('div',historical?'bp-history-item':'bp-record');
    const pending=checks.filter(c=>c.status==='review');
    const meta=[roles[d.role]];
    if(annualKinds.has(kind))meta.push(d.year+'년');
@@ -136,16 +107,36 @@
    block.append(marked(historical?'p':'h2','bp-title',d.title,d.createdAt),node('p','bp-meta',meta.join(' · ')));
    const size=d.size>=1024*1024?(d.size/1024/1024).toFixed(1)+' MB':Math.max(1,Math.round(d.size/1024))+' KB';
    const fileMeta=node('p','bp-meta',d.filename+' · '+size);
+   const actions=node('div',historical?'bp-actions':'bp-actions bp-card-actions');
+   actions.append(sourceLink(d,'원본 다운'));
+   if(historical){
+    if(d.needsReview){
+     const badge=node('span','ui-status','확인 필요');
+     badge.dataset.status='error';
+     block.append(badge);
+    }
+    bulletGroup(block,'문서 메모',d.note||(d.needsReview?'담당자에게 확인 사유 문의':''));
+    block.append(fileMeta,actions);
+    return block;
+   }
+   const revise=node('button','ui-button','수정본 등록');
+   revise.type='button';
+   revise.addEventListener('click',()=>openForm(d));
+   actions.append(revise);
    if(d.needsReview||checks.length){
-    const trigger=node('button','gl-review-trigger');
+    const trigger=node('button','ui-button gl-review-trigger','대조 결과');
+    trigger.id='gl-open-review-'+d.id;
+    trigger.setAttribute('aria-label',d.title+' 대조 결과');
+    const statusLine=node('label','gl-review-status');
+    statusLine.htmlFor=trigger.id;
     if(d.needsReview||pending.length){
      const currentPending=pending.some(c=>c.documentIds.includes(d.id));
      const badge=node('span','ui-status',d.needsReview||currentPending?'확인 필요':'이전 버전 확인');
      badge.dataset.status='error';
-     trigger.append(badge,node('span','',pending.length?pending[0].title+(pending.length>1?' 외 '+(pending.length-1)+'건':''):'확인 메모'));
-    }else trigger.textContent='대조 결과 '+checks.length+'건';
-    win.NewsBadge.appendToday(trigger,...checks.map(c=>c.updatedAt));
-    const content=node('div','gl-popup-body');
+     statusLine.append(badge,' ',pending.length?pending[0].title+(pending.length>1?' 외 '+(pending.length-1)+'건':''):'확인 메모');
+    }else statusLine.textContent='대조됨 '+checks.length+'건';
+    block.append(win.NewsBadge.appendToday(statusLine,...checks.map(c=>c.updatedAt)));
+    const content=node('div','');
     for(const c of pending)content.append(checkView(c,sources));
     bulletGroup(content,'문서 메모',d.note||(d.needsReview?'담당자에게 확인 사유 문의':''));
     const matched=checks.filter(c=>c.status==='matched');
@@ -157,21 +148,13 @@
     }
     for(const c of matched)results.append(checkView(c,sources));
     content.append(fileMeta);
-    block.append(reviewPopup(trigger,d.title,branches[d.branch]+' · '+meta.join(' · '),content));
+    actions.append(win.LibraryPopup.create(trigger,d.title,branches[d.branch]+' · '+meta.join(' · '),content));
    }else{
     const details=node('details','bp-details');
     details.append(node('summary','','자료 상세'));
     if(d.note)details.append(node('p','bp-note',d.note));
     details.append(fileMeta);
     block.append(details);
-   }
-   const actions=node('div','bp-actions');
-   actions.append(sourceLink(d,'원본 다운로드'));
-   if(!historical){
-    const button=node('button','ui-button','수정본 등록');
-    button.type='button';
-    button.addEventListener('click',()=>openForm(d));
-    actions.append(button);
    }
    block.append(actions);
    return block;
@@ -215,10 +198,8 @@
     card.append(fileView(d,byRecord.get(d.recordKey),sources));
     const old=documents.filter(x=>x.branch===branch&&x.kind===kind&&x.recordKey===d.recordKey&&x.revision<d.revision).sort((a,b)=>b.revision-a.revision);
     if(old.length){
-     const history=node('details','bp-history');
-     history.append(node('summary','','이전 버전 '+old.length+'건'));
-     for(const x of old)history.append(fileView(x,[],sources,true));
-     card.append(history);
+     const history=win.LibraryPopup.history(d.title,branches[d.branch]+' · '+d.year+'년',old.map(x=>fileView(x,[],sources,true)));
+     card.querySelector('.bp-card-actions').append(history);
     }
     list.append(card);
    }
