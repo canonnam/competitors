@@ -29,7 +29,9 @@ for (const row of items) {
     throw Error(row.id + ': record the actual analysis update date as YYYY-MM-DD in updatedAt');
   }
 }
-const output = JSON.stringify({schemaVersion: 1, sourceHash: crypto.createHash('sha256').update(source).digest('hex'), items}, null, 2) + '\n';
+const adjacentNotes = JSON.parse(fs.readFileSync(path.join(root, 'data/competitor_adjacent.json'), 'utf8'));
+if (!Array.isArray(adjacentNotes) || adjacentNotes.some(row => !row.id || !row.name || !row.url || !row.checked)) throw new Error('Invalid adjacent notes');
+const output = JSON.stringify({schemaVersion: 1, sourceHash: crypto.createHash('sha256').update(source).digest('hex'), items, adjacentNotes}, null, 2) + '\n';
 const destination = path.join(root, 'data/competitor_knowledge.json');
 if (process.argv.includes('--check')) {
   if (fs.readFileSync(destination, 'utf8') !== output) throw new Error('Regenerate competitor knowledge');
