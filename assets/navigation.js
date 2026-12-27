@@ -182,22 +182,24 @@
     dialog.addEventListener('click',event=>{if(event.target===dialog){const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();}});
     doc.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'&&!doc.querySelector('dialog[open], .modal.open')){event.preventDefault();openDialog();}});
 
+    const groupTitles=new Map(), shortcutStates=new Map();
     let homeTools, searchLabel, homeSearch, mobileMenu, mobileSummary, mobileNav, favoritesSection, favoriteRows, editButton, resultCount, resultTitle, empty, grid, toolbar, dashboard;
     const cards=new Map();
     if(home) {
       grid=main.querySelector('.grid');
       homeTools=el('section','kb-home-tools');homeTools.setAttribute('aria-label','기능 탐색');
-      searchLabel=el('label','kb-search-label','기능 검색');searchLabel.htmlFor='kb-home-search';
-      homeSearch=el('input','kb-search-input');homeSearch.id='kb-home-search';homeSearch.type='search';homeSearch.placeholder='급여, 손익, 네이버…';homeSearch.value=query;
+      searchLabel=el('label','kb-search-label kb-sr-only','기능 검색');searchLabel.htmlFor='kb-home-search';
+      homeSearch=el('input','kb-search-input');homeSearch.id='kb-home-search';homeSearch.type='search';homeSearch.placeholder='기능 검색';homeSearch.value=query;
       mobileMenu=el('details','kb-mobile-menu');mobileSummary=el('summary');mobileNav=el('nav','kb-mobile-categories');mobileNav.setAttribute('aria-label','모바일 업무별 기능');mobileMenu.append(mobileSummary,mobileNav);
       homeTools.append(searchLabel,homeSearch,mobileMenu);
       favoritesSection=el('section','kb-shortcut-section');favoritesSection.setAttribute('aria-label','저장한 기능');
       const favoriteHead=el('div','kb-section-head');
-      editButton=button('순서 편집','kb-text-button');editButton.setAttribute('aria-pressed','false');editButton.addEventListener('click',()=>{editing=!editing;render();});favoriteHead.append(editButton);
-      favoriteRows=el('div','kb-shortcuts');favoritesSection.append(favoriteRows,favoriteHead);
-      toolbar=el('div','kb-results-toolbar');const heading=el('h2');resultTitle=el('span');resultCount=el('span','kb-result-count');resultCount.setAttribute('role','status');heading.append(resultTitle,resultCount);
+      editButton=button('순서 편집','kb-text-button');editButton.setAttribute('aria-pressed','false');editButton.addEventListener('click',()=>{editing=!editing;render();});favoriteHead.append(el('h2','','즐겨찾기'),editButton);
+      favoriteRows=el('div','kb-shortcuts');favoritesSection.append(favoriteHead,favoriteRows);
+      toolbar=el('div','kb-results-toolbar');const heading=el('h1');resultTitle=el('span');resultCount=el('span','kb-result-count');resultCount.setAttribute('role','status');heading.append(resultTitle,resultCount);
       const views=el('div','kb-view-controls');views.setAttribute('aria-label','표시 방식');['cards','list'].forEach(view=>{const control=button(view==='cards'?'카드':'목록','kb-control');control.dataset.kbView=view;control.addEventListener('click',()=>{preferences.view(view);render();});views.append(control);});toolbar.append(heading,views);
-      grid.before(homeTools,favoritesSection,toolbar);
+      homeTools.prepend(toolbar);
+      grid.before(homeTools,favoritesSection);
       if(hasDashboard){
         dashboard=win.HomeDashboard.mount(win,el('section'),markFeatureLinks);homeTools.after(dashboard);
       }
@@ -227,6 +229,7 @@
           let value='';
           if(item.id==='claim-check')value=text('home-claim-status');
           else if(item.id==='erp-longterm-verification')value=text('home-erp-longterm-status');
+          else if(item.id==='liability-insurance')value=text('home-liability-status');
           else if(item.id==='recipient-history')value=text('home-recipient-history-status');
           else if(item.id==='payroll-insurance')value='매월 10일 갱신';
           else if(item.id==='staff-eval')value=text('home-staff-eval-badge')||'테스트 · 요양보호사';
@@ -238,10 +241,21 @@
           else if(item.id==='trend'){const meta=text('home-trend-meta');value=meta==='최근 기사 확인 중'?'':meta;}
           else if(item.id==='support-resources'){const meta=text('home-support-resources-meta');value=meta==='최근 수집 확인 중'?'':meta;}
           summary.textContent=value;summary.title=value;summary.hidden=!value;
-          summary.classList.toggle('is-warning',/필요|실패|지연|불가/.test(value));
+          summary.classList.toggle('is-warning',/필요|실패|지연|불가|불러오지 못/.test(value));
+          const mirror=shortcutStates.get(item.id);
+          if(mirror)syncShortcut(summary,mirror);
         }
         if(typeof win.MutationObserver==='function')new win.MutationObserver(summarize).observe(live,{subtree:true,childList:true,characterData:true});
         summarize();
+      });
+      // Keep the original, live articles in keyboard order within each group.
+      categories.forEach(group=>{
+        const heading=el('h3','kb-group-title',group.title);
+        groupTitles.set(group.id,heading);
+        grid.append(heading);
+        cards.forEach((card,id)=>{
+          if(features.find(item=>item.id===id).category===group.id)grid.append(card);
+        });
       });
       homeSearch.addEventListener('input',()=>{query=homeSearch.value;if(category==='dashboard')category='all';updateHomeURL();render();});
     }
@@ -284,17 +298,44 @@
       if(overview){empty.hidden=true;return;}
       const saved=preferences.get();const matches=matchFeatures(query,category,saved.favorites);const matching=new Set(matches.map(item=>item.id));
       cards.forEach((card,id)=>{card.hidden=!matching.has(id);const pin=card.querySelector('[data-kb-pin]');const item=features.find(item=>item.id===id);const active=saved.favorites.includes(id);pin.setAttribute('aria-pressed',String(active));pin.setAttribute('aria-label',item.title+' 즐겨찾기 '+(active?'해제':'추가'));});
+      groupTitles.forEach((heading,id)=>{
+        const group=matches.filter(item=>item.category===id);
+        heading.hidden=category!=='all'||!group.length;
+      });
       grid.classList.toggle('kb-list-view',saved.view==='list');
       resultTitle.textContent=category==='all'?'전체 기능':category==='favorites'?'즐겨찾기':categories.find(group=>group.id===category).title;
       resultCount.textContent=matches.length+'개';empty.hidden=matches.length>0;
       doc.querySelectorAll('[data-kb-view]').forEach(control=>control.setAttribute('aria-pressed',String(control.dataset.kbView===saved.view)));
     }
+    function syncShortcut(source,target){
+      target.textContent=source.textContent;
+      target.title=source.textContent;
+      target.hidden=source.hidden;
+      target.classList.toggle('is-warning',source.classList.contains('is-warning'));
+    }
     function renderShortcuts() {
       if(!home)return;
-      const saved=preferences.get();favoriteRows.replaceChildren();
+      const saved=preferences.get();favoriteRows.replaceChildren();shortcutStates.clear();
       favoritesSection.hidden=!saved.favorites.length;
       editButton.hidden=saved.favorites.length<2;editButton.textContent=editing?'편집 완료':'순서 편집';editButton.setAttribute('aria-pressed',String(editing));
-      saved.favorites.forEach((id,index)=>{const item=features.find(item=>item.id===id);const row=el('div','kb-shortcut');const shortcut=link(item,'');shortcut.append(' ',newMark(id));row.append(shortcut);if(editing){[-1,1].forEach(delta=>{const control=button(delta<0?'←':'→','kb-reorder');control.disabled=delta<0?index===0:index===saved.favorites.length-1;control.setAttribute('aria-label',item.title+(delta<0?' 앞으로 이동':' 뒤로 이동'));control.addEventListener('click',()=>{preferences.move(id,delta);render();editButton.focus();status.textContent=item.title+' 순서를 변경했습니다.';});row.append(control);});}favoriteRows.append(row);});
+      saved.favorites.forEach((id,index)=>{const item=features.find(item=>item.id===id);const row=el('div','kb-shortcut');const shortcut=link(item,'kb-shortcut-link');
+        const glyph=el('span','kb-shortcut-icon');
+        glyph.append(icon(['budget-library','business-plan-library','infection-guidelines','operating-committee','operating-regulations','safety-plan-library','liability-insurance','payroll-insurance','severance'].includes(id)?id:item.category));
+        const top=el('span','kb-shortcut-top');
+        const arrow=el('span','','↗');arrow.setAttribute('aria-hidden','true');
+        top.append(glyph,arrow);
+        const label=el('span','kb-shortcut-title',item.title);
+        label.append(newMark(id));
+        shortcut.replaceChildren(top,label);
+        const source=cards.get(id)?.querySelector('.kb-card-summary');
+        if(source){
+          const target=el('span','kb-card-summary');
+          shortcutStates.set(id,target);
+          syncShortcut(source,target);
+          shortcut.append(target);
+        }
+        row.append(shortcut);
+        if(editing){[-1,1].forEach(delta=>{const control=button(delta<0?'←':'→','kb-reorder');control.disabled=delta<0?index===0:index===saved.favorites.length-1;control.setAttribute('aria-label',item.title+(delta<0?' 앞으로 이동':' 뒤로 이동'));control.addEventListener('click',()=>{preferences.move(id,delta);render();editButton.focus();status.textContent=item.title+' 순서를 변경했습니다.';});row.append(control);});}favoriteRows.append(row);});
     }
     function render(){renderNav();renderCards();renderShortcuts();if(dialog.open)renderDialog();syncNewsMarkers();}
     win.addEventListener('storage',event=>{if(event.key===key||event.key===null){preferences.reload();render();}});

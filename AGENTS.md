@@ -2,6 +2,8 @@
 
 ## UI / UX work
 
+Codex and Grok share the same [UI contract](docs/UI_UX_GUIDELINES.md). [GROK.md](GROK.md) links to this file and the same contract. Check the current worktree and [recent history](docs/CHANGELOG.md) before editing to preserve concurrent work.
+
 - Before changing any visible interface, read [docs/UI_UX_GUIDELINES.md](docs/UI_UX_GUIDELINES.md).
 - Treat that document and `assets/ui-foundation.css` as the shared UI contract. Reuse existing components and tokens before adding page-specific styles.
 - Follow the user's current request when it deliberately changes a documented decision; update the rule and shared component together. Do not ask for an extra approval just because a rule needs updating.

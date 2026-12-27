@@ -15,6 +15,7 @@ import urllib.request
 
 import liability_insurance as li
 import app
+import facility_access
 
 AT = datetime(2026, 10, 2, 10, tzinfo=li.erp.KST)
 
@@ -122,19 +123,27 @@ class LiabilityTests(unittest.TestCase):
         self.addCleanup(server.server_close);self.addCleanup(server.shutdown)
         origin=f'http://127.0.0.1:{server.server_port}'
         cert={'name':'test.pdf','type':'application/pdf','data':base64.b64encode(b'%PDF-1.7\ntest').decode()}
+        env=patch.dict(os.environ,{facility_access.HASH_ENV:facility_access.make_password_hash('insurance-fixture')})
+        env.start()
+        self.addCleanup(env.stop)
+        client=urllib.request.build_opener()
+        client.addheaders.append(('Cookie',facility_access.COOKIE+'='+facility_access.issue_cookie()))
+        with self.assertRaises(urllib.error.HTTPError) as exc:
+            urllib.request.urlopen(origin+li.PREFIX+'/2/certificate')
+        self.assertEqual(exc.exception.code,401)
         def post(path, data, source=origin):
-            return urllib.request.urlopen(urllib.request.Request(origin+path,data=json.dumps(data).encode(),headers={'Origin':source,'Content-Type':'application/json'}))
+            return client.open(urllib.request.Request(origin+path,data=json.dumps(data).encode(),headers={'Origin':source,'Content-Type':'application/json'}))
         with post(li.PREFIX+'/2',self.body(certificate=cert)) as response:
             self.assertEqual(json.load(response)['branches'][0]['version'],1)
-        with urllib.request.urlopen(origin+li.PREFIX+'/2/certificate') as response:
+        with client.open(origin+li.PREFIX+'/2/certificate') as response:
             self.assertEqual(response.read(),b'%PDF-1.7\ntest');self.assertIn('attachment',response.headers['Content-Disposition'])
-        with urllib.request.urlopen(urllib.request.Request(origin+li.PREFIX+'/2/certificate',method='HEAD')) as response:
+        with client.open(urllib.request.Request(origin+li.PREFIX+'/2/certificate',method='HEAD')) as response:
             self.assertEqual(response.read(),b'');self.assertEqual(response.headers['Content-Length'],'13')
         with self.assertRaises(urllib.error.HTTPError) as exc:post(li.PREFIX+'/2',self.body(version=1),'https://unrelated.example')
         self.assertEqual(exc.exception.code,403)
         with self.assertRaises(urllib.error.HTTPError) as exc:post(li.PREFIX+'/1',self.body())
         self.assertEqual(exc.exception.code,404)
-        with self.assertRaises(urllib.error.HTTPError) as exc:urllib.request.urlopen(origin+li.PREFIX+'/3/certificate')
+        with self.assertRaises(urllib.error.HTTPError) as exc:client.open(origin+li.PREFIX+'/3/certificate')
         self.assertEqual(exc.exception.code,404)
 
 
