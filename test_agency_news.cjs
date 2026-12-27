@@ -1,5 +1,12 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
+test('review is separate from recommendations and alerts even after interest',()=>{
+  const item={kind:'support',application_status:{active:true},preference:'interested',screening:'자격 확인 필요',screened_out:true};
+  assert.deepEqual(filterItems([item]),[]);
+  assert.deepEqual(filterItems([item],{preference:'review'}),[item]);
+  assert.equal(isRecommended(item),false);
+});
+
 const fs=require('node:fs');
 const {status,safeUrl,unreadSupport,filterItems,isRecommended}=require('./assets/agency-news.js');
 

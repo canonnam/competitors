@@ -18,14 +18,15 @@
     return (data.support?.items || []).filter(item=>item.active && item.preference!=='not_interested' && !item.preference_excluded && !readIds.has(item.id));
   }
   function isRecommended(item) {
-    return item.application_status.active && item.preference!=='not_interested' && !item.preference_excluded && !item.recommendation_pending;
+    return item.application_status.active && item.preference!=='not_interested' && !item.preference_excluded && !item.screened_out&&!item.recommendation_pending;
   }
   function filterItems(items, {source='', query='', onlyUnread=false, activeOnly=true, preference='recommended', readIds=new Set()}={}) {
     query=query.trim().toLocaleLowerCase();
     return items.filter(item=>{
       const support=item.kind==='support';
       return (!source || item.source_id===source || (source==='public-news'&&!support) || (source==='support-all'&&support))
-        && (preference==='all' || (preference==='recommended' ? (!support||(item.preference!=='not_interested'&&!item.preference_excluded&&!item.recommendation_pending))
+        && (preference==='all' || (preference==='recommended' ? (!support||(item.preference!=='not_interested'&&!item.preference_excluded&&!item.screened_out&&!item.recommendation_pending))
+          : preference==='review' ? (support&&item.screening==='자격 확인 필요'&&item.preference!=='not_interested'&&!item.preference_excluded)
           : preference==='excluded' ? (support&&item.preference==='neutral'&&item.preference_excluded) : (support&&item.preference===preference)))
         && (!onlyUnread || (support&&isRecommended(item)&&!readIds.has(item.id)))
         && (!activeOnly || !support || item.application_status.active)
@@ -131,7 +132,7 @@
       if(item.pinned)meta.append(make('span','agency-pin','게시판 공지'));
       if(item.kind==='support') {
         article.classList.add('support-item');
-        meta.append(make('span','support-match',item.recommendation));
+        meta.append(make('span','support-match',item.withdrawn ? item.recommendation : item.screening || item.recommendation));
         if(item.research_focus?.label)meta.append(make('span','support-research-match',item.research_focus.label));
         if(item.preference_excluded&&item.preference==='neutral')meta.append(make('span','ui-status','관심 기준 제외'));
         if(isRecommended(item)&&!readIds.has(item.id))meta.append(make('span','support-new','새 공고'));
@@ -285,7 +286,7 @@
   });
   document.addEventListener('keydown',event=>{if(event.key==='Escape')hideInfoTooltip();});
   window.addEventListener('scroll',hideInfoTooltip,{capture:true,passive:true});window.addEventListener('resize',hideInfoTooltip);
-  ['agency-filter','agency-search','support-active-only','support-preference-filter'].forEach(id=>$(id)?.addEventListener(id==='agency-search'?'input':'change',()=>{visible=30;onlyUnread=false;if(id==='agency-filter')$('support-preference-filter').value='recommended';if(id==='support-preference-filter'&&['interested','not_interested','excluded'].includes($(id).value))$('agency-filter').value='support-all';drawList();}));
+  ['agency-filter','agency-search','support-active-only','support-preference-filter'].forEach(id=>$(id)?.addEventListener(id==='agency-search'?'input':'change',()=>{visible=30;onlyUnread=false;if(id==='agency-filter')$('support-preference-filter').value='recommended';if(id==='support-preference-filter'&&['interested','not_interested','excluded','review'].includes($(id).value))$('agency-filter').value='support-all';drawList();}));
   $('support-show-new')?.addEventListener('click',()=>{onlyUnread=true;visible=30;$('agency-filter').value='support-all';$('support-preference-filter').value='recommended';$('agency-search').value='';drawList();showSupportList();});
   $('support-show-all')?.addEventListener('click',()=>{onlyUnread=false;visible=30;$('agency-filter').value='support-all';$('support-preference-filter').value='all';$('agency-search').value='';drawList();showSupportList();});
   $('support-mark-read')?.addEventListener('click',()=>{

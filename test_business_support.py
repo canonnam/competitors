@@ -184,11 +184,27 @@ class SupportTests(unittest.TestCase):
         self.assertEqual(biz.period_status('예산 소진시까지',NOW.date())['label'],'접수 여부 확인')
         self.assertIsNone(self.assess(detail(period='2026.01.01 ~ 2026.01.31')))
 
+    def test_recommendation_routes(self):
+        for title, target, route in [
+            ('요양시설 장비 보강', '노인요양시설', '콤파스원'),
+            ('경영컨설팅 지원', '전국 기업', '콤파스원'),
+            ('경영지원', '매출액 5억원 이상 기업', '자격 확인 필요'),
+            ('시니어 AI 연구개발', '중소기업확인서 보유기업', '자격 확인 필요'),
+            ('[서울] 고령친화 AI 연구개발', '서울 소재 대학', '서강대 시니어케어 AX센터'),
+            ('에이지테크 공동연구', '대학 및 기업', '서강대 시니어케어 AX센터'),
+            ('일반 인공지능 연구개발', '전국 대학', '관련 분야 아님'),
+        ]:
+            with self.subTest(title=title):
+                data = detail(title, target, '지원금')
+                match = self.assess(data)
+                self.assertIsNotNone(match)
+                self.assertEqual(biz.screening({**data, **match}, self.profile), route)
+
     def test_collect_follows_full_known_page_and_deduplicates_after_restart(self):
         with tempfile.TemporaryDirectory() as temp:
             path=Path(temp)/'agency.db';news.init_db(path)
             def fetch(url):
-                return listing([2,1]) if 'View.do' in url else detail_html(detail())
+                return listing([2,1]) if 'View.do' in url else detail_html(detail('SaaS 개발 지원', '전국 기업'))
             self.assertEqual(news.sync(path,NOW,fetch,[SOURCE])[0]['last_added'],2)
             news.init_db(path)
             self.assertEqual(news.sync(path,NOW+timedelta(days=1),fetch,[SOURCE])[0]['last_added'],0)
@@ -252,7 +268,7 @@ class SupportTests(unittest.TestCase):
             old=detail('위치정보 컨설팅','전국 위치정보 사업자')
             def fetch(url):
                 if 'View.do' in url:return listing([2,1])
-                return detail_html(old if url.endswith('_1') else detail('장기요양 AX 실증','전국 중소기업'))
+                return detail_html(old if url.endswith('_1') else detail('장기요양 AX 실증','전국 장기요양기관'))
             original=biz.assess
             def old_assess(item,data,today):
                 return original(item,detail(),today) if item['id'].endswith('_1') else None

@@ -19,7 +19,7 @@ DETAIL_PATH = '/sii/siia/selectSIIA200Detail.do'
 ORIGIN = 'https://www.bizinfo.go.kr'
 BOOTSTRAP_PAGES = 10
 MAX_PAGES = 100
-POLICY_REVISION = '2026-09-30-iris-agetech'
+POLICY_REVISION = '2026-12-27-applicant-fit'
 
 
 def list_url(page=1):
@@ -225,6 +225,68 @@ def geography_allowed(item, title, target, profile):
     return True
 
 
+def research_applicants(body):
+    # IRIS also lists universities as operators and contacts.
+    applicants = re.findall(r'(?:신청\s*(?:대상|자격|기관)|지원\s*대상|(?:주관|공동)\s*(?:연구개발|연구)?기관)\s*[:：]\s*([^.\n;]{1,200})', body)
+    return ' 및 '.join(applicants)
+
+
+def center_scope(item, target, text, profile):
+    if not any('서강대' in p['name'] for p in profile.get('research_partners', [])):
+        return False
+    if not matches(text, SENIOR + AGE_TECH + ('요양시설', '노인복지', '실버케어')):
+        return False
+    if not matches(text, RESEARCH + AI + AX + AGE_TECH + ('실증', '연구지원')):
+        return False
+    if not matches(target, ('대학', '산학협력단')) or matches(target, ('대학생', '대학원생', '대학제외', '전문대학', '지방대학')):
+        return False
+    campus = {**profile, 'regions': ['서울'], 'cities': ['서울시', '서울특별시']}
+    return geography_allowed(item, item['title'], target, campus)
+
+
+def screening(item, profile=PROFILE):
+    title, target, benefit = (item.get(k, '') for k in ('title', 'target', 'benefit'))
+    if item.get('source_id') == 'iris':
+        target = research_applicants(benefit)
+    text = ' '.join((title, target, benefit))
+    focus = title + ' ' + target
+    if matches(focus, ('아동', '청소년', '농업', '수산업', '우주', '반도체', '방산', '식품제조', '관광업', '제조업전용',
+                       '시니어인턴', '시니어연구자', '아동돌봄', '청년창업', '교육생모집', '구직자모집')):
+        return '관련 분야 아님'
+    center = center_scope(item, target, text, profile)
+    care = matches(text, SENIOR + AGE_TECH + ('요양시설', '요양기관', '실버케어'))
+    company = matches(focus, GENERAL + STARTUP + ('SaaS', '소프트웨어', '여성기업', '벤처기업', '사업화지원'))
+    if item.get('source_id') == 'iris' and not care:
+        return '관련 분야 아님'
+    if not (care or company):
+        return '관련 분야 아님'
+    if item.get('body_status') == 'attachment_only' or not target:
+        return '자격 확인 필요'
+    # Only simple, known applicant classes pass automatically. Additional
+    # restrictions (certification, turnover, age, consortium etc.) need review.
+    target = re.sub(r'(?:주관|공동)\s*(?:연구개발|연구)?기관\s*[:：]', '', target)
+    applicant = normalized(target)
+    applicant = re.sub(r'^(?:전국|국내|대한민국|경기도?|인천(?:광역시|시)?|성남시?|안양시?|서울(?:특별시|시)?)?(?:소재|관내)?', '', applicant)
+    if matches(focus, ('컨소시엄필수', '의무참여', '지정과제', '예비창업', '전용', '확인서', '매출액', '한정')):
+        return '자격 확인 필요'
+    if center and re.fullmatch(r'(?:기업|중소기업|대학(?:교)?|산학협력단|연구기관|및|또는|과|등)+', applicant):
+        return '서강대 시니어케어 AX센터'
+    if not geography_allowed(item, title, target, profile):
+        return '자격 확인 필요'
+    known = {'기업', '법인기업', '영리기업', '사업주', '사업장', '요양원', '노인요양시설', '장기요양기관',
+             '노인요양기관', '요양시설', '연구개발기업', '소프트웨어기업', 'saas기업', '모든기업', '업종무관기업'}
+    for label, key in [('벤처기업', 'venture'), ('여성기업', 'women_enterprise'), ('중소기업', 'sme')]:
+        if profile['certifications'].get(key) is True:
+            known.add(label)
+    if matches(title, ('창업기업', '초기창업', '스타트업')) and profile['certifications'].get('startup') is not True:
+        return '자격 확인 필요'
+    if applicant in known and not matches(title, ('청년', '수출기업', '소상공인', '재창업', '사회적기업', '인증기업',
+                                                  '제조', '컨소시엄', '선정기업', '특화산업', '전용', '업력')):
+        if all(label not in normalized(title) or label in known for label in ('여성기업', '벤처기업', '중소기업')):
+            return '콤파스원'
+    return '자격 확인 필요'
+
+
 def assess(item, detail, today, profile=PROFILE):
     title, target, body = detail['title'], detail['target'], detail['overview']
     text = title + ' ' + body
@@ -232,7 +294,7 @@ def assess(item, detail, today, profile=PROFILE):
     status = period_status(detail['application_period'], today)
     if not status['active']:
         return None
-    if not geography_allowed(item, title, target, profile):
+    if not geography_allowed(item, title, target, profile) and not center_scope({**item, 'title': title}, target, text, profile):
         return None
     if matches(text, LOCATION):
         return None
@@ -258,7 +320,7 @@ def assess(item, detail, today, profile=PROFILE):
     # Read the actual support content as well: some R&D calls only name their topic in the benefit.
     research_text = focus + ' ' + detail['benefit']
     priority = research_focus(detail, profile)
-    if matches(focus, CARE):
+    if matches(focus, CARE + ('요양시설', '요양기관', '노인요양시설', '실버케어')):
         topics.append('시니어·사회복지·장기요양'); reasons.append('더비다 요양원 운영 경험과 시니어·사회복지·장기요양 현장에 연결되는 사업입니다.')
     if matches(focus, AX) or (matches(research_text, AI) and matches(research_text, CARE + RESEARCH)):
         topics.append('AI·AX 전환'); reasons.append('장기요양 업무의 AI 활용과 SaaS 플랫폼 고도화에 적용할 수 있는지 검토할 사업입니다.')
@@ -404,6 +466,11 @@ def apply_preferences(items, preferences):
                                         for rule in matching))
             action = '기본 추천과 새 공고 알림에서 제외했습니다. 전체 목록에서 관심있음으로 선택하면 다시 추천합니다.' if excluded_by else '추천 순위를 낮췄습니다.'
             explanation.append('관심없음 이유 반영 · ' + ', '.join(criteria) + ' 조건 때문에 ' + action)
+        route = screening(item)
+        if route == '서강대 시니어케어 AX센터':
+            item['reasons'] = ['시니어케어 관련 대학 주관·공동연구 후보입니다. 서강대학교 산학협력단의 신청 절차를 확인하세요.']
+        item['screening'] = route
+        item['screened_out'] = route in ('자격 확인 필요', '관련 분야 아님')
         priority = research_focus(item)
         item.update(preference=preference, preference_score=adjustment+reason_adjustment,
                     reason_preference_score=reason_adjustment,
@@ -419,7 +486,7 @@ def apply_preferences(items, preferences):
 
 
 def is_recommended(item):
-    return bool(item['application_status']['active'] and not item.get('withdrawn')
+    return bool(item['application_status']['active'] and not item.get('withdrawn') and not item.get('screened_out')
                 and item.get('preference') != 'not_interested' and not item.get('preference_excluded'))
 
 

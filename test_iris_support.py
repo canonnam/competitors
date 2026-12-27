@@ -129,6 +129,17 @@ class IrisSupportTests(unittest.TestCase):
         self.assertTrue(iris_support.period_status({**rows[0], **result}, NOW)['active'])
         self.assertFalse(iris_support.period_status({**rows[0], **result}, NOW.replace(hour=15))['active'])
 
+    def test_center_requires_explicit_applicant_in_seoul(self):
+        row = {'title': '[서울] 시니어 AI 연구개발', 'source_id': 'iris', 'department': '서울특별시'}
+        detail = {'title': row['title'], 'application_period': '2026-09-01 ~ 2026-09-30',
+                  'overview': '주관기관: 서울 소재 대학. 공동연구기관: 기업.'}
+        match = iris_support.assess(row, detail, NOW)
+        self.assertIsNotNone(match)
+        self.assertEqual(business_support.screening({**row, **match}), '서강대 시니어케어 AX센터')
+        detail['overview'] = '문의처: 서울 소재 대학.'
+        self.assertIsNone(iris_support.assess(row, detail, NOW))
+        self.assertEqual(business_support.screening({**row, 'benefit': '첨부 참조'}), '자격 확인 필요')
+
     def test_collector_persists_iris_and_accepts_interest_choice(self):
         items, seen = iris_support.collect(
             SOURCE, {}, NOW, list_fetcher=lambda _: page(), detail_fetcher=lambda _: DETAIL)
@@ -140,7 +151,7 @@ class IrisSupportTests(unittest.TestCase):
             with patch.object(iris_support, 'collect', return_value=(items, seen)):
                 result = news.sync(path, NOW, sources=[SOURCE])
             self.assertEqual(result[0]['last_added'], 1)
-            self.assertIn('iris:023937', news.report(path, NOW)['article_ids'])
+            self.assertNotIn('iris:023937', news.report(path, NOW)['article_ids'])
             business_support.save_preference(path, 'iris:023937', 'interested', NOW, reason='')
             saved = next(item for item in news.report(path, NOW)['items'] if item['id'] == 'iris:023937')
             self.assertEqual(saved['preference'], 'interested')

@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 import app
+import facility_access as access
 import agency_news as news
 import business_support as biz
 from test_business_support import NOW, SOURCE, detail, detail_html, listing
@@ -20,7 +21,7 @@ class SupportPreferenceTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.path = Path(self.temp.name) / 'agency.db'
         news.init_db(self.path)
-        news.sync(self.path, NOW, lambda url: listing([1, 2, 3]) if 'View.do' in url else detail_html(detail()), [SOURCE])
+        news.sync(self.path, NOW, lambda url: listing([1, 2, 3]) if 'View.do' in url else detail_html(detail('SaaS 개발 지원', '전국 기업')), [SOURCE])
         with news.connect(self.path) as db:
             for row in db.execute('SELECT * FROM articles').fetchall():
                 item = json.loads(row['payload'])
@@ -70,7 +71,7 @@ class SupportPreferenceTests(unittest.TestCase):
         self.choose('interested')
         news.init_db(self.path)
         self.assertEqual(self.supports(), selected)
-        news.sync(self.path, NOW, lambda url: listing([1, 2, 3]) if 'View.do' in url else detail_html(detail()), [SOURCE])
+        news.sync(self.path, NOW, lambda url: listing([1, 2, 3]) if 'View.do' in url else detail_html(detail('SaaS 개발 지원', '전국 기업')), [SOURCE])
         self.assertEqual(self.supports(), selected)
         self.choose('not_interested')
         self.assertEqual(self.supports()[1]['preference_score'], -12)
@@ -140,7 +141,7 @@ class SupportPreferenceTests(unittest.TestCase):
         news.init_db(self.path)
         self.choose('not_interested')  # a cached old client must not erase a reason
         self.assertEqual(self.supports(), before)
-        news.sync(self.path, NOW, lambda url: listing([1, 2, 3]) if 'View.do' in url else detail_html(detail()), [SOURCE])
+        news.sync(self.path, NOW, lambda url: listing([1, 2, 3]) if 'View.do' in url else detail_html(detail('SaaS 개발 지원', '전국 기업')), [SOURCE])
         self.assertEqual(self.supports(), before)
         self.choose('interested', reason='')
         self.assertEqual(self.supports()[0]['preference_feedback']['reason'], '')
@@ -165,7 +166,7 @@ class SupportPreferenceTests(unittest.TestCase):
                  for i, reason in enumerate(['시니어 케어와 관련된 사업만 원합니다.', 'AI 과제만 원합니다.',
                                             '연구과제만 원합니다.', '실증 과제만 원합니다.'])}
         for item in items:
-            item.update(title='일반 기업 행사', target='국내 기업', benefit='행사 참가비')
+            item.update(title='기업 경영지원 행사', target='국내 기업', benefit='행사 참가비')
         biz.apply_preferences(items, prefs)
         self.assertTrue(all(i['reason_preference_score']==-60 and i['preference_excluded'] for i in items))
         prefs[items[0]['id']] = {'preference': 'interested', 'topics': '["돌봄"]', 'reason': ''}
@@ -190,12 +191,13 @@ class SupportPreferenceTests(unittest.TestCase):
         self.assertEqual(news.report(self.path, NOW, summary=True)['support'], self.report()['support'])
         self.choose('interested', 'bizinfo:PBLN_4', reason='')
         selected = next(i for i in self.supports() if i['id']=='bizinfo:PBLN_4')
-        self.assertTrue(selected['recommended'])
+        self.assertFalse(selected['recommended'])
+        self.assertEqual(selected['screening'], '관련 분야 아님')
         self.assertEqual(selected['reason_preference_score'], 0)
         self.choose('neutral', 'bizinfo:PBLN_4', reason='')
         self.assertNotIn('bizinfo:PBLN_4', self.report()['article_ids'])
         self.choose('not_interested', reason='이번에는 일정이 맞지 않습니다.')
-        self.assertIn('bizinfo:PBLN_4', self.report()['article_ids'])
+        self.assertNotIn('bizinfo:PBLN_4', self.report()['article_ids'])
         self.assertFalse(any(i['preference_excluded'] for i in self.supports()))
         self.assertEqual(self.report()['support']['total'], 4)
 
@@ -218,18 +220,22 @@ class SupportPreferenceTests(unittest.TestCase):
         self.assertTrue(all(i['recommended'] and not i['preference_excluded'] for i in items))
 
     def test_api_validates_inputs_origin_and_storage_failures_without_webhooks(self):
+        env = patch.dict('os.environ', {access.HASH_ENV: access.make_password_hash('local-support-test')})
+        env.start()
+        self.addCleanup(env.stop)
+        cookie = access.COOKIE + '=' + access.issue_cookie()
         server = app.ThreadingHTTPServer(('127.0.0.1', 0), app.App)
         worker = threading.Thread(target=server.serve_forever, daemon=True);worker.start()
         def request(body, headers=None, raw=None):
             conn = http.client.HTTPConnection('127.0.0.1', server.server_port, timeout=5)
             conn.request('POST', '/api/agency-news/support-preference', json.dumps(body) if raw is None else raw,
-                         {'Content-Type': 'application/json', **(headers or {})})
+                         {'Content-Type': 'application/json', 'Cookie': cookie, 'Origin': f'http://127.0.0.1:{server.server_port}', **(headers or {})})
             response = conn.getresponse();payload = json.loads(response.read());conn.close()
-            self.assertEqual(response.headers['Cache-Control'], 'no-store')
+            self.assertIn('no-store', response.headers['Cache-Control'].split(', '))
             return response.status, payload
         body = {'article_id': 'bizinfo:PBLN_1', 'preference': 'interested'}
         try:
-            with patch.object(news, 'db_path', return_value=self.path), patch.object(app, 'post_json') as webhook:
+            with patch.object(app.support_applications, 'ensure_case'), patch.object(news, 'db_path', return_value=self.path), patch.object(app, 'post_json') as webhook:
                 self.assertEqual(request(body), (200, body))
                 self.assertEqual(self.supports()[0]['preference'], 'interested')
                 for invalid in [[], None, {}, {**body, 'preference': []}, {**body, 'preference': 'yes'}, {**body, 'article_id': '../news'}]:

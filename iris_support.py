@@ -15,7 +15,7 @@ LIST_URL = 'https://www.iris.go.kr/contents/retrieveBsnsAncmBtinSituList.do'
 DETAIL_URL = 'https://www.iris.go.kr/contents/retrieveBsnsAncmView.do'
 MAX_PAGES = 100
 BOOTSTRAP_PAGES = 10
-POLICY_REVISION = '2026-09-30-iris-agetech'
+POLICY_REVISION = '2026-12-27-applicant-fit'
 # The title is the project's scope. A broad AX call can include an energy RFP
 # without making the entire call an energy-only announcement.
 OUT_OF_SCOPE_TITLES = (
@@ -142,7 +142,7 @@ def assess(row, detail, now):
     # structured applicant/benefit field, so do not infer eligibility from it.
     age_tech_hint = '에이지테크' if matches(detail['overview'][:3000], business_support.AGE_TECH) else ''
     candidate = business_support.assess(
-        row, {'title': title, 'target': age_tech_hint, 'benefit': '',
+        row, {'title': title, 'target': business_support.research_applicants(detail['overview'][:600]) or age_tech_hint, 'benefit': '',
               'overview': detail['overview'][:3000],
               'application_period': detail['application_period']}, now.date())
     if candidate is None:
