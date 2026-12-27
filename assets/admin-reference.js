@@ -3,6 +3,24 @@
   const el = id => document.getElementById('ref-' + id);
   const search = el('search'), filter = el('filter'), groups = el('groups');
   const dialog = el('dialog'), body = el('body');
+  const branch = el('branch');
+  const libraries = {
+    rules: ['운영규정','operating-regulations'],
+    safety: ['안전관리계획서','safety-plan-library'],
+    infection: ['감염병 지침','infection-guidelines'],
+    committee: ['운영위원회 회의록','operating-committee'],
+    budget: ['예산서·예산안','budget-library'],
+    plan: ['사업계획서','business-plan-library'],
+    evaluation: ['사업평가서','business-plan-library']
+  };
+  const requested = new URLSearchParams(location.search).get('branch');
+  if (['anyang','incheon'].includes(requested)) branch.value = requested;
+  branch.addEventListener('change', () => {
+    const url = new URL(location.href);
+    url.searchParams.set('branch',branch.value);
+    history.replaceState(null,'',url);
+  });
+  let pending;
   const clean = value => value.toLowerCase().replace(/[\s·ㆍ]/g, '');
   const manual = 'https://www.carefor.co.kr/ct_att/contents_article/0/202412/45437/tQpnCkiztp.pdf#page=';
   const welfare = 'https://bokji.gangnam.go.kr/file/2/get/b083ebf7-e5fe-40ca-966d-62493ad2b989/download.do#page=';
@@ -31,6 +49,95 @@
   function addField(list, label, text) {
     list.append(node('dt', label), node('dd', text));
   }
+  function originals(kinds) {
+    const panel = node('section','','ref-originals');
+    panel.setAttribute('aria-label','지점 등록 자료');
+    const controls = node('div','','ref-file-controls');
+    const site = branch.cloneNode(true);
+    site.removeAttribute('id');
+    site.setAttribute('aria-label','등록 자료 지점');
+    site.value = branch.value;
+    const kind = node('select');
+    kind.setAttribute('aria-label','등록 자료 종류');
+    for (const id of kinds) kind.append(new Option(libraries[id][0],id));
+    const year = node('select');
+    year.setAttribute('aria-label','자료 연도');
+    const status = node('div','','ref-files');
+    status.setAttribute('aria-live','polite');
+    const source = link('자료함','/');
+    controls.append(site, kinds.length>1 ? kind : node('b',libraries[kind.value][0]),year);
+    panel.append(controls,status,source);
+    body.append(panel);
+    const refresh = async () => {
+      pending?.abort();
+      const request = pending = new AbortController();
+      const selected = site.value, type = kind.value, label = site.selectedOptions[0].textContent;
+      const [title,page] = libraries[type];
+      year.hidden = true;
+      year.replaceChildren(new Option('전체 연도',''));
+      year.onchange = null;
+      status.replaceChildren(node('p','등록 자료 조회 중…'));
+      source.textContent = label+' '+title+' 자료함 ↗';
+      const sourceUrl = '/'+page+'.html?branch='+selected;
+      source.href = sourceUrl;
+      try {
+        const query = new URLSearchParams({branch:selected,kind:type});
+        const response = await fetch('/api/governance-library/reference?'+query,{
+          credentials:'same-origin',cache:'no-store',signal:request.signal
+        });
+        if (!response.ok) throw Error('reference');
+        const result = await response.json();
+        if (request.signal.aborted) return;
+        const docs = result.documents;
+        const prefix = page==='business-plan-library' ? '/api/business-plan-library/files/' : '/api/governance-library/files/';
+        if (result.branch!==selected || result.kind!==type || !Array.isArray(docs) ||
+            !docs.every(d=>d.branch===selected && d.kind===type && /^[a-f0-9]{32}$/.test(d.id)
+               && d.downloadUrl===prefix+d.id && Number.isInteger(d.year))) throw Error('scope');
+        if (!docs.length) {
+          status.replaceChildren(node('p',label+'에 등록된 '+title+' 자료가 없습니다.'));
+          return;
+        }
+        const years = [...new Set(docs.map(d=>d.year))].sort((a,b)=>b-a);
+        for (const y of years) year.append(new Option(y+'년',String(y)));
+        year.hidden = years.length<2;
+        year.onchange = () => {
+          source.href = sourceUrl+(year.value?'&year='+year.value:'');
+          status.replaceChildren();
+          for (const d of docs) {
+            if (year.value && String(d.year)!==year.value) continue;
+            const row = node('div','','ref-file'), info = node('div');
+            const name = node('b',d.title);
+            NewsBadge.appendToday(name,d.createdAt);
+            const details = [d.year+'년',d.documentDate,'v'+d.revision,d.filename.split('.').pop().toUpperCase()].filter(Boolean);
+            info.append(name,node('small',details.join(' · ')));
+            if (d.needsReview) {
+              const flag = node('span','확인 필요','ui-status');
+              flag.dataset.status='warning';
+              info.append(flag);
+            }
+            const original = node('a','원본 다운','ui-button');
+            original.href = d.downloadUrl;
+            original.download = d.filename;
+            original.setAttribute('aria-label',label+' '+d.title+' 버전 '+d.revision+' 원본 다운로드');
+            row.append(info,original);
+            status.append(row);
+          }
+          status.scrollTop=0;
+        };
+        year.onchange();
+      } catch {
+        if (request.signal.aborted) return;
+        status.replaceChildren(node('p',label+' 자료를 불러오지 못했습니다.'),button('다시 불러오기','ui-button',refresh));
+      }
+    };
+    site.onchange = () => {
+      branch.value = site.value;
+      branch.dispatchEvent(new Event('change'));
+      refresh();
+    };
+    kind.onchange = refresh;
+    refresh();
+  }
   function related(title, items, show) {
     if (!items.length) return;
     const box = node('details'), links = node('div', '', 'ref-links');
@@ -40,9 +147,12 @@
     body.append(box);
   }
   function openDetail(item, from) {
+    pending?.abort();
     el('title').textContent = item.name;
     const list = node('dl');
-    body.replaceChildren(list);
+    body.replaceChildren();
+    if (item.libraries?.length) originals(item.libraries);
+    body.append(list);
     if (from) body.prepend(button('← ' + from.name, 'ui-button', () => showItem(from)));
     if (!dialog.open) dialog.showModal();
     el('close').focus({preventScroll:true});
@@ -60,7 +170,7 @@
     addField(list, '준비·확인 자료', task.docs === '–' ? '별도 서식은 확인되지 않았습니다.' : task.docs.replaceAll(',', ', '));
     if (task.proof && task.proof !== '원문에 따라 확인') addField(list, '실무 증빙 예시', task.proof.replaceAll(',', ', '));
     related('연결 지침·문서', data.guides.filter(g => g.related.includes(data.tasks.indexOf(task))), g => showItem(g, task));
-    if (task.source) body.append(link(task.source.label, task.source.url));
+    if (task.source && task.group!=='기관 자체 기준') body.append(link(task.source.label, task.source.url));
     if (task.laws.length) {
       const box = node('details');
       box.append(node('summary', '법령·고시 원문 ' + task.laws.length + '건'));
@@ -86,11 +196,8 @@
     addField(list, '현장 확인 질문', guide.question);
     related('관련 업무', guide.related.map(id => data.tasks[id]), t => showItem(t, guide));
     if (i <= 13) body.append(link('공단 평가매뉴얼', manual + (i === 13 ? '22' : '40')), link('직원교육 질의응답', revised));
-    if (i === 13) body.append(link('운영규정 자료함', '/operating-regulations.html'));
-    if (i === 14) body.append(link('안전관리계획서 자료함', '/safety-plan-library.html'));
     if (i === 15 || i === 17) body.append(link('복지부 사업안내', welfare + (i === 15 ? '247' : '256')));
     if (i === 16 || i === 18 || i === 19 || i === 21) body.append(link('공단 평가매뉴얼', manual + (i === 16 ? '89' : i === 21 ? '113' : '142')));
-    if (i >= 17 && i <= 20) body.append(link('감염병 지침 자료함', '/infection-guidelines.html'));
   }
 
   function toggle(card) {
@@ -172,9 +279,10 @@
       if (!data.tasks.length || !data.guides.length) throw Error('empty');
       const {tasks,guides,categories,laws} = data;
       const byTask = tasks.map((_,id)=>guides.filter(g=>g.related.includes(id)));
-      taskIndex = tasks.map((t,i)=>clean([t.name,t.group,t.when,t.who,t.docs,t.proof,t.source?.label,
+      const keywords = item => (item.libraries||[]).map(k=>libraries[k][0]).join(' ');
+      taskIndex = tasks.map((t,i)=>clean([t.name,t.group,t.when,t.who,t.docs,t.proof,t.source?.label,keywords(t),
         categories.find(g=>g.ids.includes(i)).title,...t.laws.map(k=>laws[k].slice(0,2).join(' ')),...byTask[i].map(g=>g.name)].join(' ')));
-      guideIndex = guides.map(g=>clean([g.name,g.description,...g.related.map(i=>tasks[i].name)].join(' ')));
+      guideIndex = guides.map(g=>clean([g.name,g.description,keywords(g),...g.related.map(i=>tasks[i].name)].join(' ')));
       for (const group of new Set(tasks.map(t=>t.group))) filter.append(new Option(group,group));
       render();
       el('status').hidden = true;
@@ -189,6 +297,7 @@
   filter.addEventListener('change',render);
   el('reset').addEventListener('click',()=>{search.value=filter.value='';render();search.focus();});
   el('close').addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('close',()=>{if (!dialog.open) pending?.abort();});
   el('retry').addEventListener('click',load);
   load();
 })();

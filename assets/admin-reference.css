@@ -70,6 +70,29 @@ body{margin:0}
  .ref-job>span{grid-row:2;grid-column:1/-1;font-size:13px}
  .ref-tools input,.ref-tools select{font-size:16px}
 }
+.ref-heading-row,.ref-branch,.ref-file-controls,.ref-file{display:flex;align-items:center;gap:10px}
+.ref-heading-row,.ref-file{justify-content:space-between}
+.ref-heading-row,.ref-file-controls{flex-wrap:wrap}
+.ref-branch{font-size:14px;color:var(--ui-muted)}
+.ref-originals{margin-top:16px;border-radius:var(--ui-card-radius);padding:14px;background:var(--ui-page)}
+.ref-file-controls{gap:8px}
+.ref-file-controls select{max-width:100%}
+.ref-file-controls :last-child:not([hidden]){margin-left:auto}
+.ref-file-controls [hidden]{display:none}
+.ref-files{max-height:min(34vh,295px);overflow:auto;margin:10px 0;scrollbar-gutter:stable}
+.ref-files p,.ref-files small{font-size:13px;color:var(--ui-muted);margin:5px 0}
+.ref-file{border-top:1px solid var(--ui-border);padding:12px 4px;font-size:14px}
+.ref-file>div{min-width:0;overflow-wrap:anywhere}
+.ref-file small{display:block}
+#ref-dialog .ref-file a.ui-button{display:inline-flex;flex:none;text-decoration:none;margin:0}
+.ref-originals>a{font-size:13px}
+@media(max-width:520px){
+ #ref-body{padding-inline:14px}
+ .ref-branch select,.ref-file-controls select{font-size:16px}
+ .ref-file-controls :last-child:not([hidden]){margin-left:0}
+ .ref-file{align-items:flex-start;flex-direction:column;gap:4px}
+ .ref-originals{padding:10px}
+}
 @media print{
  #ref-catalog .ref-list[hidden]{display:block}
  #ref-groups{display:block}

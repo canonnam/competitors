@@ -218,4 +218,16 @@ def recent(root, now=None):
                 keep(feature, value)
         except (OSError, ValueError, KeyError, TypeError, AttributeError, sqlite3.Error):
             continue
+    # The reference page displays the actual upload dates of the linked originals.
+    if 'business-plan-library' in updated:
+        keep('admin-reference', updated['business-plan-library'].isoformat())
+    try:
+        for value in sqlite_dates(governance_library.db_path(),
+                                  "SELECT MAX(created_at) FROM documents WHERE "
+                                  "(kind IN ('rules','safety','infection','budget') AND role=kind) "
+                                  "OR (kind='committee' AND role='minutes' AND record_key!=?)",
+                                  (governance_library.LEGACY_BORROWING_KEY,)):
+            keep('admin-reference', value)
+    except (OSError, sqlite3.Error):
+        pass
     return {feature: at.astimezone(timezone.utc).isoformat() for feature, at in updated.items()}

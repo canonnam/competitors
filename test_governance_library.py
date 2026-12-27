@@ -117,6 +117,39 @@ class GovernanceTests(unittest.TestCase):
             midnight = datetime.fromisoformat('2026-12-02T00:00:00+09:00')
             self.assertNotIn('operating-committee', card_updates.recent(Path(self.temp.name), midnight))
 
+    def test_reference_scopes_latest_versions_and_keeps_each_meeting(self):
+        for branch in ('anyang','incheon'):
+            lib.save(payload(branch=branch))
+        current = lib.save(payload(expectedRevision=1,contentBase64=base64.b64encode(b'%PDF-1.4\nnew').decode()))['document']
+        another = lib.save(payload(recordKey='2025-q3',documentDate='2025-09'))['document']
+        lib.save(payload(kind='borrowing',role='borrowing',recordKey=lib.LEGACY_BORROWING_KEY),borrowing=True)
+        lib.save(payload(kind='borrowing',role='borrowing',recordKey='separate'),borrowing=True)
+        report = lib.reference_documents('branch=anyang&kind=committee')
+        self.assertEqual([d['id'] for d in report['documents']], [current['id'],another['id']])
+        self.assertTrue(all(d['branch']=='anyang' and 'note' not in d and 'content' not in d for d in report['documents']))
+        self.assertEqual(lib.reference_documents('branch=incheon&kind=committee')['documents'][0]['revision'],1)
+        self.assertEqual(lib.reference_documents('branch=incheon&kind=safety')['documents'],[])
+        for args in ('kind=rules','branch=anyang','branch=anyang&branch=incheon&kind=committee',
+                     'branch=other&kind=safety','branch=anyang&kind=borrowing','branch=anyang&kind=rules&kind=budget'):
+            with self.subTest(args=args),self.assertRaises(ValueError):
+                lib.reference_documents(args)
+
+    def test_reference_library_links_include_annual_plans_and_evaluations(self):
+        with patch.dict(os.environ,{'BUSINESS_PLAN_LIBRARY_DB_PATH':str(Path(self.temp.name)/'biz.db')}):
+            for kind in lib.files.KINDS:
+                lib.files.save(payload(kind=kind))
+                lib.files.save(payload(kind=kind,branch='incheon'))
+                newest = lib.files.save(payload(kind=kind,expectedRevision=1,contentBase64=base64.b64encode(b'%PDF-1.4\nv2').decode()))['document']
+                lib.files.save(payload(kind=kind,year=2024))
+                docs=lib.reference_documents('branch=anyang&kind='+kind)['documents']
+                self.assertEqual([(d['year'],d['revision']) for d in docs],[(2025,2),(2024,1)])
+                self.assertEqual(docs[0]['downloadUrl'],newest['downloadUrl'])
+        for kind in ('rules','safety','infection','budget'):
+            original = lib.save(payload(kind=kind,role=kind))['document']
+            docs=lib.reference_documents('branch=anyang&kind='+kind)['documents']
+            self.assertEqual(docs[0]['downloadUrl'],original['downloadUrl'])
+            self.assertTrue(docs[0]['needsReview'])
+
     def test_authenticated_delivery_and_origin(self):
         server=ThreadingHTTPServer(('127.0.0.1',0),QuietApp);Thread(target=server.serve_forever,daemon=True).start();url=f'http://127.0.0.1:{server.server_port}'
         def call(path,body=None,auth=True,origin=None,method=None):
@@ -131,6 +164,12 @@ class GovernanceTests(unittest.TestCase):
             for page in ('operating-regulations','operating-committee','safety-plan-library','infection-guidelines'):self.assertEqual(call('/'+page+'.html')[0],200)
             self.assertEqual(call(lib.PREFIX,payload(),origin='https://evil.example')[0],403)
             code,_,raw=call(lib.PREFIX,payload());self.assertEqual(code,201);d=json.loads(raw)['document']
+            reference=lib.PREFIX+'/reference?branch=anyang&kind=committee'
+            self.assertEqual(call(reference,auth=False)[0],401)
+            self.assertEqual(call(reference,method='POST')[0],405)
+            self.assertEqual(call(lib.PREFIX+'/reference?kind=committee')[0],400)
+            self.assertEqual(json.loads(call(reference)[2])['documents'][0]['downloadUrl'],d['downloadUrl'])
+            self.assertEqual(call(reference,method='HEAD')[2],b'')
             code,headers,raw=call(d['downloadUrl']);self.assertEqual(raw,b'%PDF-1.4\noriginal');self.assertEqual(headers['Cache-Control'],'no-store, private')
             self.assertEqual(call(d['downloadUrl'],auth=False)[0],401)
             self.assertEqual(call(d['downloadUrl'],method='HEAD')[2],b'')

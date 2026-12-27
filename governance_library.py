@@ -101,6 +101,46 @@ def report(*, borrowing=False):
     return {'documents':docs,'reviews':reviews,'maxFileBytes':MAX_FILE}
 
 
+REFERENCE_KINDS = ('rules', 'committee', 'safety', 'infection', 'budget')
+
+
+def reference_documents(query):
+    """Read only the requested branch and library. Downloads use the existing protected routes."""
+    params = parse_qs(query, keep_blank_values=True)
+    if len(params.get('branch', [])) != 1 or len(params.get('kind', [])) != 1:
+        raise ValueError('지점과 자료 구분을 하나씩 선택해 주세요.')
+    branch, kind = params['branch'][0], params['kind'][0]
+    if branch not in files.BRANCHES or kind not in (*REFERENCE_KINDS, *files.KINDS):
+        raise ValueError('지점과 자료 구분을 확인해 주세요.')
+    business = kind in files.KINDS
+    path = files.db_path() if business else db_path()
+    fields = 'id,branch,kind,year,revision,title,filename,created_at'
+    if business:
+        # Each plan and evaluation has a separate revision history per year.
+        sql = f'SELECT {fields} FROM documents WHERE branch=? AND kind=? ORDER BY year DESC,revision DESC'
+        args = (branch, kind)
+    else:
+        # Some older committee entries are supporting materials, not minutes.
+        sql = f'''SELECT {fields},record_key,document_date,needs_review FROM documents
+                  WHERE branch=? AND kind=? AND role=? AND NOT {BORROWING_ROWS}
+                  ORDER BY year DESC, document_date DESC, created_at DESC'''
+        args = (branch, kind, KIND_ROLES[kind][0], LEGACY_BORROWING_KEY)
+    latest = {}
+    with closing(sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True, timeout=3)) as db:
+        db.row_factory = sqlite3.Row
+        for row in db.execute(sql, args):
+            key = row['year'] if business else row['record_key']
+            if key in latest and latest[key]['revision'] >= row['revision']:
+                continue
+            item = files.metadata(row) if business else metadata(row)
+            if not business:
+                del item['recordKey']
+            latest[key] = item
+    documents = sorted(latest.values(), key=lambda d: (
+        d['year'], d.get('documentDate', ''), d['createdAt']), reverse=True)
+    return {'branch': branch, 'kind': kind, 'documents': documents}
+
+
 def validate_common(body):
     if not isinstance(body,dict) or not isinstance(body.get('branch'),str) or body.get('branch') not in files.BRANCHES:
         raise ValueError('지점을 선택해주세요.')
@@ -208,7 +248,9 @@ def handle(handler,method):
         borrowing = path == BORROWING_DOCS
         if borrowing and not facility_access.require_borrowing(handler):
             return True
-        if path in (PREFIX,BORROWING_DOCS) and method in ('GET','HEAD'):api.send(handler,200,report(borrowing=borrowing),head)
+        if path == PREFIX+'/reference' and method in ('GET','HEAD'):
+            api.send(handler, 200, reference_documents(urlsplit(handler.path).query), head)
+        elif path in (PREFIX,BORROWING_DOCS) and method in ('GET','HEAD'):api.send(handler,200,report(borrowing=borrowing),head)
         elif path in (PREFIX,BORROWING_DOCS,PREFIX+'/reviews') and method=='POST':
             api.same_origin(handler)
             if handler.headers.get('Content-Type','').split(';')[0]!='application/json':raise ValueError('등록 형식을 확인해주세요.')

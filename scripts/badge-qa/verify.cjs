@@ -73,6 +73,48 @@ test('administration reference groups every task once and keeps document and tas
   expire(w);
 });
 
+test('linked originals honor branch, year, expiry, and late responses when the selection changes', async t => {
+  const data = JSON.parse(fs.readFileSync('data/admin_reference.json','utf8'));
+  const w = await page(t,'admin-reference',['news-badge.js','admin-reference.js'],data);
+  const doc = w.document, tick = () => new Promise(resolve=>setImmediate(resolve));
+  const file = (branch,year,date,token) => ({
+    id:token.repeat(32),branch,kind:'committee',title:branch+' minutes',year,filename:'minutes.pdf',
+    revision:2,needsReview:true,createdAt:date,downloadUrl:'/api/governance-library/files/'+token.repeat(32)
+  });
+  const result = (branch,documents) => ({ok:true,json:async()=>({branch,kind:'committee',documents})});
+  const pending = [];
+  w.fetch = (url, options) => new Promise(resolve=>pending.push({url,options,resolve}));
+  const row = [...doc.querySelectorAll('.ref-job')].find(b=>b.textContent.includes('운영위원회 정기회의'));
+  row.click();
+  const select=doc.querySelector('.ref-file-controls select');
+  const change=(input,value)=>{input.value=value; input.dispatchEvent(new w.Event('change'));};
+  assert.match(pending[0].url,/branch=anyang&kind=committee/);
+  change(select,'incheon');
+  assert.ok(pending[0].options.signal.aborted);
+  assert.match(pending[1].url,/branch=incheon&kind=committee/);
+  pending[1].resolve(result('incheon',[file('incheon',2026,today,'a'),file('incheon',2025,yesterday,'b')]));
+  await tick();
+  pending[0].resolve(result('anyang',[file('anyang',2026,today,'c')]));
+  await tick();
+  assert.equal(doc.querySelectorAll('.ref-file').length,2);
+  assert.equal(doc.querySelectorAll('.ref-file [data-news-day]').length,1);
+  assert.doesNotMatch(doc.querySelector('.ref-files').textContent,/anyang/);
+  expire(w);
+  change(doc.querySelector('.ref-file-controls select:last-child'),'2025');
+  assert.equal(doc.querySelectorAll('.ref-file').length,1);
+  assert.ok(doc.querySelector('.ref-file a').href.endsWith('b'.repeat(32)));
+  assert.ok(doc.querySelector('.ref-originals>a').href.endsWith('operating-committee.html?branch=incheon&year=2025'));
+  change(select,'anyang');
+  assert.equal(doc.querySelectorAll('.ref-file').length,0);
+  pending[2].resolve(result('anyang',[file('incheon',2026,today,'a')]));
+  await tick();
+  assert.equal(doc.querySelectorAll('.ref-file a').length,0);
+  doc.querySelector('.ref-files button').click();
+  pending[3].resolve(result('anyang',[]));
+  await tick();
+  assert.match(doc.querySelector('.ref-files').textContent,/등록된.*없습니다/);
+});
+
 const libraries = {
   'business-plan-library':'plan', 'operating-regulations':'rules', 'operating-committee':'committee',
   'safety-plan-library':'safety', 'infection-guidelines':'infection'
