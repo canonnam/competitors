@@ -15,6 +15,7 @@
     {id:'research', title:'자료·AI'}
   ];
   const features = [
+    {id:'admin-reference', category:'operations', title:'행정업무 기준표·지침', description:'분야별 업무 기한과 준비서류, 지침 확인', keywords:'기관 운영관리 요양원 법령 평가지표 급여제공지침 소방 시설안전 승강기 인사 교육 보험 회계 운영규정 예산 감염관리'},
     {id:'bank-transactions', category:'operations', title:'운영비 거래내역 검증', description:'하나은행 월별 원본 엑셀과 계좌·기간·합계·잔액 검증', keywords:'운영비 은행 하나 공단부담금 입출금 거래내역 엑셀 다운로드 인천 안양 매월 1일 전월'},
     {id:'recipient-history', category:'operations', title:'수급자구분 변경이력', description:'월별 수급자 자격 변경·기간 갱신·확인 필요 내역', keywords:'롱텀 공단 수급자 구분 변경 자격 일반 감경 기초 의료 적용일 종료일 매월 1일 당월'},
     {id:'liability-insurance', category:'operations', title:'배상책임보험 관리', description:'전체 현원·가입 인원 비교와 증서·만료일 관리', keywords:'안양 인천 배상 책임 보험 현원 가입 증서 만료 갱신 매일'},

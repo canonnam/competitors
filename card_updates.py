@@ -77,6 +77,13 @@ def reputation_dates():
         yield item.get('assessed_at')
 
 
+def reference_dates(path):
+    catalog = read_json(path)
+    for section in ('tasks', 'guides'):
+        for item in catalog[section]:
+            yield item['updated']
+
+
 def curated_dates(path, item_key):
     data = read_json(path)
     for item in data.get(item_key, []):
@@ -193,6 +200,7 @@ def recent(root, now=None):
         'competitor-news': lambda: article_dates(competitor_news),
         'agency-news': lambda: article_dates(agency_news),
         'reputation-watch': reputation_dates,
+        'admin-reference': lambda: reference_dates(data / 'admin_reference.json'),
         'trend': lambda: curated_dates(data / 'trend_ideas.json', 'ideas'),
         'support-resources': lambda: curated_dates(data / 'support_resources.json', 'items'),
         'facility-3d': lambda: sqlite_dates(facility_projects.DB_PATH, 'SELECT MAX(updated_at) FROM facility_projects'),

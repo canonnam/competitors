@@ -37,6 +37,42 @@ function expire(w) {
   assert.equal(w.document.querySelectorAll('[data-news-day], [data-kb-updated]:not([hidden])').length, 0);
 }
 
+test('administration reference groups every task once and keeps document and task links read-only', async t => {
+  const data = JSON.parse(fs.readFileSync('data/admin_reference.json', 'utf8'));
+  const ids = data.categories.flatMap(group => group.ids).sort((a,b) => a-b);
+  assert.deepEqual(ids, data.tasks.map((_,i) => i));
+  for (const guide of data.guides) assert.ok(guide.related.length && guide.related.every(id => data.tasks[id]));
+  for (const task of data.tasks) assert.ok(task.source || (task.laws.length && task.laws.every(id => data.laws[id])));
+  for (const rows of [data.tasks,data.guides]) {
+    rows.forEach((row,i) => {row.updated = i ? yesterday : today;});
+  }
+  const w = await page(t, 'admin-reference', ['news-badge.js','admin-reference.js'],data);
+  const doc = w.document;
+  assert.equal(doc.querySelectorAll('#ref-catalog [data-news-day]').length,2);
+  assert.equal(doc.querySelectorAll('.ref-group').length,16);
+  assert.equal(doc.querySelectorAll('.ref-list:not([hidden])').length,0);
+  doc.querySelector('.ref-group').click();
+  doc.querySelector('.ref-list:not([hidden]) .ref-job').click();
+  assert.equal(doc.getElementById('ref-title').textContent,data.tasks[0].name);
+  doc.querySelector('#ref-body .ref-links button').click();
+  assert.ok(doc.querySelector('#ref-body a'));
+  doc.getElementById('ref-close').click();
+  doc.querySelector('.ref-guide').click();
+  assert.equal(doc.getElementById('ref-title').textContent,data.guides[0].name);
+  doc.querySelector('#ref-body .ref-links button').click();
+  assert.equal(doc.getElementById('ref-title').textContent,data.tasks[data.guides[0].related[0]].name);
+  assert.equal(doc.querySelector('form, input[type=file], textarea'),null);
+  doc.getElementById('ref-close').click();
+  const search = doc.getElementById('ref-search');
+  search.value='가상검색어없음';
+  search.dispatchEvent(new w.Event('input'));
+  assert.equal(doc.querySelectorAll('.ref-job').length,0);
+  doc.getElementById('ref-reset').click();
+  assert.equal(doc.querySelectorAll('.ref-job').length,205);
+  assert.equal(doc.querySelectorAll('#ref-catalog [data-news-day]').length,2);
+  expire(w);
+});
+
 const libraries = {
   'business-plan-library':'plan', 'operating-regulations':'rules', 'operating-committee':'committee',
   'safety-plan-library':'safety', 'infection-guidelines':'infection'

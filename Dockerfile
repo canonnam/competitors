@@ -16,7 +16,7 @@ COPY scripts/badge-qa/verify.cjs ./scripts/badge-qa/
 COPY assets/*.js ./assets/
 COPY assets/vendor/ ./assets/vendor/
 COPY *.html test_navigation.cjs test_news_badge.cjs ./
-COPY data/card_updates.json ./data/
+COPY data/card_updates.json data/admin_reference.json ./data/
 RUN node --test test_navigation.cjs test_news_badge.cjs scripts/badge-qa/verify.cjs
 
 FROM python:3.13-alpine
@@ -37,6 +37,7 @@ COPY liability_insurance.py liability-insurance.html /app/
 COPY resident_movement.py /app/
 COPY recipient_history.py recipient-history.html /app/
 COPY bank_transactions.py bank-transactions.html /app/
+COPY admin-reference.html /app/
 COPY card_updates.py borrowing_balances.py /app/
 COPY erp_longterm_verification.py erp-longterm-verification.html /app/
 COPY business_plan_library.py business-plan-library.html governance_library.py operating-regulations.html operating-committee.html safety-plan-library.html infection-guidelines.html budget-library.html /app/

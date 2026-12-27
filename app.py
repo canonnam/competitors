@@ -48,7 +48,7 @@ PUBLIC_PAGES = frozenset({
     "reputation-watch.html", "operating-costs.html", "borrowing-status.html",
     "nearby-facilities.html", "statistics.html", "knowledge.html",
     "facility-acquisition.html", "facility-3d.html", "liability-insurance.html",
-    "recipient-history.html", "bank-transactions.html", "clarity-report.html",
+    "recipient-history.html", "bank-transactions.html", "clarity-report.html", "admin-reference.html",
     "support-projects.html", "support-share.html", "payroll-insurance.html", "severance.html",
     "staff-eval.html", "staff-eval-session.html", "trend.html", "support-resources.html",
 })
@@ -449,9 +449,10 @@ class App(SimpleHTTPRequestHandler):
         allowed_asset = allowed_asset or (path.parent == ROOT / "assets" / "contracts" and path.name in {
             "templates.json", "NanumGothic-Regular.ttf", "NanumGothic-Bold.ttf",
         })
+        allowed_reference = path == ROOT / "data" / "admin_reference.json"
         allowed_trend_data = path == ROOT / "data" / "trend_ideas.json"
         allowed_support_data = path == ROOT / "data" / "support_resources.json"
-        if not (allowed_page or allowed_root_asset or allowed_asset or allowed_trend_data or allowed_support_data) or not path.is_file():
+        if not (allowed_page or allowed_root_asset or allowed_asset or allowed_reference or allowed_trend_data or allowed_support_data) or not path.is_file():
             self.send_error(404)
             return None
         return super().send_head()

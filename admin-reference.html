@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<title>행정업무 기준표·지침 · 더비다 지식 창고</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/navigation.css?v=20260917-ui1">
+<link rel="stylesheet" href="/assets/admin-reference.css">
+<link rel="stylesheet" href="/assets/ui-foundation.css?v=20260917-gnb2">
+<script src="/assets/news-badge.js?v=20261112-today" defer></script>
+<script src="/assets/support-resources.js?v=20261112-today" defer></script>
+<script src="/assets/navigation.js?v=20261227-admin" defer></script>
+</head>
+<body data-feedback-page="admin-reference">
+<header class="kb-header"><div class="kb-header-inner"><a class="kb-brand" href="/">더비다 지식 창고</a><nav class="kb-actions" aria-label="공통 메뉴"><span class="kb-site-links"><a class="kb-site-link" href="https://www.thevida.co.kr/" target="_blank" rel="noopener noreferrer" aria-label="홈페이지 (새 탭)"><span class="kb-menu-icon" style="--kb-icon:url(/assets/icons/line/website.svg)" aria-hidden="true"></span><span>홈페이지</span></a><a class="kb-site-link" href="https://admin.thevida.co.kr/" target="_blank" rel="noopener noreferrer" aria-label="관리자 (새 탭)"><span class="kb-menu-icon" style="--kb-icon:url(/assets/icons/settings.svg)" aria-hidden="true"></span><span>관리자</span></a></span><button class="kb-feedback-button" type="button" onclick="openFeedback()">개선요청</button></nav></div></header>
+<main>
+  <div class="kb-page-heading">
+    <nav class="kb-breadcrumb" aria-label="메뉴 경로"><a href="/?category=operations">운영·인사·회계</a><span aria-hidden="true">/</span><span aria-current="page">행정업무 기준표·지침</span></nav>
+    <h1>행정업무 기준표·지침</h1>
+  </div>
+  <p data-ui-help="조회 범위" data-ui-help-target="h1">노인요양시설의 행정업무와 지침을 정리한 조회 자료입니다. 법령·고시와 공단 평가, 복지부 사업안내, 기관 내부 기준을 함께 다룹니다. 지역별 조례, 시설 규모, 설비와 적용 시점에 따라 의무가 다릅니다. 제출 전 관할 기관 공문과 원문을 확인하세요.</p>
+  <p id="ref-status" class="ui-status" role="status">기준표를 불러오고 있습니다.</p>
+  <button id="ref-retry" class="ui-button" hidden>다시 불러오기</button>
+  <div id="ref-catalog" hidden>
+    <details class="ref-panel" id="ref-guides">
+      <summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5C9 3 5 3 2 4v15c3-1 7-1 10 1 3-2 7-2 10-1V4c-3-1-7-1-10 1v15"/></svg>지침·운영 문서 <span id="ref-doc-count"></span></summary>
+      <div id="ref-docs"></div>
+    </details>
+    <section class="ref-panel" aria-labelledby="ref-heading">
+      <div class="ref-tools">
+        <h2 id="ref-heading" aria-live="polite">업무 <span id="ref-count"></span></h2>
+        <input id="ref-search" aria-label="분야·업무·지침 검색" type="search" placeholder="분야·업무·지침 검색">
+        <select id="ref-filter" aria-label="세부 분류"><option value="">전체 세부 분류</option></select>
+        <button class="ui-button" id="ref-reset" hidden>초기화</button>
+      </div>
+      <div id="ref-groups"></div>
+    </section>
+    <p class="ref-note">노인요양시설 · 2026.12.26 조사 기준 · 조회 전용</p>
+  </div>
+</main>
+<dialog id="ref-dialog" aria-labelledby="ref-title">
+  <div class="ref-dialog-head"><h2 id="ref-title"></h2><button id="ref-close" class="ui-button">닫기</button></div>
+  <div id="ref-body"></div>
+</dialog>
+<script src="/assets/site.js" defer></script>
+<script src="/assets/ui-help.js" defer></script>
+<script src="/assets/admin-reference.js" defer></script>
+</body>
+</html>

@@ -93,6 +93,19 @@ class MapAccessTests(unittest.TestCase):
                      '/%73upport-share.html?token=demo','/staff-eval-session.html?token=demo'):
             self.assertIn('map-access-form',self.call(path)[2].decode())
 
+    def test_admin_reference_catalog_requires_the_site_cookie(self):
+        path = '/data/admin_reference.json'
+        catalog = (Path(__file__).parent / path[1:]).read_bytes()
+        for method in ('GET', 'HEAD'):
+            code, headers, raw = self.call(path, method)
+            self.assertIn('no-store', headers['Cache-Control'])
+            self.assertNotIn(b'"tasks":', raw)
+            self.assertTrue(code == 401 or (code == 200 and headers['Content-Type'].startswith('text/html')))
+        code, headers, raw = self.call(path, cookie=self.login())
+        self.assertEqual(code, 200)
+        self.assertEqual(raw, catalog)
+        self.assertIn('no-store', headers['Cache-Control'])
+
     def test_site_cookie_opens_all_general_pages_and_the_map(self):
         cookie=self.login()
         for page in sorted(Path(__file__).parent.glob('*.html')):
