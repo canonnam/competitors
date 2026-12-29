@@ -15,6 +15,7 @@
   const branches = { anyang: "더비다 안양점", incheon: "더비다 인천점" };
   const fields = {
     branch: "희망 지점",
+    callbackTime: "통화 희망 시간",
     date: "희망 방문일",
     time: "희망 시간",
     elderName: "어르신 성함",
@@ -55,7 +56,7 @@
     if (text !== undefined) n.textContent = text;
     return n;
   };
-  const applicant = (item) => item.data.guardianName || item.data.name;
+  const applicant = (item) => item.data.guardianName || item.data.name || "전화 요청 (" + item.data.callbackTime + ")";
   const serviceNames = {
     "facility-dashboard": "시설 맞춤 대시보드",
     "billing-check": "청구 사전점검",
@@ -65,7 +66,7 @@
     "billing-check": ["청구 사전점검 상담", "청구 사전점검 방문 데모"],
   };
   const inquiryLabel = (item) =>
-    serviceInquiryNames[item.data.service]?.[Number(item.kind === "trial")] ?? kinds[item.kind];
+    item.data.callbackTime ? "전화상담" : serviceInquiryNames[item.data.service]?.[Number(item.kind === "trial")] ?? kinds[item.kind];
   const dateText = (value) => dateFormatter.format(new Date(value));
   const timeText = (value) => timeFormatter.format(new Date(value));
   const statusBadge = (status) =>

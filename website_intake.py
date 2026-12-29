@@ -61,6 +61,9 @@ def validate(body):
     if not isinstance(data, dict) or data.get('privacyConsent') is not True:
         raise IntakeError(400, '개인정보 수집 동의가 필요합니다.')
     fields = ('branch', 'date', 'time', 'elderName', 'guardianName', 'guardianPhone', 'relationship', 'inquiryType') if kind == 'visit' else ('name', 'organization', 'phone')
+    callback = kind == 'visit' and data.get('inquiryType') == '전화상담'
+    if callback:
+        fields = ('branch', 'guardianPhone', 'inquiryType', 'callbackTime')
     clean = {'privacyConsent': True}
     for key in fields:
         value = data.get(key)
@@ -71,13 +74,17 @@ def validate(body):
         raise IntakeError(400, '연락처를 확인해 주세요.')
     if kind == 'visit':
         if clean['branch'] not in ('incheon', 'anyang'): raise IntakeError(400, '지점을 확인해 주세요.')
-        try:
-            datetime.strptime(clean['date'], '%Y-%m-%d')
-            datetime.strptime(clean['time'], '%H:%M')
-        except ValueError: raise IntakeError(400, '방문일시를 확인해 주세요.')
-        message = data.get('message', '')
-        if not isinstance(message, str) or len(message) > 2000: raise IntakeError(400, '문의 내용은 2,000자 이내로 입력해 주세요.')
-        clean['message'] = message.strip()
+        if callback:
+            if clean['callbackTime'] not in ('상관없음', '오전', '오후') or not re.fullmatch(r'0[0-9]{8,10}', re.sub('[ -]', '', clean['guardianPhone'])):
+                raise IntakeError(400, '통화 시간과 연락처를 확인해 주세요.')
+        else:
+            try:
+                datetime.strptime(clean['date'], '%Y-%m-%d')
+                datetime.strptime(clean['time'], '%H:%M')
+            except ValueError: raise IntakeError(400, '방문일시를 확인해 주세요.')
+            message = data.get('message', '')
+            if not isinstance(message, str) or len(message) > 2000: raise IntakeError(400, '문의 내용은 2,000자 이내로 입력해 주세요.')
+            clean['message'] = message.strip()
     if 'service' in data:
         if kind == 'visit' or data['service'] not in ('facility-dashboard', 'billing-check'):
             raise IntakeError(400, '신청 서비스를 확인해 주세요.')

@@ -99,11 +99,13 @@ def message_text(record):
         kind = '대시보드 구축 신청' if record['kind'] == 'trial' else '대시보드 구축 상담'
     elif data.get('service') == 'billing-check':
         kind = '청구 사전점검 방문 데모' if record['kind'] == 'trial' else '청구 사전점검 상담'
+    if data.get('callbackTime'):
+        kind = '전화상담'
     prefix = '[개발 사이트] ' if record['environment'] == 'dev' else ''
     received = datetime.fromisoformat(record['created']).astimezone(KST).strftime('%Y-%m-%d %H:%M')
     lines = [f'{prefix}더비다 새 상담신청', f'유형: {kind}', f'접수: {received} (한국 시간)']
     fields = (('branch', '희망 지점'), ('guardianName', '보호자'), ('guardianPhone', '연락처'),
-              ('date', '희망 방문일'), ('time', '희망 시간'), ('inquiryType', '상담 유형'),
+              ('callbackTime', '통화 희망 시간'), ('date', '희망 방문일'), ('time', '희망 시간'), ('inquiryType', '상담 유형'),
               ('name', '신청자'), ('organization', '기관명'), ('phone', '연락처'),
               ('facilityType', '시설 유형'), ('position', '직책'))
     for key, label in fields:

@@ -80,6 +80,15 @@ class WebsiteIntakeTest(unittest.TestCase):
         p = self.payload('visit'); p['data']['date'] = '2026-02-30'
         self.assertEqual(self.submit(p)[0], 400)
 
+    def test_callback(self):
+        p = self.payload('visit')
+        p['data'] = dict(branch='incheon', inquiryType='전화상담', guardianPhone='010-0000-0000',
+                         callbackTime='오후', privacyConsent=True)
+        for bad in (dict(callbackTime='밤'), dict(branch='other'), dict(guardianPhone='0--------'), dict(privacyConsent=False)):
+            self.assertEqual(self.submit({**p, 'data': {**p['data'], **bad}})[0], 400)
+        self.assertEqual(self.submit(p)[0], 201)
+        self.assertEqual(self.request('GET', intake.ADMIN)[2]['cards'][0]['data'], p['data'])
+
     def test_card_round_trip_and_persistence(self):
         ids = []
         for kind in ('visit', 'trial', 'pricing'):
