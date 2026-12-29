@@ -27,6 +27,9 @@ EXPORT = [
 def fixture_fetch(url, token, body=None):
     if body is None:
         return EXPORT
+    if 'ClassifiedCount' in body['query']:
+        return {'query': body['query'], 'dataErrorType': 0, 'data': [{'SessionCount': 9, 'ClassifiedCount': 9,
+                'InspectionCount': 3, 'ReturningCount': 7, 'InspectionReturningCount': 2}]}
     return {'query': body['query'], 'dataErrorType': 0, 'data': [{'SessionCount': 9 if 'smart event' not in body['query'] else 2}]}
 
 
@@ -63,7 +66,8 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(latest['intake']['incheon'], 1)
         self.assertEqual(latest['event_sessions']['all_non_bot'], 9)
         self.assertEqual(latest['event_sessions']['phone_click_incheon'], 2)
-        self.assertEqual(len(requests), 5)
+        self.assertEqual(len(requests), 6)
+        self.assertEqual(latest['inspection_analysis']['outside_returning'], 5)
         self.assertIn('2026-10-08T01:00:00+00:00', requests[1][1]['query'])
         raw = json.dumps(result)
         for private in ('private-test-token', 'private person', '01012345678', 'guardianName', '?name='):
@@ -78,6 +82,7 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(set(comparisons), {'7'})
         self.assertEqual(comparisons['7']['window_end'], AT.isoformat())
         self.assertEqual(comparisons['7']['metrics']['Traffic'][0]['distinctUserCount'], 7)
+        self.assertEqual(comparisons['7']['inspection_analysis']['inspection_returning'], 2)
         self.assertEqual(comparisons['7']['intake'], {'status': 'ok', 'total': 0})
         cr.collect_once(AT + timedelta(days=8, minutes=31), fixture_fetch)
         comparisons = cr.report(AT + timedelta(days=8, minutes=31))['comparisons']
@@ -215,7 +220,7 @@ class ReportTests(unittest.TestCase):
         self.assertFalse(cr.collect_once(AT+timedelta(hours=5), fetch))
         for _ in range(10):
             cr.report(AT)
-        self.assertEqual(len(calls), 15)
+        self.assertEqual(len(calls), 18)
 
     def test_query_mismatch_retries_once_and_never_accepts_wrong_window(self):
         calls = {}
@@ -234,7 +239,19 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(latest['event_sessions']['phone_click_incheon'], 2)
         self.assertIsNone(latest['event_sessions']['phone_click_anyang'])
         self.assertIsNone(latest['event_sessions']['consultation_submitted'])
-        self.assertEqual(sorted(calls.values()), [1, 1, 2, 2])
+        self.assertEqual(sorted(calls.values()), [1, 1, 1, 2, 2])
+
+    def test_incomplete_coverage_and_invalid_intersection_cannot_be_reported_as_zero(self):
+        def collect(changes):
+            def fetch(url, token, body):
+                response = fixture_fetch(url, token, body)
+                response['data'][0].update(changes)
+                return response
+            return cr.inspection_counts(AT-timedelta(days=1), AT, 9, fetch, 'fake')
+        self.assertEqual(collect({'ClassifiedCount': 8}), {'status':'partial', 'classified':8, 'total':9})
+        for changes in ({'InspectionReturningCount': 4}, {'SessionCount': 8}, {'ReturningCount': 8, 'InspectionReturningCount': 0}):
+            self.assertEqual(collect(changes), {'status':'unavailable'})
+        self.assertEqual(collect({'InspectionCount': 7, 'InspectionReturningCount': 7})['outside_returning'], 0)
 
     def test_strict_unknown_and_zero_semantics(self):
         for n in (None, True, 'NaN', float('inf'), -1, '', [], {}):

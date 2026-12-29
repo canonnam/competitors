@@ -186,6 +186,40 @@ def session_count(response, start=None, end=None, event=None):
     return n
 
 
+def inspection_counts(start, end, total, fetch, token):
+    """Count whole sessions, including sessions carrying both audience values as inspection."""
+    if total is None:
+        return {'status': 'unavailable'}
+    if total == 0:
+        return {'status': 'ok', 'inspection': 0, 'returning': 0, 'inspection_returning': 0, 'outside_returning': 0}
+    query = (f"Use all distinct non-bot sessions between {start.isoformat()} inclusive and {end.isoformat()} exclusive UTC. "
+             "Use the full project, no tag or returning filter on the base population. Return one integer aggregate row. "
+             "SessionCount = all distinct non-bot sessions. ClassifiedCount = distinct sessions having the custom tag "
+             "vida_visit_v1 with either value regular or inspection. InspectionCount = distinct sessions with the "
+             "value inspection, including sessions also tagged regular. ReturningCount = distinct sessions where "
+             "IsReturningUser=1. InspectionReturningCount = intersection of InspectionCount and ReturningCount. "
+             "A tag anywhere in the session applies to the whole session. Never return identifiers.")
+    try:
+        response = fetch(MCP, token, {'query': query, 'timezone': 'UTC'})
+        observed = session_count(response, start, end)
+        definition = response['query'].lower()
+        if not all(term in definition for term in ('non-bot', 'vida_visit_v1', 'regular', 'inspection', 'returning')):
+            raise QueryMismatch('점검 분류 조건 미확인')
+        row = {key.lower(): number(val) for key, val in response['data'][0].items()}
+        classified, internal, returning, both = (row[key] for key in (
+            'classifiedcount', 'inspectioncount', 'returningcount', 'inspectionreturningcount'))
+        if (not all(isinstance(n, int) for n in (classified, internal, returning, both))
+                or observed != total or not both <= internal <= classified <= total
+                or not both <= returning <= total or returning - both > total - internal):
+            raise QueryMismatch('점검 분류 수치 불일치')
+        if classified < total:
+            return {'status': 'partial', 'classified': classified, 'total': total}
+        return {'status': 'ok', 'inspection': internal, 'returning': returning,
+                'inspection_returning': both, 'outside_returning': returning - both}
+    except (CollectionError, KeyError):
+        return {'status': 'unavailable'}
+
+
 def intake_counts(start, end):
     """Return aggregates only; no applicant details are loaded into this report."""
     counts = {'total': 0, 'visit': 0, 'trial': 0, 'pricing': 0, 'incheon': 0, 'anyang': 0}
@@ -208,6 +242,8 @@ def intake_counts(start, end):
 def unavailable_fields(payload):
     fields = set(payload.get('metric_errors', ())) | set(payload.get('sessionless_nulls', ()))
     fields.update(payload.get('event_errors', ()))
+    if payload.get('inspection_analysis', {}).get('status') != 'ok':
+        fields.add('inspection_analysis')
     if payload['intake'].get('status') != 'ok':
         fields.add('intake')
     return fields
@@ -259,6 +295,7 @@ def collect_once(at=None, fetch=fetch_json):
         payload = {'collected': at.isoformat(), 'window_start': start.isoformat(), 'window_end': at.isoformat(),
                    'metrics': metrics, 'metric_errors': metric_errors, 'sessionless_nulls': sessionless_nulls,
                    'event_sessions': counts, 'event_errors': errors,
+                   'inspection_analysis': inspection_counts(start, at, counts['all_non_bot'], fetch, token),
                    'intake': intake_counts(start, at)}
         summary = '일부 방문 지표가 미조회 상태입니다.' if metric_errors else ''
         if errors:
@@ -344,6 +381,7 @@ def report(at=None):
         if row['day'] in comparison_days:
             comparisons[comparison_days[row['day']]] = {
                 'window_start': item['window_start'], 'window_end': item['window_end'],
+                'inspection_analysis': item.get('inspection_analysis'),
                 'metrics': {key: item['metrics'].get(key, []) for key in
                             ('Traffic', 'ReferrerUrl', 'PopularPages')},
                 'intake': {'total': item['intake'].get('total'), 'status': item['intake'].get('status')},

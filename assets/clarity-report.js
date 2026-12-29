@@ -76,6 +76,7 @@ function mount(win){
   function comparison(){
     const range=$('clarity-compare-range'),label=range.selectedOptions[0].textContent;
     const baseline=payload.comparisons?.[range.value],current=payload.latest;
+    returningComparison(current.inspection_analysis,baseline?.inspection_analysis,label);
     const box=$('clarity-comparison');
     box.replaceChildren();
     if(!baseline){
@@ -124,6 +125,27 @@ function mount(win){
     }
     const windowText=item=>stamp(item.window_start)+' ~ '+stamp(item.window_end);
     box.append(evidence,el('p','비교 '+windowText(baseline)+' / 이번 '+windowText(current)+' (한국시간)','cr-caption cr-window-note'));
+  }
+  function returningComparison(current,prior,label){
+    const box=$('clarity-returning');
+    box.replaceChildren();
+    function available(entry){
+      return entry?.status==='ok'&&valid(entry.outside_returning);
+    }
+    function missing(entry){
+      if(entry?.status==='partial')return '점검 여부가 확인된 세션 '+value(entry.classified)+' / '+value(entry.total)+'개';
+      return entry?'점검 분류 집계를 확인할 수 없습니다.':'점검 분류 기록이 없습니다.';
+    }
+    if(!available(current)){
+      box.append(el('p','이번 구간 · '+missing(current),'cr-caption'));
+      return;
+    }
+    const count=value(current.outside_returning,'세션');
+    const both=available(prior);
+    box.append(el('strong',both?label+' 대비 '+changeText(prior.outside_returning,current.outside_returning,'세션'):'이번 구간 '+count));
+    if(both)box.append(el('p',label+' '+value(prior.outside_returning,'세션')+' → 이번 '+count,'cr-caption'));
+    else box.append(el('p',label+' · '+missing(prior),'cr-caption'));
+    box.append(el('p','이번 재방문 '+value(current.returning,'세션')+' 중 내부 점검 재방문 '+value(current.inspection_returning,'세션')+' 제외 · 전체 내부 점검 '+value(current.inspection,'세션'),'cr-caption'));
   }
   function history(){
     const data=dailyRows(payload.history,Number($('clarity-history-range').value));
