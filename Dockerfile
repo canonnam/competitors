@@ -6,6 +6,7 @@ FROM node:22-alpine AS knowledge
 WORKDIR /build
 COPY assets/competitors-data.js assets/news-badge.js ./assets/
 COPY scripts/build_competitor_knowledge.cjs ./scripts/build_competitor_knowledge.cjs
+COPY data/competitor_adjacent.json ./data/
 RUN mkdir -p data && node scripts/build_competitor_knowledge.cjs
 COPY assets/statistics-data.js ./assets/
 COPY scripts/build_service_catalogs.cjs ./scripts/build_service_catalogs.cjs
