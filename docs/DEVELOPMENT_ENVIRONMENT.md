@@ -291,4 +291,4 @@ python -m unittest test_static_pages.py test_card_knowledge.py
 `asOf`는 거래 기준일이다. 지점의 `loans`에서 `include`가 참인 행만 차입 원금에서 연결한 원금상환액을 차감해 소계에 넣는다. 미확인 차입 원금은 null이다. `updatedAt`은 항목별 게시 또는 수정일이다. 시설의 법인 송금과 은행의 원금 납입을 구분한다. 스냅샷 조회 실패와 현금출납부 조회 실패는 각각의 영역에서 재시도한다.
 
 - 2026-12-29 Docker knowledge 단계에서 build_competitor_knowledge.cjs 실행 전에 data/competitor_adjacent.json을 복사한다.
-홈페이지 점검 제외 재방문 집계는 기존 Clarity 프로젝트의 동일 24시간 조회 및 저장 자료를 사용한다. 각 정기 수집에서 봇 제외 세션이 양수이면 집계형 MCP 조회를 1회 추가한다. 확인할 SmartEvent 이름은 `vida_visit_regular_v1`와 `vida_visit_inspection_v1`이다. 홈페이지에서 점검 모드를 먼저 열어 쿠키를 설정하거나 자동화 시작 전에 점검 쿠키를 적용한다. 분류 합계가 봇 제외 세션 수를 충족하는 관측만 전날·지난주 비교에 사용한다.
+홈페이지 점검 제외 재방문 집계는 기존 Clarity 프로젝트의 동일 24시간 조회 및 저장 자료를 사용한다. 각 정기 수집에서 봇 제외 세션이 양수이면 집계형 MCP 조회를 1회 추가하고, 응답의 구간이나 조건이 다를 때만 한 번 더 조회한다. 확인할 SmartEvent 이름은 `vida_visit_regular_v1`와 `vida_visit_inspection_v1`이다. 홈페이지에서 점검 모드를 먼저 열어 쿠키를 설정하거나 자동화 시작 전에 점검 쿠키를 적용한다. 분류 합계가 봇 제외 세션 수를 충족하는 관측만 전날·지난주 비교에 사용한다.

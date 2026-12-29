@@ -198,13 +198,20 @@ def inspection_counts(start, end, total, fetch, token):
              "SmartEvent name vida_visit_regular_v1 or vida_visit_inspection_v1. InspectionCount = distinct sessions "
              "with exact SmartEvent vida_visit_inspection_v1, including sessions with both events. ReturningCount = distinct sessions where "
              "IsReturningUser=1. InspectionReturningCount = intersection of InspectionCount and ReturningCount. "
-             "An event anywhere in the session applies to the whole session. Never return identifiers.")
+             "An event anywhere in the session applies to the whole session. Preserve the exact exclusive end timestamp "
+             "in the query description; do not subtract one second or round. Never return identifiers.")
     try:
-        response = fetch(MCP, token, {'query': query, 'timezone': 'UTC'})
-        observed = session_count(response, start, end)
-        definition = response['query'].lower()
-        if not all(term in definition for term in ('non-bot', 'vida_visit_regular_v1', 'vida_visit_inspection_v1', 'returning')):
-            raise QueryMismatch('점검 분류 조건 미확인')
+        for attempt in range(2):
+            response = fetch(MCP, token, {'query': query, 'timezone': 'UTC'})
+            try:
+                observed = session_count(response, start, end)
+                definition = response['query'].lower()
+                if not all(term in definition for term in ('non-bot', 'vida_visit_regular_v1', 'vida_visit_inspection_v1', 'returning')):
+                    raise QueryMismatch('점검 분류 조건 미확인')
+                break
+            except QueryMismatch:
+                if attempt:
+                    raise
         row = {key.lower(): number(val) for key, val in response['data'][0].items()}
         classified, internal, returning, both = (row[key] for key in (
             'classifiedcount', 'inspectioncount', 'returningcount', 'inspectionreturningcount'))
