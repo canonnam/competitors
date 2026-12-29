@@ -194,16 +194,16 @@ def inspection_counts(start, end, total, fetch, token):
         return {'status': 'ok', 'inspection': 0, 'returning': 0, 'inspection_returning': 0, 'outside_returning': 0}
     query = (f"Use all distinct non-bot sessions between {start.isoformat()} inclusive and {end.isoformat()} exclusive UTC. "
              "Use the full project, no tag or returning filter on the base population. Return one integer aggregate row. "
-             "SessionCount = all distinct non-bot sessions. ClassifiedCount = distinct sessions having the custom tag "
-             "vida_visit_v1 with either value regular or inspection. InspectionCount = distinct sessions with the "
-             "value inspection, including sessions also tagged regular. ReturningCount = distinct sessions where "
+             "SessionCount = all distinct non-bot sessions. ClassifiedCount = distinct sessions having either exact "
+             "SmartEvent name vida_visit_regular_v1 or vida_visit_inspection_v1. InspectionCount = distinct sessions "
+             "with exact SmartEvent vida_visit_inspection_v1, including sessions with both events. ReturningCount = distinct sessions where "
              "IsReturningUser=1. InspectionReturningCount = intersection of InspectionCount and ReturningCount. "
-             "A tag anywhere in the session applies to the whole session. Never return identifiers.")
+             "An event anywhere in the session applies to the whole session. Never return identifiers.")
     try:
         response = fetch(MCP, token, {'query': query, 'timezone': 'UTC'})
         observed = session_count(response, start, end)
         definition = response['query'].lower()
-        if not all(term in definition for term in ('non-bot', 'vida_visit_v1', 'regular', 'inspection', 'returning')):
+        if not all(term in definition for term in ('non-bot', 'vida_visit_regular_v1', 'vida_visit_inspection_v1', 'returning')):
             raise QueryMismatch('점검 분류 조건 미확인')
         row = {key.lower(): number(val) for key, val in response['data'][0].items()}
         classified, internal, returning, both = (row[key] for key in (
