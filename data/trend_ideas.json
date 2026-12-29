@@ -1,6 +1,25 @@
 {
-  "updated": "2026-12-22",
+  "updated": "2026-12-29",
   "ideas": [
+    {
+      "id": "staff-yearend-donation",
+      "updated": "2026-12-29",
+      "title": "직원 연말 성금",
+      "summary": "연말연시에 직원들이 자발적으로 십시일반 모금한 성금을 행정복지센터에 전달하는 아이디어. 올해 110만 원을 기탁했고, 2024년 100만 원과 2025년 107만 원에 이어 3년 연속이며 누적 317만 원이다",
+      "tags": [
+        "지역연계"
+      ],
+      "articles": [
+        {
+          "title": "홍성안심요양원, 3년 연속 따뜻한 이웃사랑 실천",
+          "source": "뉴스로",
+          "date": "2026-12-28",
+          "url": "https://www.newsro.kr/articles/1966649",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-28"
+    },
     {
       "id": "fire-evac-share",
       "updated": "2026-12-16",
