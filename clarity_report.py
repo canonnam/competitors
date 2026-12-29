@@ -334,8 +334,20 @@ def report(at=None):
         attempt = latest_attempt(db)
     latest = json.loads(records[0]['payload']) if records else None
     history = []
+    comparisons = {}
+    comparison_days = {
+        (datetime.fromisoformat(records[0]['day']).date() - timedelta(days=offset)).isoformat(): str(offset)
+        for offset in (1, 7)
+    } if records else {}
     for row in reversed(records):
         item = json.loads(row['payload'])
+        if row['day'] in comparison_days:
+            comparisons[comparison_days[row['day']]] = {
+                'window_start': item['window_start'], 'window_end': item['window_end'],
+                'metrics': {key: item['metrics'].get(key, []) for key in
+                            ('Traffic', 'ReferrerUrl', 'PopularPages')},
+                'intake': {'total': item['intake'].get('total'), 'status': item['intake'].get('status')},
+            }
         history.append({'day': row['day'], 'collected': item['collected'], 'window_start': item['window_start'],
             'window_end': item['window_end'], 'sessions': item['metrics']['Traffic'][0].get('totalSessionCount'),
             'non_bot_sessions': item['event_sessions'].get('all_non_bot'),
@@ -346,7 +358,7 @@ def report(at=None):
     if at.astimezone(KST) >= next_run:
         next_run += timedelta(days=1)
     return {'site': 'https://www.thevida.co.kr/', 'timezone': 'Asia/Seoul', 'latest': latest, 'history': history,
-        'insights': insights(latest), 'sync': {'configured': bool(os.getenv('THEVIDA_BRANDSITE_CLARITY', '').strip()),
+        'comparisons': comparisons, 'insights': insights(latest), 'sync': {'configured': bool(os.getenv('THEVIDA_BRANDSITE_CLARITY', '').strip()),
         'enabled': os.getenv('CLARITY_REPORT_SYNC_ENABLED', 'true').lower() == 'true',
         'stale': bool(latest and (at - datetime.fromisoformat(latest['collected'])).total_seconds() > 30 * 3600),
         'last_attempt': attempt['at'] if attempt else None, 'error': attempt['error'] if attempt else '',

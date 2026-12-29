@@ -71,6 +71,19 @@ class ReportTests(unittest.TestCase):
         cr.init_db()
         self.assertEqual(cr.report(AT)['latest'], latest)
 
+    def test_comparisons_use_exact_observation_days_and_original_windows(self):
+        for days in (0, 5, 7):
+            cr.collect_once(AT + timedelta(days=days), fixture_fetch)
+        comparisons = cr.report(AT + timedelta(days=7))['comparisons']
+        self.assertEqual(set(comparisons), {'7'})
+        self.assertEqual(comparisons['7']['window_end'], AT.isoformat())
+        self.assertEqual(comparisons['7']['metrics']['Traffic'][0]['distinctUserCount'], 7)
+        self.assertEqual(comparisons['7']['intake'], {'status': 'ok', 'total': 0})
+        cr.collect_once(AT + timedelta(days=8, minutes=31), fixture_fetch)
+        comparisons = cr.report(AT + timedelta(days=8, minutes=31))['comparisons']
+        self.assertEqual(set(comparisons), {'1'})
+        self.assertEqual(comparisons['1']['window_start'], (AT + timedelta(days=6)).isoformat())
+
     def test_failed_export_preserves_last_success_and_redacts_errors(self):
         cr.collect_once(AT, fixture_fetch)
         prior = cr.report(AT)['latest']
