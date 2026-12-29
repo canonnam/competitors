@@ -61,7 +61,59 @@
     }
   }
 
-  function findingRow(finding) {
+  // The report supplies one audited explanation. Do not infer missing source values.
+  function inspector() {
+    const dialog = element('dialog');
+    dialog.className = 'kb-inspector';
+    dialog.setAttribute('aria-labelledby', 'finding-title');
+    const head = element('div'), title = element('h2'), close = element('button', '닫기');
+    head.className = 'kb-inspector-head';
+    title.id = 'finding-title';
+    close.className = 'ui-button';
+    close.addEventListener('click', () => dialog.close());
+    head.append(title, close);
+    const body = element('div'), foot = element('div'), position = element('span');
+    body.className = 'kb-inspector-body';
+    foot.className = 'kb-inspector-foot';
+    position.setAttribute('aria-live', 'polite');
+    const prev = element('button', '이전'), next = element('button', '다음');
+    prev.className = next.className = 'ui-button';
+    foot.append(prev, position, next);
+    dialog.append(head, body, foot);
+    document.body.append(dialog);
+    let list, index, origin;
+    function show(i) {
+      index = i;
+      const finding = list[i];
+      origin?.closest('tr').classList.remove('kb-current');
+      origin = byId('verification-rows').rows[i].querySelector('button');
+      origin.closest('tr').classList.add('kb-current');
+      title.textContent = branches[finding.branch] + ' · ' + categories[finding.category];
+      const badge = element('span', types[finding.type]);
+      badge.className = 'ui-status';
+      badge.dataset.status = finding.type === 'difference' ? 'warning' : 'info';
+      body.replaceChildren(badge, element('p', monthLabel(finding.month) + (finding.date ? ' · ' + finding.date : '')));
+      if (finding.subject) body.append(element('h3', finding.subject));
+      const result = element('p', finding.detail);
+      result.className = 'kb-finding-detail';
+      body.append(result);
+      position.textContent = (i + 1) + ' / ' + list.length;
+      prev.disabled = i === 0;
+      next.disabled = i === list.length - 1;
+      if (!dialog.open) dialog.showModal();
+      body.scrollTop = 0;
+      if (document.activeElement === document.body || document.activeElement?.disabled) close.focus();
+    }
+    prev.onclick = () => show(index - 1);
+    next.onclick = () => show(index + 1);
+    dialog.onclose = () => {
+      origin?.closest('tr').classList.remove('kb-current');
+      origin?.focus({preventScroll:true});
+    };
+    return (rows, i) => { list = rows; show(i); };
+  }
+
+  function findingRow(finding, open) {
     const row = element('tr');
     const month = element('td', monthLabel(finding.month));
     if (finding.date) month.append(element('small', finding.date));
@@ -70,6 +122,12 @@
     const detail = element('td');
     if (finding.subject) detail.append(element('strong', finding.subject));
     detail.append(element('span', finding.detail));
+    const inspect = element('button', '상세 보기');
+    inspect.className = 'ui-button kb-finding-open';
+    inspect.type = 'button';
+    inspect.setAttribute('aria-haspopup', 'dialog');
+    inspect.addEventListener('click', open);
+    detail.append(inspect);
     row.append(month, element('td', branches[finding.branch]), task, detail);
     return row;
   }
@@ -84,6 +142,7 @@
       option.value = month;
       monthFilter.append(option);
     }
+    const inspect = inspector();
     const refresh = () => {
       const month = monthFilter.value;
       renderOverview(report, month ? [month] : months);
@@ -92,7 +151,7 @@
         (!branchFilter.value || item.branch === branchFilter.value) &&
         (!categoryFilter.value || item.category === categoryFilter.value) &&
         (!typeFilter.value || item.type === typeFilter.value));
-      byId('verification-rows').replaceChildren(...current.map(findingRow));
+      byId('verification-rows').replaceChildren(...current.map((item, i) => findingRow(item, () => inspect(current, i))));
       byId('verification-table').hidden = !current.length;
       byId('verification-result').textContent = current.length ?
         `기록 차이 ${count(current, 'difference')}건 · 추가 확인 ${count(current, 'review')}건` :

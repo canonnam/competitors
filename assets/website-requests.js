@@ -73,6 +73,7 @@
     make("span", "badge status-" + status, statuses[status]);
   function message(text, error = false) {
     $("message").textContent = text;
+    if (error && $("detail-feedback")) $("detail-feedback").textContent = text;
     $("message").classList.toggle("error", error);
   }
   function updateBusy() {
@@ -188,16 +189,20 @@
     renderRows();
     renderDetail();
     $("detail-heading").focus({ preventScroll: true });
-    if (window.matchMedia("(max-width:960px)").matches)
-      $("request-detail").scrollIntoView({ block: "start" });
   }
+  $("request-detail").addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closeDetail();
+  });
   function closeDetail() {
+    if (saving) return;
+    if (drafts.has(selectedId) && !window.confirm("저장 전 메모와 상태는 이 페이지에서만 유지됩니다. 목록으로 돌아갈까요?")) return;
     const previousId = selectedId;
     selectedId = null;
     renderRows();
     renderDetail();
     const trigger = [...$("request-rows").querySelectorAll("button")].find(
-      (button) => button.dataset.requestId === previousId,
+      (button) => button.dataset.requestId === String(previousId),
     );
     (trigger || $("list-heading")).focus({ preventScroll: true });
     if (window.matchMedia("(max-width:960px)").matches)
@@ -209,6 +214,7 @@
     panel.replaceChildren();
     $("request-board").classList.toggle("detail-open", Boolean(item));
     if (!item) {
+      if (panel.open) panel.close();
       const empty = make("div", "detail-placeholder"),
         mark = make("span", "placeholder-mark", "≡");
       mark.setAttribute("aria-hidden", "true");
@@ -316,16 +322,8 @@
     controls.append(
       statusLabel,
       noteLabel,
-      saveRow,
       feedback,
-      make(
-        "p",
-        "detail-updated",
-        "마지막 저장 · " +
-          dateText(item.updated) +
-          " " +
-          timeText(item.updated),
-      ),
+      saveRow,
     );
     controls.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -358,7 +356,16 @@
       });
     });
     body.append(controls);
+    const timeline = make("section", "kb-timeline");
+    timeline.append(make("h3", "detail-section-title", "접수·저장 이력"));
+    timeline.append(make("p", "", dateText(item.created) + " " + timeText(item.created) + " · 접수"));
+    if (item.updated && item.updated !== item.created)
+      timeline.append(make("p", "", dateText(item.updated) + " " + timeText(item.updated) + " · 마지막 저장"));
+    body.insertBefore(timeline, controls);
+    saveRow.classList.add("kb-inspector-foot");
     panel.append(topbar, body);
+    if (!panel.open) panel.showModal();
+    panel.scrollTop = 0;
     updateBusy();
   }
   async function load() {

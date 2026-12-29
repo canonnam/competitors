@@ -13,7 +13,7 @@
     clearTimeout(noticeTimer);out.textContent=value;out.hidden=!value;out.classList.toggle('li-error',error);
     if(value&&!error)noticeTimer=setTimeout(()=>{out.hidden=true;},6000);
   }
-  function formHtml(branch){const p=branch.policy||{};return `<div class="li-dialog-heading"><h2 id="li-edit-title-${branch.id}">${esc(branch.name)} 보험 정보</h2><button class="ui-button ui-info-button li-icon-button" type="button" data-close aria-label="보험 정보 창 닫기">${UI.icon('close')}</button></div><form data-id="${branch.id}" data-version="${branch.version}"><div class="li-fields"><label>보험 이름<input name="insuranceName" maxlength="150" value="${esc(p.insuranceName)}" autocomplete="off"></label><label>현재 보험 가입 인원<input name="insuredCount" type="number" min="0" max="10000" step="1" required value="${esc(p.insuredCount)}" inputmode="numeric"></label><div class="li-date-fields"><label>가입 시작일<input name="startDate" type="date" min="2000-01-01" max="2100-12-31" value="${esc(p.startDate)}"></label><label>가입 만료일<input name="endDate" type="date" min="2000-01-01" max="2100-12-31" value="${esc(p.endDate)}"></label></div><label>보험 증서 업로드<input name="certificate" type="file" accept="application/pdf,image/jpeg,image/png,image/webp"></label><span class="li-muted">PDF·JPG·PNG·WEBP, 최대 10MB. 새 증서는 저장할 때 기존 증서를 교체합니다.</span></div><div class="li-actions"><button class="ui-button" type="button" data-extract disabled>증서에서 정보 추출</button><button class="ui-button ui-button--primary" type="submit">확인 후 저장</button></div><p class="li-message" role="status" aria-live="polite"></p><details data-original hidden><summary>증서에서 읽은 내용 확인</summary><pre class="li-original"></pre></details></form>`;}
+  function formHtml(branch){const p=branch.policy||{};return `<div class="li-dialog-heading"><h2 id="li-edit-title-${branch.id}">${esc(branch.name)} 보험 정보</h2><button class="ui-button ui-info-button li-icon-button" type="button" data-close aria-label="보험 정보 창 닫기">${UI.icon('close')}</button></div><form data-id="${branch.id}" data-version="${branch.version}"><div class="kb-insured" role="status"></div><div class="li-fields"><label>보험 이름<input name="insuranceName" maxlength="150" value="${esc(p.insuranceName)}" autocomplete="off"></label><label>현재 보험 가입 인원<input name="insuredCount" type="number" min="0" max="10000" step="1" required value="${esc(p.insuredCount)}" inputmode="numeric"></label><div class="li-date-fields"><label>가입 시작일<input name="startDate" type="date" min="2000-01-01" max="2100-12-31" value="${esc(p.startDate)}"></label><label>가입 만료일<input name="endDate" type="date" min="2000-01-01" max="2100-12-31" value="${esc(p.endDate)}"></label></div><label>보험 증서 업로드<input name="certificate" type="file" accept="application/pdf,image/jpeg,image/png,image/webp"></label><span class="li-muted">PDF·JPG·PNG·WEBP, 최대 10MB. 새 증서는 저장할 때 기존 증서를 교체합니다.</span></div><div class="li-actions"><button class="ui-button" type="button" data-extract disabled>증서에서 정보 추출</button><button class="ui-button ui-button--primary" type="submit">확인 후 저장</button></div><p class="li-message" role="status" aria-live="polite"></p><details data-original hidden><summary>증서에서 읽은 내용 확인</summary><pre class="li-original"></pre></details></form>`;}
   function draw(data,savedId){
     for(const branch of data.branches){
       branches.set(branch.id,branch);
@@ -36,10 +36,22 @@
     tips.hide();let dialog=document.getElementById('li-edit-'+id);
     if(dialog&&!dialog.open&&Number(dialog.querySelector('form').dataset.version)!==branch.version){dialog.remove();dialog=null;pending.delete(id);}
     if(!dialog){dialog=document.createElement('dialog');dialog.id='li-edit-'+id;dialog.className='li-dialog';dialog.setAttribute('aria-labelledby','li-edit-title-'+id);dialog.innerHTML=formHtml(branch);document.body.append(dialog);bind(dialog);}
+    dialog.refreshCounts();
     if(!dialog.open)dialog.showModal();
   }
   function bind(dialog){
     const form=dialog.querySelector('form'),id=Number(form.dataset.id),fileInput=form.elements.certificate,out=form.querySelector('.li-message'),extractButton=form.querySelector('[data-extract]');
+    dialog.refreshCounts=()=>{
+      const branch=branches.get(id), total=branch.occupancy?.total, field=form.elements.insuredCount;
+      const insured=field.valueAsNumber, known=Number.isInteger(total), valid=field.validity.valid&&Number.isInteger(insured);
+      const summary=form.querySelector('.kb-insured');
+      const label=branch.stale?'이전 현원':'현원';
+      const gap=known&&valid&&!branch.stale?total-insured:null;
+      summary.textContent=label+' '+(known?total+'명':'미조회')+' · 가입 '+(valid?insured+'명':'미입력')+
+        (gap===null?' · 대조 보류':gap===0?' · 인원 일치':' · '+Math.abs(gap)+'명 차이');
+      summary.classList.toggle('kb-caution',gap!==0);
+    };
+    form.elements.insuredCount.addEventListener('input',dialog.refreshCounts);
     let busy=false;
     const setBusy=value=>{busy=value;form.querySelectorAll('input,button').forEach(el=>{el.disabled=value;});extractButton.disabled=value||!pending.has(id);};
     dialog.querySelector('[data-close]').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{document.querySelector(`[data-li-edit="${id}"]`)?.focus({preventScroll:true});tips.hide();});
@@ -54,6 +66,7 @@
       try{
         const {extract}=await import('/assets/liability-ocr.js?v=20261002-1'),text=await extract(pending.get(id),value=>{out.textContent=value;}),proposal=window.LiabilityCertificate.parse(text);
         for(const key of ['insuranceName','insuredCount','startDate','endDate'])if(proposal[key]!==null)form.elements[key].value=proposal[key];
+        dialog.refreshCounts();
         const original=form.querySelector('[data-original]');original.hidden=false;original.querySelector('pre').textContent=text.slice(0,50000);
         out.textContent=`추출한 값은 아직 저장되지 않았습니다. 증서 원문과 비교해 확인·수정해주세요.${proposal.missing.length?' 직접 확인할 항목: '+proposal.missing.join(', ')+'.':''}`;
       }catch(error){out.textContent=(/[가-힣]/.test(error.message||'')?error.message:'증서에서 글자를 읽지 못했습니다.')+' 보험 정보를 직접 입력해 증서와 함께 저장할 수 있습니다.';out.classList.add('li-error');}
@@ -67,7 +80,7 @@
       try{
         const file=pending.get(id);
         if(file){const encoded=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(new Error('증서 파일을 읽지 못했습니다.'));reader.readAsDataURL(file);});body.certificate={name:file.name,type:file.type,data:encoded};}
-        draw(await request('/api/liability-insurance/'+id,body),id);out.textContent='보험 정보가 저장되었습니다.';dialog.close();notify('보험 정보가 저장되었습니다.');
+        draw(await request('/api/liability-insurance/'+id,body),id);out.textContent='보험 정보가 저장되었습니다.';dialog.close();dialog.remove();notify('보험 정보가 저장되었습니다.');
       }catch(error){out.textContent=error.message;out.classList.add('li-error');}
       finally{setBusy(false);}
     });

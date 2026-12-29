@@ -165,9 +165,19 @@
   }
   function showTask(task, from) {
     const list = openDetail(task, from);
+    const timing = node('section');
+    timing.className = 'kb-task-timing';
+    timing.append(node('strong','주기·처리 시점'),node('p',task.when));
+    list.before(timing);
     addField(list, task.group, task.who);
-    addField(list, '주기·처리 시점', task.when);
-    addField(list, '준비·확인 자료', task.docs === '–' ? '별도 서식은 확인되지 않았습니다.' : task.docs.replaceAll(',', ', '));
+    if (task.docs === '–') addField(list,'준비·확인 자료','별도 서식은 확인되지 않았습니다.');
+    else {
+      const files = node('dd');
+      files.className = 'kb-task-files';
+      const items = task.docs.split(/,(?![^()]*\))/).map(v=>v.trim()).filter(Boolean);
+      for (const text of items) files.append(node('div',text));
+      list.append(node('dt','준비·확인 자료'),files);
+    }
     if (task.proof && task.proof !== '원문에 따라 확인') addField(list, '실무 증빙 예시', task.proof.replaceAll(',', ', '));
     related('연결 지침·문서', data.guides.filter(g => g.related.includes(data.tasks.indexOf(task))), g => showItem(g, task));
     if (task.source && task.group!=='기관 자체 기준') body.append(link(task.source.label, task.source.url));

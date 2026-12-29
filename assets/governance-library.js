@@ -222,7 +222,7 @@
     card.append(fileView(d,byRecord.get(d.recordKey),sources,false,isArchive(d)));
     const old=documents.filter(x=>x.branch===branch&&x.kind===kind&&x.recordKey===d.recordKey&&x.revision<d.revision).sort((a,b)=>b.revision-a.revision);
     if(old.length){
-     const history=win.LibraryPopup.history(d.title,branches[d.branch]+' · '+d.year+'년',old.map(x=>fileView(x,[],sources,true)));
+     const history=win.LibraryPopup.history(d.title,branches[d.branch]+' · '+d.year+'년',old.map(x=>fileView(x,[],sources,true)),d);
      card.querySelector('.bp-card-actions').append(history);
     }
     (isArchive(d)?archive:list).append(card);

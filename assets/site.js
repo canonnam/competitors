@@ -27,3 +27,32 @@ if (typeof window.openFeedback !== 'function') {
     dialog.showModal();
   };
 }
+
+// Guard user-initiated dismissal only. Successful saves close their own dialog.
+(() => {
+  const edited = new WeakSet();
+  const target = '#bp-dialog, dialog.li-dialog, #kb-feedback-dialog';
+  function mark(event) {
+    const dialog = event.target.closest?.(target);
+    if (dialog) edited.add(dialog);
+  }
+  function guard(event) {
+    const dialog = event.target.closest?.(target);
+    if (!dialog || !dialog.open) return;
+    if (event.type === 'click' && !event.target.closest('#bp-close,#bp-cancel,[data-close],.kb-dialog-actions button[type="button"]')) {
+      if (event.target !== dialog) return;
+      const r = dialog.getBoundingClientRect();
+      if (event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom) return;
+    }
+    const busy = dialog.querySelector('button[type="submit"]:disabled');
+    if (busy || (edited.has(dialog) && !window.confirm('저장하지 않은 입력이 있습니다. 창을 닫을까요?'))) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }
+  document.addEventListener('input',mark,true);
+  document.addEventListener('change',mark,true);
+  document.addEventListener('cancel',guard,true);
+  document.addEventListener('click',guard,true);
+  document.addEventListener('close',event=>edited.delete(event.target),true);
+})();

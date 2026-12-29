@@ -173,6 +173,10 @@ for (const [name, kind] of Object.entries(libraries)) {
     assert.equal(history.open,false);
     controls.at(-1).click();
     assert.equal(history.open,true);
+    const currentVersion=history.querySelector('.kb-current-version');
+    assert.equal(currentVersion.querySelector('strong').textContent,'원본 1');
+    assert.equal(currentVersion.querySelector('a').getAttribute('href'),documents[1].downloadUrl);
+    assert.equal(history.querySelector('.kb-previous-versions .bp-title').textContent,'원본 0');
     assert.deepEqual([...history.querySelectorAll('.bp-title')].map(n=>n.textContent),['원본 0']);
     assert.equal(history.querySelector('.bp-history-item a').getAttribute('aria-label'),'인천점 원본 0 버전 1 원본 다운로드');
     assert.equal(history.querySelectorAll('dialog, .bp-card-actions').length,0);

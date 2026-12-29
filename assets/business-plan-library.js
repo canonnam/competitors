@@ -76,7 +76,7 @@
           actions.append(add);
           if(list.length>1){
             const previous=list.slice(1).map(item=>fileView(item,true));
-            actions.append(win.LibraryPopup.history(list[0].title,branches[branch]+' · '+year+'년 · '+label,previous));
+            actions.append(win.LibraryPopup.history(list[0].title,branches[branch]+' · '+year+'년 · '+label,previous,list[0]));
           }
           cols.append(column);
         }

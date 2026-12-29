@@ -36,13 +36,27 @@
    wrapper.append(trigger,dialog);
    return wrapper;
   }
-  function history(documentTitle,context,items){
+  function history(documentTitle,context,items,current){
    const title='이전 버전 '+items.length+'건';
    const trigger=node('button','ui-button bp-history-trigger','이전 버전');
    trigger.setAttribute('aria-label',documentTitle+' '+title);
    trigger.title=title;
    const content=node('div','bp-versions');
-   content.append(...items);
+   if(current){
+    const latest=node('section','kb-current-version');
+    latest.append(node('h3','','최신 등록본 · 버전 '+current.revision),
+      node('strong','',current.title),node('p','bp-meta',current.filename));
+    if(current.documentDate)latest.append(node('p','bp-meta',current.documentDate));
+    if(current.needsReview)latest.append(node('span','ui-status','확인 필요'));
+    if(current.note)latest.append(node('p','bp-note',current.note));
+    const link=node('a','ui-button','최신 원본 다운');
+    link.href=current.downloadUrl;
+    link.download=current.filename;
+    latest.append(link);
+    const prior=node('section','kb-previous-versions');
+    prior.append(node('h3','','이전 등록본'),...items);
+    content.append(latest,prior);
+   }else content.append(...items);
    const control=create(trigger,title,context+' · '+documentTitle,content);
    control.classList.add('bp-history-control');
    return control;
