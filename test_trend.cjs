@@ -8,14 +8,20 @@ const data = JSON.parse(fs.readFileSync('data/trend_ideas.json', 'utf8'));
 const ideas = prepareIdeas(data);
 
 test('merged trend ideas stay newest-first and keep blocked links', () => {
-  assert.equal(data.updated, '2026-12-29');
-  assert.equal(ideas.length, 140);
-  assert.equal(ideas.reduce((sum, idea) => sum + idea.articles.length, 0), 214);
+  assert.equal(data.updated, '2026-12-30');
+  assert.equal(ideas.length, 143);
+  assert.equal(ideas.reduce((sum, idea) => sum + idea.articles.length, 0), 217);
   assert.equal(ideas.filter(idea => idea.articles.length >= 2).length, 43);
-  assert.equal(ideas[0].id, 'staff-yearend-donation');
-  assert.equal(ideas[0].lastDate, '2026-12-28');
-  assert.equal(ideas[0].articles[0].url, 'https://www.newsro.kr/articles/1966649');
-  assert.doesNotMatch(ideas[0].title + ideas[0].summary, /홍성|충남|안심요양원|김영만|이현주|김유리/);
+  assert.equal(ideas[0].id, 'consult-cost-questions');
+  assert.equal(ideas[0].lastDate, '2026-12-29');
+  assert.equal(ideas[1].id, 'cctv-viewing-notice');
+  assert.equal(ideas[1].lastDate, '2026-12-29');
+  assert.equal(ideas.find(idea => idea.id === 'children-choir-visit').lastDate, '2026-12-23');
+  assert.equal(ideas.find(idea => idea.id === 'staff-yearend-donation').lastDate, '2026-12-28');
+  assert.doesNotMatch(ideas.find(idea => idea.id === 'consult-cost-questions').title + ideas.find(idea => idea.id === 'consult-cost-questions').summary, /dolbomhannun|octobaksok|요양기관 찾기/);
+  assert.doesNotMatch(ideas.find(idea => idea.id === 'cctv-viewing-notice').title + ideas.find(idea => idea.id === 'cctv-viewing-notice').summary, /60일|10일|yoyangcheck|microcat/);
+  assert.doesNotMatch(ideas.find(idea => idea.id === 'children-choir-visit').title + ideas.find(idea => idea.id === 'children-choir-visit').summary, /안성|시립소년소녀|이차연/);
+  assert.doesNotMatch(ideas.find(idea => idea.id === 'staff-yearend-donation').title + ideas.find(idea => idea.id === 'staff-yearend-donation').summary, /홍성|충남|안심요양원|김영만|이현주|김유리/);
   assert.equal(ideas.filter(idea => idea.articles.some(article => article.url.includes('freeboard_id=2478'))).length, 1);
   const cheer = ideas.find(idea => idea.id === 'csat-cheer-letter');
   assert.equal(cheer.lastDate, '2026-11-02');
@@ -52,7 +58,7 @@ test('a newer article on an old idea moves that card first', () => {
 
 test('article identities follow each idea article for the unread count', () => {
   const ids = articleIds(data);
-  assert.equal(ids.length, 214);
+  assert.equal(ids.length, 217);
   assert.equal(new Set(ids).size, ids.length);
   const sample = {ideas: [
     {id:'old', articles:[{date:'2026-11-03', url:'https://example.com/new'}, {date:'2020-01-01', url:'https://example.com/old'}]},
@@ -65,7 +71,7 @@ test('article identities follow each idea article for the unread count', () => {
     'old\n2020-01-01\nhttps://example.com/old',
     'recent\n2026-10-01\nhttps://example.com/old'
   ]);
-  assert.equal(homeMeta(data), '최근 기사 2026. 12. 28 · 아이디어 140개');
+  assert.equal(homeMeta(data), '최근 기사 2026. 12. 29 · 아이디어 143개');
   const html = fs.readFileSync('index.html', 'utf8');
   assert.match(html, /id="home-trend-meta" class="meta">최근 기사 확인 중/);
   assert.ok(html.includes('/assets/trend.js?v=20261112-today'));
@@ -203,18 +209,22 @@ test('curated cards use their own reflection date, including updated ideas with 
   assert.deepEqual(new Set(fortyninth.map(idea=>idea.id)),new Set([
     'staff-yearend-donation'
   ]));
-  assert.ok([...today,...next,...third,...sixth,...seventh,...eighth,...ninth,...tenth,...thirteenth,...fourteenth,...fifteenth,...sixteenth,...seventeenth,...twentieth,...twentyfirst,...twentysecond,...twentythird,...twentyfourth,...twentyseventh,...twentyeighth,...twentyninth,...thirtieth,...thirtyfourth,...thirtyfifth,...thirtysixth,...thirtyseventh,...thirtyeighth,...fortysecond,...fortyninth].every(idea=>idea.lastDate<=idea.updated));
-  assert.equal(ideas.some(idea=>isToday(idea.updated,now+49*86400000)),false);
+  const fiftieth=ideas.filter(idea=>isToday(idea.updated,now+49*86400000));
+  assert.deepEqual(new Set(fiftieth.map(idea=>idea.id)),new Set([
+    'consult-cost-questions','cctv-viewing-notice','children-choir-visit'
+  ]));
+  assert.ok([...today,...next,...third,...sixth,...seventh,...eighth,...ninth,...tenth,...thirteenth,...fourteenth,...fifteenth,...sixteenth,...seventeenth,...twentieth,...twentyfirst,...twentysecond,...twentythird,...twentyfourth,...twentyseventh,...twentyeighth,...twentyninth,...thirtieth,...thirtyfourth,...thirtyfifth,...thirtysixth,...thirtyseventh,...thirtyeighth,...fortysecond,...fortyninth,...fiftieth].every(idea=>idea.lastDate<=idea.updated));
+  assert.equal(ideas.some(idea=>isToday(idea.updated,now+50*86400000)),false);
 });
 
 test('more button pages newest-first results and a new search starts over', () => {
   assert.equal(PAGE_SIZE, 12);
-  assert.equal(ideas.length, 140);
+  assert.equal(ideas.length, 143);
   let shown = PAGE_SIZE;
   const first = paginate(ideas, shown);
   assert.equal(first.shown, 12);
   assert.equal(first.hasMore, true);
-  assert.equal(moreLabel(first), '더보기 (12/140)');
+  assert.equal(moreLabel(first), '더보기 (12/143)');
   assert.equal(first.items[0].id, ideas[0].id);
   shown += PAGE_SIZE;
   const second = paginate(ideas, shown);

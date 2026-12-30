@@ -1,6 +1,66 @@
 {
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "ideas": [
+    {
+      "id": "consult-cost-questions",
+      "updated": "2026-12-30",
+      "title": "상담 전 비용 질문",
+      "summary": "상담 전에 월 이용료에 포함되는 항목, 별도로 내는 비급여 항목, 추가 비용이 생기는 조건을 같은 질문으로 비교할 수 있게 보호자 체크리스트 카드로 연재하는 아이디어",
+      "tags": [
+        "가족소통",
+        "홍보"
+      ],
+      "articles": [
+        {
+          "title": "요양원 상담 전 '가족이 꼭 물어볼 비용 질문 3가지'",
+          "source": "X",
+          "date": "2026-12-29",
+          "url": "https://x.com/octobaksok/status/2137853999168778329",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-29"
+    },
+    {
+      "id": "cctv-viewing-notice",
+      "updated": "2026-12-30",
+      "title": "CCTV 열람 안내문",
+      "summary": "보관 기간, 열람 요청 절차, 침실 촬영 동의 기준을 관련 법령과 자체 규정을 확인한 뒤 보호자에게 미리 안내하는 아이디어",
+      "tags": [
+        "가족소통",
+        "홍보"
+      ],
+      "articles": [
+        {
+          "title": "요양원 CCTV, 보호자가 영상 보여 달라고 하면 바로 볼 수 있을까?",
+          "source": "X",
+          "date": "2026-12-29",
+          "url": "https://x.com/microcat0006/status/2137891688668659839",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-29"
+    },
+    {
+      "id": "children-choir-visit",
+      "updated": "2026-12-30",
+      "title": "어린이 합창 위문 공연",
+      "summary": "어린이 합창단을 초청해 요양원과 주간보호에서 옛 동요와 캐럴 메들리로 찾아가는 음악회를 여는 아이디어",
+      "tags": [
+        "프로그램",
+        "지역연계"
+      ],
+      "articles": [
+        {
+          "title": "안성시립소년소녀합창단, 어르신 위한 '찾아가는 음악회' 개최",
+          "source": "중부시사신문",
+          "date": "2026-12-23",
+          "url": "https://www.gninews.co.kr/news/article.html?no=907282",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-23"
+    },
     {
       "id": "staff-yearend-donation",
       "updated": "2026-12-29",
