@@ -719,10 +719,25 @@ function drawBuilding(ctx,w,h){
     }
   }
   const used=observationReserved();
+  const halfWidth=(X*Math.abs(c)+Z*Math.abs(s))*scale;
   for(const target of window.FacilityObservation.spaceMarkers(project,observation.mapped(),mode,selectedFloor)){
+    if(target.kind==='floor'&&w<=500)continue;
     if(!showNames&&target.kind==='space'&&!target.hasSummary)continue;
     const badge=observationBadge(target),line=observationLine(target);
     $('observation-markers').append(badge);
+    if(target.kind==='floor'){
+      // Alternate outside the facade and leave room for the labels on the left.
+      const side=floors.findIndex(f=>f.level===target.level)%2?1:-1;
+      const edge=w/2+side*(halfWidth+(side<0?32:4));
+      const y=h/2+12+(rise/2-elevation(target.level)+project.height/2)*b*scale;
+      const offset=badge.offsetWidth/2+22;
+      if(halfWidth+offset+badge.offsetWidth/2+38<=w/2){
+        placeObservation({badge,line},edge+side*offset,y,w,h,used);
+        line.setAttribute('x1',edge);
+        continue;
+      }
+      if(w<760){badge.hidden=true;line.style.display='none';continue;}
+    }
     const [x,y]=projectPoint(target.x,target.z,elevation(target.level));
     placeObservation({badge,line},x,y,w,h,used);
   }
