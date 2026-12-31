@@ -145,3 +145,48 @@
 @media print { .dash-shortcuts,.dash-refresh { display:none; } .dash-ad-footer .dash-table-wrap { max-height:none; overflow:visible; } }
 
 .dash-ad-branch + .dash-ad-branch{margin-top:24px;padding-top:20px;border-top:1px solid var(--ui-border)}
+
+/* Read-only overview below the original facility viewer. */
+@media screen {
+  .kb-dashboard .dash-sites { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin-bottom:20px; }
+  .dash-sites>.dash-empty { grid-column:1/-1; }
+  .kb-dashboard .dash-site {
+    position:relative; isolation:isolate; padding:24px; border-radius:var(--ui-card-radius);
+    background:#0b4846; color:#fff; overflow:hidden; min-width:0;
+  }
+  .kb-dashboard .dash-site:nth-child(even) { background:#233e60; }
+  .kb-dashboard .dash-site::after {
+    content:""; position:absolute; inset:0 0 0 auto; z-index:-1; width:48%; pointer-events:none;
+    background:url("/assets/brand/branch-house.svg") right bottom / contain no-repeat;
+  }
+  .kb-dashboard .dash-site h2 { color:white; font-size:22px; }
+  .dash-site-total { display:flex; flex-wrap:wrap; gap:10px; align-items:baseline; margin:8px 0; font-size:14px; }
+  .dash-site-total strong { font-size:34px; line-height:1.25; letter-spacing:-.05em; }
+  .kb-dashboard .dash-site p,.kb-dashboard .dash-site small { color:white; font-size:14px; }
+  .kb-dashboard .dash-site small { display:block; color:#dcf0ed; font-size:12px; }
+  .dash-site-links { display:flex; gap:7px; flex-wrap:wrap; margin-top:16px; }
+  .kb-dashboard .dash-site-links a { border:1px solid #ffffff70; border-radius:10px; background:#103938; color:white; text-decoration:none; font-size:13px; font-weight:600; padding:9px 13px; }
+  .kb-dashboard .dash-site:nth-child(even) a { background:#172f4d; }
+  .kb-dashboard .dash-site-links a:hover { text-decoration:underline; }
+  body.kb-navigable .dash-site-links a:focus-visible { outline-color:white; }
+  .kb-dashboard :is(#dashboard-liability-title,#dashboard-residents-title) { scroll-margin-top:calc(var(--kb-header-height,80px) + 20px); }
+  .kb-dashboard .dash-directory { color:white; font-size:14px; font-weight:650; background:var(--ui-primary); border-radius:var(--ui-control-radius); padding:10px 16px; text-decoration:none; }
+  .kb-dashboard .dash-directory:hover { background:var(--ui-primary-hover); }
+  .dash-heading h1 { color:var(--ui-text); font-size:clamp(24px,2.2vw,30px); letter-spacing:-.05em; }
+  .kb-dashboard .dash-metric { border-top:1px solid var(--ui-border); gap:6px; padding:18px; }
+  .kb-dashboard .dash-metric strong { color:var(--ui-primary); letter-spacing:-.04em; }
+  .kb-dashboard .dash-metric[data-warning=true] strong { color:var(--ui-warning); }
+  .kb-dashboard .dash-metric:hover { border-color:var(--ui-primary); background:var(--ui-hover); }
+  .kb-dashboard .dash-panel-head a { color:var(--ui-primary); font-weight:650; }
+  .dash-panel .dash-request-counts>div:not([data-status]) { background:#f3f6f7; border-radius:12px; }
+}
+@media screen and (max-width:850px) {
+  .kb-dashboard .dash-sites { grid-template-columns:1fr; gap:12px; }
+  .kb-dashboard .dash-site { padding:18px; }
+  .kb-dashboard .dash-metric { padding:13px; }
+}
+@media screen and (max-width:470px) {
+  .kb-dashboard .dash-heading .dash-date { order:3; flex-basis:100%; text-align:left; }
+  .kb-dashboard .dash-site::after { width:39%; bottom:auto; height:105px; top:0; }
+  .kb-dashboard .dash-site-total strong { font-size:27px; }
+}

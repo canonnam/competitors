@@ -84,6 +84,58 @@
       view(value) { state.view=value==='list'?'list':'cards'; save(); }
     };
   }
+  // Only existing query filters are eligible. The native control still owns the
+  // value, allowed choices, disabled state, URL handling and request lifecycle.
+  function branchOptions(win,main) {
+    const ids=['ref-branch','bt-branch','bp-branch','verification-branch','ad-branch',
+      'pi-branch','rh-branch','visibility-branch'];
+    for(const id of ids){
+      const select=main.querySelector('select#'+id);
+      if(!select||select.closest('dialog,form')||select.options.length<2||select.options.length>3)continue;
+      const doc=select.ownerDocument;
+      const label=select.closest('label');
+      const source=label||select;
+      const group=doc.createElement('div');
+      group.className='kb-branch-options';
+      group.setAttribute('role','group');
+      const caption=select.labels?.[0]?.firstChild?.textContent?.trim();
+      group.setAttribute('aria-label',select.getAttribute('aria-label')||caption||'지점 선택');
+      const options=Array.from(select.options);
+      const controls=options.map(option=>{
+        const choice=doc.createElement('button');
+        choice.type='button';
+        choice.textContent=option.label;
+        choice.addEventListener('click',()=>{
+          if(select.matches(':disabled')||option.disabled||option.selected)return;
+          select.value=option.value;
+          select.dispatchEvent(new win.Event('change',{bubbles:true}));
+          sync();
+        });
+        group.append(choice);
+        return choice;
+      });
+      function sync(){
+        // Revert to the original filter if its permissions or choices change.
+        const fallback=select.hidden||source.hidden||select.selectedIndex<0||
+          select.options.length!==options.length||options.some((o,i)=>o!==select.options[i]||o.hidden);
+        source.classList.toggle('kb-branch-original',!fallback);
+        group.hidden=fallback;
+        controls.forEach((choice,i)=>{
+          choice.setAttribute('aria-pressed',String(options[i].selected));
+          choice.disabled=select.matches(':disabled')||options[i].disabled;
+        });
+      }
+      source.after(group);
+      select.addEventListener('change',sync);
+      // Existing upload flows can set select.value directly before closing.
+      win.addEventListener('pageshow',sync);
+      doc.addEventListener('close',sync,true);
+      win.addEventListener('kb-feature-published',sync);
+      const observer=new win.MutationObserver(sync);
+      observer.observe(source,{attributes:true,attributeFilter:['disabled','hidden','selected'],childList:true,subtree:true});
+      sync();
+    }
+  }
   function mount(win) {
     const doc = win.document;
     if (doc.body.dataset.shared === 'true' || doc.getElementById('kb-navigation')) return;
@@ -156,7 +208,11 @@
       const observer=new win.ResizeObserver(()=>doc.body.style.setProperty('--kb-header-height',header.getBoundingClientRect().height+'px'));
       observer.observe(header);
     }
-    const homeLink=el('a','kb-sidebar-home','대시보드');homeLink.href='/';if(!home)sidebar.append(homeLink);
+    const homeLink=el('a','kb-sidebar-home','대시보드');homeLink.href='/';if(!home){
+      const allLink=el('a','kb-sidebar-home','전체 기능');
+      allLink.href='/?category=all';
+      sidebar.append(homeLink,allLink);
+    }
     const nav=el('nav','kb-feature-nav');nav.setAttribute('aria-label','업무별 기능');sidebar.append(nav);
     const status=el('p','kb-sr-only');status.setAttribute('role','status');doc.body.append(status);
 
@@ -208,7 +264,7 @@
       grid.querySelectorAll(':scope > article').forEach(card=>{
         const item=features.find(feature=>card.querySelector('a[href="'+feature.href+'"]'));
         if(!item)return;cards.set(item.id,card);card.classList.add('kb-feature-card');card.dataset.kbFeature=item.id;
-        const heading=card.querySelector('h2'),titleLink=link(item,'kb-feature-title');titleLink.replaceChildren(el('span','kb-feature-name',item.title));heading.replaceChildren(titleLink);
+        const heading=card.querySelector('h2'),titleLink=link(item,'kb-feature-title');titleLink.replaceChildren(el('span','kb-feature-name',item.title));heading.replaceChildren(icon(item.category),titleLink);
         const description=card.querySelector(':scope > p');if(description)description.textContent=item.description;
         const content=el('div','kb-card-content');content.append(heading);if(description)content.append(description);content.append(el('span','kb-card-category',categories.find(group=>group.id===item.category).title));
         const live=el('div','kb-card-status');live.hidden=true;
@@ -345,6 +401,7 @@
     // Reveal the home only after the category/search UI has transformed the
     // legacy card markup, preventing the old three-column grid from flashing.
     if(home) doc.body.classList.add('kb-navigation-ready');
+    else branchOptions(win,main);
     markFeatureLinks(doc.querySelectorAll('[data-kb-feature-links] a[href]'));
     if(dashboard)markFeatureLinks(dashboard.querySelectorAll('.dash-panel-head > a[href], .dash-shortcut-grid > a[href]'));
     let loadingUpdates=false, refreshAfterSave=false;

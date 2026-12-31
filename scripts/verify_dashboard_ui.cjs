@@ -1,7 +1,7 @@
-// Optional DOM checks: npm install --prefix .local/dashboard-qa jsdom@26.1.0 --no-save
+// DOM checks: npm ci --prefix scripts/badge-qa
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const {JSDOM}=require('../.local/dashboard-qa/node_modules/jsdom');
+const {JSDOM}=require('./badge-qa/node_modules/jsdom');
 const html=fs.readFileSync('index.html','utf8');
 function boot(query='') {
   const dom=new JSDOM(html,{url:'https://app.aivida.tech/'+query,runScripts:'outside-only'}),w=dom.window;
@@ -19,6 +19,19 @@ function boot(query='') {
 const dom=boot(),w=dom.window,d=w.document;
 try {
   const dashboard=d.getElementById('kb-dashboard'),grid=d.querySelector('main > .grid');
+  assert.equal(dashboard.querySelector('section').classList.contains('dash-facility'),true);
+  const viewer=dashboard.querySelector('.dash-facility-frame');
+  w.HomeDashboard.update('liability',{branches:[
+    {id:'a',name:'가상 A',occupancy:{total:0},policy:{insuredCount:0}},
+    {id:'b',name:'가상 B',occupancy:null,policy:null,stale:true}
+  ]});
+  const sites=dashboard.querySelector('.dash-sites');
+  assert.match(sites.firstElementChild.textContent,/가상 A[\s\S]*전체 현원 0명[\s\S]*보험 가입 0명/);
+  assert.match(sites.lastElementChild.textContent,/가상 B[\s\S]*이전 전체 현원 미조회[\s\S]*보험 가입 미조회/);
+  w.HomeDashboard.fail('liability');
+  assert.match(sites.textContent,/조회 실패/);
+  assert.doesNotMatch(sites.textContent,/가상 A/);
+  assert.equal(viewer,dashboard.querySelector('.dash-facility-frame'));
   assert.equal(dashboard.hidden,false);assert.equal(grid.hidden,true);
   const input=d.getElementById('kb-home-search'),searchLabel=d.querySelector('label[for="kb-home-search"]');
   assert.equal(input.hidden,true);assert.equal(searchLabel.hidden,true);
@@ -84,7 +97,10 @@ try {
   w.HomeDashboard.update('visibility',{enabled:true,providers:[{id:'naver',configured:true,checked:2,expected:8,first_page:1}]});
   const searchMetric=d.querySelector('[data-dash-key="metric-visibility"]');
   assert.equal(searchMetric.getAttribute('href'),'/search-visibility.html');
-  assert.match(searchMetric.textContent,/검색노출 현황1 \/ 2개.*점검 2\/8개 완료/);
+  // Read each field independently: the shared N badge belongs inside the title.
+  assert.match(searchMetric.querySelector('span').textContent,/검색노출 현황/);
+  assert.equal(searchMetric.querySelector('strong').textContent,'1 / 2개');
+  assert.match(searchMetric.querySelector('small').textContent,/점검 2\/8개 완료/);
   searchMetric.focus();w.HomeDashboard.fail('visibility');
   assert.equal(d.activeElement.dataset.dashKey,'metric-visibility');
   assert.match(d.activeElement.textContent,/—.*연결 확인 필요/);
@@ -125,7 +141,13 @@ try {
   w.HomeDashboard.update('ads',ads);
   const adSlot=d.querySelector('[data-dash-slot="ads"]');
   assert.equal(adSlot.querySelectorAll('svg[role="img"]').length,2);
-  const report=JSON.parse(fs.readFileSync('data/operating_report.json','utf8'));
+  // Fixed synthetic months: published reports keep growing independently of this UI test.
+  const report={schemaVersion:1,branches:['anyang','incheon'].map((id,b)=>({
+    id,name:b?'인천점':'안양점',months:Array.from({length:8},(_,i)=>{
+      const profit=(i+1)*(b?300000:500000);
+      return {month:'2026-0'+(i+1),revenue:5000000+profit,cost:5000000,profit,cashChange:profit,accounts:[]};
+    })
+  }))};
   w.HomeDashboard.update('operating',report);
   const operating=d.querySelector('[data-dash-slot="operating"]');
   assert.equal(operating.querySelectorAll('.branch-card').length,0);
@@ -133,7 +155,7 @@ try {
   assert.equal(operating.querySelector('select'),null);
   assert.equal(operating.querySelectorAll('[data-operating-option]').length,3);
   assert.match(operating.querySelector('[data-operating-trigger]').getAttribute('aria-label'),/현재 안양점과 인천점/);
-  assert.deepEqual([...operating.querySelectorAll('.dash-profit-bar.is-latest')].map(e=>Number(e.dataset.profit)),[21453202,7032975]);
+  assert.deepEqual([...operating.querySelectorAll('.dash-profit-bar.is-latest')].map(e=>Number(e.dataset.profit)),[4000000,2400000]);
   assert.doesNotMatch(operating.textContent,/실제 입출금 기준|자료 기준|월별 수치 보기|자동 수집하지 않습니다/);
   const operatingLink=operating.querySelector('[data-dash-key="operating-2026-08-anyang"]');
   assert.equal(new URL(operatingLink.href).searchParams.get('month'),'2026-08');
@@ -171,3 +193,30 @@ try {
   const shown=[...news.window.document.querySelectorAll('main > .grid article:not([hidden])')].map(e=>e.dataset.kbFeature);
   assert.ok(shown.includes('competitor-news')&&shown.includes('agency-news'));
 } finally {news.window.close();}
+for(const [file,id] of [['budget-library.html','bp-branch'],['erp-longterm-verification.html','verification-branch'],['naver-ads.html','ad-branch']]){
+  const page=new JSDOM(fs.readFileSync(file,'utf8'),{url:'https://app.aivida.tech/'+file,runScripts:'outside-only'});
+  try {
+    const win=page.window,doc=win.document,select=doc.getElementById(id);
+    win.setInterval=()=>0;
+    const seen=[];
+    select.addEventListener('change',()=>seen.push(select.value));
+    win.eval(fs.readFileSync('assets/navigation.js','utf8'));
+    const controls=[...doc.querySelectorAll('.kb-branch-options button')];
+    assert.equal(controls.length,select.options.length);
+    const initial=select.selectedIndex,next=(initial+1)%controls.length;
+    assert.equal(controls[initial].getAttribute('aria-pressed'),'true');
+    controls[next].click();
+    controls[next].click();
+    assert.deepEqual(seen,[select.options[next].value]);
+    assert.equal(controls[next].getAttribute('aria-pressed'),'true');
+    select.disabled=true;
+    controls[initial].click();
+    assert.equal(seen.length,1);
+    select.disabled=false;
+    select.selectedIndex=initial;
+    doc.dispatchEvent(new win.Event('close'));
+    assert.equal(controls[initial].getAttribute('aria-pressed'),'true');
+    assert.equal(doc.querySelectorAll('dialog .kb-branch-options, header .kb-branch-options').length,0);
+  }finally{page.window.close();}
+}
+console.log('PASS: local branch controls, original option order, disabled and dialog state');

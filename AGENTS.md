@@ -2,6 +2,8 @@
 
 ## UI / UX work
 
+For dashboard and feature changes, follow [내부 업무 화면과 지점 선택](docs/UI_UX_GUIDELINES.md#내부-업무-화면과-지점-선택-2026-12-31). Keep the 3D viewer first and branch filters local to each feature.
+
 Codex and Grok share the same [UI contract](docs/UI_UX_GUIDELINES.md). [GROK.md](GROK.md) links to this file and the same contract. Check the current worktree and [recent history](docs/CHANGELOG.md) before editing to preserve concurrent work.
 
 - For detail pages, drawers and dialogs, follow [상세 화면과 팝업](docs/UI_UX_GUIDELINES.md#상세-화면과-팝업). Use the same rules as Grok.

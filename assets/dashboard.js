@@ -73,8 +73,9 @@
     const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const badge=(text,tone='')=>`<span class="ui-status"${tone?` data-status="${tone===true?'warning':esc(tone)}"`:''}>${esc(text)}</span>`;
     container.className='kb-dashboard';container.id='kb-dashboard';container.setAttribute('aria-labelledby','dashboard-title');
-    container.innerHTML=`<div class="dash-heading"><h1 id="dashboard-title">대시보드</h1><time class="dash-date"></time></div>
+    container.innerHTML=`<div class="dash-heading"><h1 id="dashboard-title">대시보드</h1><time class="dash-date"></time><a class="dash-directory" href="/?category=all">전체 기능 보기 →</a></div>
       <section class="dash-panel dash-facility" aria-labelledby="dashboard-facility-title"><div class="dash-panel-head"><h2 id="dashboard-facility-title">시설 3D 지도</h2></div><iframe class="dash-facility-frame" src="/facility-3d.html?viewer=dashboard" title="시설 3D 지도 조회 전용 뷰어" loading="lazy" allow="fullscreen" allowfullscreen></iframe></section>
+      <div class="dash-sites" data-dash-slot="sites" aria-label="지점별 현원" aria-live="polite"></div>
       <div class="dash-metrics" data-dash-slot="metrics" aria-label="핵심 현황"></div>
       <div class="dash-columns">
         <section class="dash-panel dash-residents" aria-labelledby="dashboard-residents-title"><div class="dash-panel-head"><h2 id="dashboard-residents-title">월별 입·퇴소 현황</h2></div><div data-ui-help="입·퇴소 집계 기준" data-ui-help-target="#dashboard-residents-title"><p>서울 날짜 기준으로 입소자 목록의 최근 입소일과 퇴소 기록의 퇴소일을 월별로 집계합니다. 퇴소는 지점·월별 어르신 ID를 중복 제거한 인원입니다. 같은 사람이 같은 달에 두 번 퇴소해도 1명으로 셉니다.</p><p>합계는 선택 연도의 월별 인원을 더한 누적 인원입니다. 같은 사람이 다른 달에 퇴소하면 각 달에 포함됩니다. 입소율·퇴소율은 누적 입소·퇴소 인원 ÷ 해당 연도 1월 1일 현원 × 100입니다. 전체 비율은 두 지점의 인원과 기준 현원을 각각 합쳐 계산하며 100%를 넘을 수 있습니다. 기준 현원이 0명 또는 미조회이면 비율은 ‘—’입니다.</p><p>입소 목록은 재원·퇴소자를 포함하고 삭제된 항목은 제외합니다. 재입소 시 최근 입소일로 바뀌므로 과거 입소가 누락될 수 있습니다. 입소일 미등록자는 제외하며 해당 인원을 표시합니다. 월말 현원과는 다른 수치입니다.</p><p>매시간 자동 수집합니다. 이번 달은 조회 기준일까지의 인원이며, 실패·미조회는 0명으로 표시하지 않습니다.</p></div><div data-dash-slot="residents" aria-live="polite"></div></section>
@@ -113,6 +114,21 @@
     doc.addEventListener('visibilitychange',sendFacilityVisibility);
     if(win.IntersectionObserver)new win.IntersectionObserver(entries=>{facilityVisible=entries.some(entry=>entry.isIntersecting);sendFacilityVisibility();}).observe(facilityFrame);
     // Replace only changed sections, preserving keyboard focus across refreshes.
+    function siteOverview(insurance) {
+      if(insurance?.error)return '<p class="dash-empty">지점별 현원 조회 실패 · 보험 관리에서 확인해주세요.</p>';
+      if(!insurance?.data?.branches?.length)return '<p class="dash-empty">지점별 현원 확인 중</p>';
+      const people=n=>Number.isInteger(n)&&n>=0?esc(n)+'명':'미조회';
+      return insurance.data.branches.map(item=>{
+        const when=item.occupancy?.checkedAt;
+        return `<article class="dash-site" data-site="${esc(item.id)}">
+          <h2>${esc(item.name)}</h2>
+          <div class="dash-site-total">${item.stale?'이전 전체 현원':'전체 현원'} <strong>${people(item.occupancy?.total)}</strong></div>
+          <p>보험 가입 ${people(item.policy?.insuredCount)} · ${esc(item.label||'상태 확인 중')}</p>
+          <small>${when?'현원 조회 '+esc(date(when)):'현원 조회 시각 미확인'}</small>
+          <div class="dash-site-links"><a href="#dashboard-liability-title">보험 현황</a><a href="#dashboard-residents-title">월별 입·퇴소</a></div>
+        </article>`;
+      }).join('');
+    }
     function slot(name,html) {
       const target=container.querySelector('[data-dash-slot="'+name+'"]');
       if(target._html===html)return;
@@ -136,6 +152,7 @@
       }).join('')}</tbody></table></div>`:`<p class="dash-empty">${state.claims?.error?'지점별 상태 조회 실패 · 상세 보기에서 확인해주세요.':'청구·인건비 확인 중'}</p>`);
       slot('branches-time',claim?`저장 조회 · 청구 ${esc(oldestDate(branches.map(branch=>branch.checkedAt)))} · 인건비 ${esc(oldestDate(branches.map(branch=>branch.laborCost?.checkedAt)))}`:'');
       const insurance=state.liability;
+      slot('sites',siteOverview(insurance));
       const recipients=state.recipients;
       slot('recipients',recipients?.error?'<p class="dash-empty">변경이력 조회 연결 실패 · 전용 화면에서 확인해주세요.</p>':recipients?.data&&win.RecipientHistoryUI?win.RecipientHistoryUI.summary(recipients.data):'<p class="dash-empty">변경이력 확인 중</p>');
       slot('liability',insurance?.error?'<p class="dash-empty">보험 현황 조회 실패 · 보험 관리에서 확인해주세요.</p>':insurance?.data&&win.LiabilityUI?`<div class="dash-liability-rows">${insurance.data.branches.map(branch=>`<div class="dash-liability-row">${win.LiabilityUI.branch(branch,3,{summary:true})}</div>`).join('')}</div>`:'<p class="dash-empty">보험 현황 확인 중</p>');
