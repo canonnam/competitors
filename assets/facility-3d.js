@@ -68,87 +68,6 @@ let fallback = false, fallbackCanvas = null, fallbackRevision = 0;
 let observation=null,observationAnchors=[];
 let staff=null,residents=null,staffFloors=[],drawingPoints=[],drawingShape='polygon',previewEnd=null;
 const canvas = $('space-canvas'), viewport = $('viewport');
-// The dashboard shares the editor's project, observation mapping and camera.
-const viewer=viewport.closest('.f3-viewer');
-let night=false;
-const floorPanel=make('section','f3-floor-panel');
-const theme=make('button','ui-button f3-night','야간 모드');
-const rotate=make('button','ui-button f3-rotate','회전 ↻');
-if(readOnly){
-  const stage=make('div','f3-model-stage');
-  viewport.before(stage);stage.append(viewport,floorPanel);
-  floorPanel.setAttribute('aria-label','층별 내부와 현황');
-  for(const control of [theme,rotate])control.type='button';
-  theme.setAttribute('aria-pressed','false');
-  rotate.setAttribute('aria-label','모형 오른쪽으로 회전');
-  $('reset-view').before(theme,rotate);
-  document.querySelector('[data-mode="floor"]').textContent='층 내부';
-  theme.onclick=()=>{
-    night=!night;
-    theme.setAttribute('aria-pressed',String(night));
-    viewer.classList.toggle('is-night',night);
-    renderUI();rebuild();
-  };
-  rotate.onclick=()=>{
-    if(fallback)adjustProjection(.35,0);
-    else if(controls){controls.rotateLeft(-.35);controls.update();needsRender=true;}
-  };
-}
-function openInterior(level){
-  selectedFloor=level;selectedRoom=null;
-  changeMode('floor');
-}
-function nightGlass(summary){
-  if(summary?.focus)return '#ff9678';
-  if(summary?.watch)return '#ffcd78';
-  return '#407e94';
-}
-function renderFloorPanel(){
-  if(!readOnly||!observation)return;
-  const mapped=observation.mapped(),details=mode==='floor'||mode==='plan';
-  const byLevel=new Map(mapped.floorSummaries.map(item=>[item.level,item]));
-  const current=details?byLevel.get(selectedFloor):null;
-  const count=details?current?.occupancy:mapped.assignedOccupancy;
-  const label=details?floorLabel(floor()):'건물 전체';
-  const heading=make('div','f3-panel-heading');
-  heading.append(make('small','',project.name+'  /  '+(night?'야간':'주간')),make('strong','',label));
-  const metric=make('div','f3-panel-metric');
-  metric.append(make('b','',count==null?'—':count+'명'),make('span','',count==null?'현원 미연결':(details?'생활실 현원':'배정 현원')+(observation.stale()?' · 이전 자료':'')));
-  const list=make('div','f3-floor-switch');
-  const order=Array.from(project.floors).sort((a,b)=>{
-    const left=byLevel.get(a.level),right=byLevel.get(b.level);
-    return (night&&((right?.focus||0)-(left?.focus||0)||(right?.watch||0)-(left?.watch||0)))||b.level-a.level;
-  });
-  for(const f of order){
-    const item=byLevel.get(f.level);
-    const control=make('button','f3-level');
-    control.type='button';control.dataset.level=f.level;
-    control.setAttribute('aria-pressed',String(details&&selectedFloor===f.level));
-    const amount=item?.occupancy==null?'—':item.occupancy+'명';
-    const alerts=item?'집중 '+item.focus+' · 주의 '+item.watch:'현황 미연결';
-    control.setAttribute('aria-label',floorLabel(f)+' 내부 열기 · 현원 '+(amount==='—'?'미연결':amount)+' · '+alerts);
-    control.append(make('b','',M.floorCode(f.level)),make('span','',f.name),make('small','',night?alerts:amount));
-    if(night&&item&&(item.focus||item.watch))control.dataset.alert=item.focus?'focus':'watch';
-    control.onclick=()=>openInterior(f.level);
-    list.append(control);
-  }
-  const info=make('button','f3-panel-info');
-  info.type='button';
-  info.append(make('span','',mapped.assignedOccupancy==null?'현황 확인':('전체 집중 '+mapped.focus+' · 주의 '+mapped.watch)),make('b','','상세 ↗'));
-  info.onclick=()=>{$('observation-open').click();};
-  const active=floorPanel.contains(document.activeElement)?document.activeElement:null;
-  floorPanel.replaceChildren(heading,metric,list,info);
-  if(active?.dataset.level)list.querySelector('[data-level="'+active.dataset.level+'"]')?.focus({preventScroll:true});
-  else if(active)info.focus({preventScroll:true});
-  rotate.hidden=mode==='plan';
-  const selected=list.querySelector('[aria-pressed="true"]');
-  if(selected){
-    list.scrollTop=selected.offsetTop-list.offsetTop;
-    list.scrollLeft=selected.offsetLeft-list.offsetLeft;
-  }
-  viewer.dataset.presentation=mode;
-}
-
 const floor = () => project.floors.find(f=>f.level===selectedFloor);
 const floorLabel = f => f.name===M.floorName(f.level)?f.name:`${M.floorName(f.level)} · ${f.name}`;
 const currentRoom = () => floor().rooms.find(r=>r.id===selectedRoom);
@@ -214,13 +133,12 @@ function renderUI() {
   canvas.setAttribute('aria-label',fallback&&mode==='plan'?`${M.floorName(selectedFloor)} 평면 화면. 공간을 클릭하거나 목록에서 선택할 수 있습니다.`:`${project.floors.length}개 층의 ${titles[mode]} 화면. 방향키로 ${mode==='plan'?'이동':'회전'}하고 더하기·빼기로 확대·축소할 수 있습니다. 공간 선택은 목록에서도 가능합니다.`);
   if(readOnly)canvas.setAttribute('aria-label',`${project.name} ${titles[mode]} 조회 전용 화면. 방향키로 ${mode==='plan'?'이동':'회전'}, 더하기·빼기로 확대·축소. 공간 이름과 현황 버튼으로 정보를 확인할 수 있습니다.`);
   viewport.classList.toggle('is-drawing',drawing);
-  observation?.sync();renderFloorPanel();
+  observation?.sync();
   staff?.render();
 }
 Object.entries(M.TYPES).forEach(([value,label])=>{const option=make('option','',label);option.value=value;$('room-type').append(option);});
 function confirmLeave() {return !dirty || window.confirm('저장하지 않은 변경이 있습니다. 다른 건물로 이동할까요?');}
 function setProject(next) {
-  if(readOnly&&fallback){yaw=-.61;pitch=.39;magnification=1;}
   project=next;selectedFloor=next.floors.some(f=>f.level===1)?1:next.floors[0].level;selectedRoom=null;removedFloor=null;dirty=false;cancelDrawing();mode='building';renderUI();rebuild();fitCamera();
 }
 async function save() {
@@ -248,9 +166,7 @@ function cancelDrawing() {
   if(fallback)drawFallback();
   needsRender=true;
 }
-function changeMode(next) {cancelDrawing();
-  if(readOnly&&fallback&&mode!==next){yaw=-.61;pitch=next==='floor'?.85:.39;magnification=1;}
-  mode=next;renderUI();rebuild();fitCamera();}
+function changeMode(next) {cancelDrawing();mode=next;renderUI();rebuild();fitCamera();}
 $('project-select').addEventListener('change',()=>{
   if(!confirmLeave()) {$('project-select').value=project.id;return;}
   const next=projects.find(p=>p.id===$('project-select').value);if(next)setProject(structuredClone(next));
@@ -293,7 +209,6 @@ $('floor-list').onclick=event=>{
 };
 function chooseFloor(level){
   if(!project.floors.some(f=>f.level===level))return;
-  if(readOnly&&mode!=='plan')return openInterior(level);
   cancelDrawing();selectedFloor=level;selectedRoom=null;
   if(mode==='building'||mode==='exploded')mode='floor';
   renderUI();rebuild();fitCamera();
@@ -530,31 +445,25 @@ function furnishings(group,room,beds) {
   }
   furniture.position.set(room.x,0,room.z);
 }
-function exterior(group,level,summaries) {
+function exterior(group,level) {
   if(!showWalls||mode==='plan')return;
-  const start=group.children.length,frame=night?'#21465c':'#f8f5ec';
-  const glass=night?nightGlass(summaries.get(level)):readOnly?'#638a91':'#a8c5d6';
   const w=project.width,d=project.depth,h=project.height;
   for(const z of [-d/2,d/2]) {
-    box(group,w,0.68,0.18,0,0.42,z,readOnly?frame:'#f9fafb');box(group,w,0.32,0.18,0,h-0.25,z,readOnly?frame:'#fafbfc');
+    box(group,w,0.68,0.18,0,0.42,z,'#f9fafb');box(group,w,0.32,0.18,0,h-0.25,z,'#fafbfc');
     const sections=Math.ceil(w/4);
-    for(let i=0;i<=sections;i++)box(group,0.22,h-0.65,0.22,-w/2+i*w/sections,h/2,z,readOnly?frame:'#f8fafb');
-    for(let i=0;i<sections;i++)box(group,w/sections-0.28,h-1.15,0.06,-w/2+(i+0.5)*w/sections,h/2+0.02,z,glass,readOnly?.93:.28);
+    for(let i=0;i<=sections;i++)box(group,0.22,h-0.65,0.22,-w/2+i*w/sections,h/2,z,'#f8fafb');
+    for(let i=0;i<sections;i++)box(group,w/sections-0.28,h-1.15,0.06,-w/2+(i+0.5)*w/sections,h/2+0.02,z,'#a8c5d6',0.28);
   }
   for(const x of [-w/2,w/2]) {
-    box(group,0.18,0.68,d,x,0.42,0,readOnly?frame:'#f9fafb');box(group,0.18,0.32,d,x,h-0.25,0,readOnly?frame:'#fafbfc');
+    box(group,0.18,0.68,d,x,0.42,0,'#f9fafb');box(group,0.18,0.32,d,x,h-0.25,0,'#fafbfc');
     const sections=Math.ceil(d/4);
-    for(let i=0;i<=sections;i++)box(group,0.22,h-0.65,0.22,x,h/2,-d/2+i*d/sections,readOnly?frame:'#f8fafb');
-    for(let i=0;i<sections;i++)box(group,0.06,h-1.15,d/sections-0.28,x,h/2+0.02,-d/2+(i+0.5)*d/sections,glass,readOnly?.93:.28);
+    for(let i=0;i<=sections;i++)box(group,0.22,h-0.65,0.22,x,h/2,-d/2+i*d/sections,'#f8fafb');
+    for(let i=0;i<sections;i++)box(group,0.06,h-1.15,d/sections-0.28,x,h/2+0.02,-d/2+(i+0.5)*d/sections,'#a8c5d6',0.28);
   }
   if(level===1)box(group,2.5,2.5,0.08,0,1.25,d/2+0.14,'#637d91',0.5);
-  if(readOnly&&mode==='building')for(const mesh of group.children.slice(start)){
-    mesh.userData={level};pickTargets.push(mesh);
-  }
 }
 function rebuild() {
   needsRender=true;
-  if(readOnly&&renderer)renderer.setClearColor(night?'#0e2234':mode==='floor'?'#f5eee2':'#e5eee9');
   residents?.begin();
   if(fallback){staffFloors=[];prepareStaff(floor(),null);residents?.prepare(floor(),null);drawFallback();updateStaff(0);return;}
   if(!scene)return;
@@ -562,8 +471,7 @@ function rebuild() {
   if(root){scene.remove(root);dispose(root);}if(preview){scene.remove(preview);dispose(preview);preview=null;}
   root=new THREE.Group();scene.add(root);floorGroups=[];pickTargets=[];labelSprites=[];staffFloors=[];$('floor-labels').replaceChildren();$('observation-markers').replaceChildren();$('observation-lines').replaceChildren();observationAnchors=[];
   const visible=(mode==='floor'||mode==='plan')?[floor()]:project.floors;
-  const mapping=observation.mapped(),summaries=new Map(mapping.floorSummaries.map(item=>[item.level,item]));
-  const observationMarkers=window.FacilityObservation.spaceMarkers(project,mapping,mode,selectedFloor);
+  const observationMarkers=window.FacilityObservation.spaceMarkers(project,observation.mapped(),mode,selectedFloor);
   visible.forEach(f=>{
     const group=new THREE.Group(),elevation=(mode==='floor'||mode==='plan')?0:M.floorIndex(f.level)*(project.height+(mode==='exploded'?3.8:0));
     group.position.y=elevation;root.add(group);floorGroups.push({floor:f,group});
@@ -593,7 +501,7 @@ function rebuild() {
     });
     prepareStaff(f,group);
     residents.prepare(f,group);
-    if(mode==='building')exterior(group,f.level,summaries);
+    if(mode==='building')exterior(group,f.level);
     const marker=make('div','f3-floor-marker'+(f.level===selectedFloor?' is-selected':''));marker.append(make('b','',M.floorCode(f.level)),make('span','',f.name));$('floor-labels').append(marker);
     group.userData.marker=marker;
     for(const targets of observationMarkers.filter(t=>t.level===f.level).sort((a,b)=>Number(b.hasSummary??true)-Number(a.hasSummary??true))){
@@ -603,10 +511,6 @@ function rebuild() {
   });
   if(mode==='building'&&showWalls) {
     const y=M.verticalBounds(project).top;
-    if(readOnly){
-      const roof=box(root,project.width*.92,.15,project.depth*.88,0,y+.14,0,night?'#234454':'#93b49c');
-      roof.userData={level:Math.max(...project.floors.map(f=>f.level))};pickTargets.push(roof);
-    }
     box(root,project.width+0.6,0.28,project.depth+0.6,0,y-0.1,0,'#d7e0e7');
     box(root,project.width+0.6,0.5,0.16,0,y+0.15,-project.depth/2,'#e7ecf0');
     box(root,0.16,0.5,project.depth+0.6,-project.width/2,y+0.15,0,'#e7ecf0');
@@ -616,7 +520,7 @@ function rebuild() {
   if(mode!=='plan')box(root,project.width+4,0.3,project.depth+4,0,baseElevation-0.45,0,'#e2e8e6');updateStaff(0);
   if(grid){scene.remove(grid);grid.geometry.dispose();grid.material.dispose();}
   const gridSize=Math.max(project.width,project.depth)*2;
-  grid=new THREE.GridHelper(gridSize,Math.round(gridSize/2),'#d3dce6','#dce4eb');grid.position.y=baseElevation-0.62;grid.material.transparent=true;grid.material.opacity=night?.09:.6;scene.add(grid);
+  grid=new THREE.GridHelper(gridSize,Math.round(gridSize/2),'#d3dce6','#dce4eb');grid.position.y=baseElevation-0.62;grid.material.transparent=true;grid.material.opacity=0.6;scene.add(grid);
   if(drawing)drawPreview(previewEnd);
 }
 function fitCamera() {
@@ -624,12 +528,10 @@ function fitCamera() {
   const aggregate=mode==='building'||mode==='exploded',bounds=M.verticalBounds(project,mode==='exploded');
   const height=aggregate?bounds.height:1;
   const targetY=aggregate?bounds.bottom+height*0.48:0,aspect=viewport.clientWidth/viewport.clientHeight;
-  // Fit the projected diagonal and the roof, including the basement and exploded gaps.
-  const diagonal=Math.hypot(project.width,project.depth);
-  const size=readOnly&&aggregate?Math.max((diagonal*.55+height*.85)*1.18,(diagonal+8)/aspect):mode==='plan'?Math.max(project.depth+7,(project.width+7)/aspect):Math.max(project.depth+12,height+12,(project.width+18)/aspect);
+  const size=mode==='plan'?Math.max(project.depth+7,(project.width+7)/aspect):Math.max(project.depth+12,height+12,(project.width+18)/aspect);
   camera.left=-size*aspect/2;camera.right=size*aspect/2;camera.top=size/2;camera.bottom=-size/2;camera.zoom=1;
   if(mode==='plan'){camera.up.set(0,0,-1);camera.position.set(0,100,0.001);controls.enableRotate=false;controls.mouseButtons.LEFT=THREE.MOUSE.PAN;}
-  else{const distance=Math.max(project.width,project.depth,height)*1.8+20;camera.up.set(0,1,0);camera.position.set(-distance*0.6,targetY+distance*(readOnly&&mode==='floor'?.98:.62),distance*0.75);controls.enableRotate=true;controls.mouseButtons.LEFT=THREE.MOUSE.ROTATE;}
+  else{const distance=Math.max(project.width,project.depth,height)*1.8+20;camera.up.set(0,1,0);camera.position.set(-distance*0.6,targetY+distance*0.62,distance*0.75);controls.enableRotate=true;controls.mouseButtons.LEFT=THREE.MOUSE.ROTATE;}
   controls.target.set(0,targetY,0);controls.enabled=!drawing;controls.update();camera.updateProjectionMatrix();needsRender=true;
 }
 function resize() {
@@ -674,21 +576,6 @@ function updateMarkers() {
   for(const a of observationAnchors){
     const p=a.group.localToWorld(new THREE.Vector3(a.x,a.y,a.z)).project(camera),x=(p.x+1)*w/2,y=(1-p.y)*h/2;
     a.badge.hidden=drawing||(a.kind==='space'&&!showNames&&!a.hasSummary)||(a.kind==='floor'&&matchMedia('(max-width:500px)').matches)||p.z>1||p.z<-1||x<0||x>w||y<0||y>h;
-    if(readOnly&&mode==='building'&&a.kind==='floor'&&!a.badge.hidden){
-      const side=floorGroups.findIndex(entry=>entry.group===a.group)%2?1:-1;
-      const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([sx,sz])=>
-        a.group.localToWorld(new THREE.Vector3(sx*project.width/2,project.height/2,sz*project.depth/2)).project(camera));
-      const edge=corners.reduce((best,v)=>side*v.x>side*best.x?v:best);
-      const px=(edge.x+1)*w/2,py=(1-edge.y)*h/2;
-      const offset=a.badge.offsetWidth/2+24;
-      if((side>0?w-px:px)>a.badge.offsetWidth+36){
-        a.line.style.display='';
-        placeObservation(a,px+side*offset,py,w,h,used);
-        a.line.setAttribute('x1',px);
-        continue;
-      }
-      a.badge.hidden=true;
-    }
     a.line.style.display=a.badge.hidden?'none':'';if(!a.badge.hidden)placeObservation(a,x,y,w,h,used);
   }
 }
@@ -734,15 +621,12 @@ canvas.addEventListener('pointerup',event=>{
     if(mode!=='plan'){
       const bounds=canvas.getBoundingClientRect(),ctx=(fallbackCanvas||canvas).getContext('2d');
       const hit=projectedHits.slice().reverse().find(t=>ctx.isPointInPath(t.path,(event.clientX-bounds.left)*devicePixelRatio,(event.clientY-bounds.top)*devicePixelRatio));
-      if(hit){if(readOnly&&mode==='building')openInterior(hit.level);else selectRoom(hit.level,hit.id||null);}
+      if(hit)selectRoom(hit.level,hit.id||null);
       return;
     }
     const p=fallbackPoint(event),room=floor().rooms.find(r=>M.contains(r,p));if(room)selectRoom(selectedFloor,room.id);return;
   }
-  raycaster.setFromCamera(pointer(event),camera);const hit=raycaster.intersectObjects(pickTargets)[0];if(hit){
-    const {level,id}=hit.object.userData;
-    if(readOnly&&mode==='building')openInterior(level);else selectRoom(level,id);
-  }
+  raycaster.setFromCamera(pointer(event),camera);const hit=raycaster.intersectObjects(pickTargets)[0];if(hit)selectRoom(hit.object.userData.level,hit.object.userData.id);
 });
 canvas.addEventListener('pointermove',event=>{
   if(drawing){if(startPoint||drawingPoints.length){const p=groundPoint(event);if(p)drawPreview(p);}return;}
@@ -805,9 +689,7 @@ function drawBuilding(ctx,w,h){
     return path;
   }
   const corners=[[-X,-Z],[X,-Z],[X,Z],[-X,Z]];
-  const mapping=observation.mapped(),summaries=new Map(mapping.floorSummaries.map(item=>[item.level,item]));
-  const shadow=night?'#081b2c':readOnly?'#c9d8d1':'#d9e4ec';
-  face(corners.map(([x,z])=>projectPoint(x*1.08,z*1.08,mode==='floor'&&readOnly?-.5:-project.height-.5)),shadow,shadow);
+  face(corners.map(([x,z])=>projectPoint(x*1.08,z*1.08,-project.height-.5)),'#d9e4ec','#d9e4ec');
   for(const f of floors){
     const y=elevation(f.level),top=(x,z)=>projectPoint(x,z,y);
     const height=mode==='building'&&showWalls?project.height:.32;
@@ -816,60 +698,24 @@ function drawBuilding(ctx,w,h){
       if((x+u)*s+(z+v)*c<=0)continue;
       const at=(t,d)=>projectPoint(x+t*(u-x),z+t*(v-z),y-height*d);
       const strip=(l,r,t,d,color)=>face([at(l,t),at(r,t),at(r,d),at(l,d)],color,color);
-      const facade=strip(0,1,0,1,night?'#21465c':readOnly?(i%2?'#c6cdc5':'#f4f2e9'):i%2?'#9bb5c4':'#c6d5dc');
-      if(readOnly&&mode==='building')projectedHits.push({path:facade,level:f.level});
+      strip(0,1,0,1,i%2?'#9bb5c4':'#c6d5dc');
       if(height>.4){
         const n=Math.max(2,Math.round(Math.hypot(u-x,v-z)/3));
-        for(let j=0;j<n;j++)strip((j+.14)/n,(j+.86)/n,.26,.76,night?nightGlass(summaries.get(f.level)):readOnly?(i%2?'#42646c':'#689396'):i%2?'#436482':'#6189a1');
-        strip(0,1,0,.11,night?'#315670':'#f9fcff');
+        for(let j=0;j<n;j++)strip((j+.14)/n,(j+.86)/n,.26,.76,i%2?'#436482':'#6189a1');
+        strip(0,1,0,.11,'#f9fcff');
       }
     }
     if(showNames&&step*b*scale>16&&mode!=='floor'){
       const x=w/2-(X*Math.abs(c)+Z*Math.abs(s))*scale-5;
       const z=h/2+12+((rise/2-y)+height/2)*b*scale;
-      ctx.fillStyle=night?'#bbdeee':'#36526a';ctx.font='bold 12px system-ui';ctx.textAlign='right';
+      ctx.fillStyle='#36526a';ctx.font='bold 12px system-ui';ctx.textAlign='right';
       ctx.fillText(M.floorCode(f.level),Math.max(29,x),z);
-    }
-    if(readOnly&&mode==='building'&&showWalls&&f===floors.at(-1)){
-      const roof=face(corners.map(p=>top(...p)),night?'#365061':'#fcfaf3');
-      projectedHits.push({path:roof,level:f.level});
-      face(corners.map(([x,z])=>top(x*.93,z*.88)),night?'#234454':'#93b49c','#779388');
-      for(let i=0;i<4;i++)face(corners.map(([x,z])=>top(x*.12-X*.55,z*.067+Z*(.15*i-.4))),'#456473','#cadad8');
-      continue;
     }
     const slab=face(corners.map(p=>top(...p)),'#fcfcf9');
     projectedHits.push({path:slab,level:f.level});
     for(const room of f.rooms){
       const path=face(M.vertices(room).map(p=>top(p.x,p.z)),room.id===selectedRoom&&f.level===selectedFloor?'#9bb9ec':M.COLORS[room.type],showWalls?'#678393':'#fff');
       projectedHits.push({path,level:f.level,id:room.id});
-    }
-    if(readOnly&&mode==='floor'){
-      const beds=residents.motion(f).beds;
-      function block(x,z,width,depth,base,height,color){
-        const pts=corners.map(([u,v])=>[x+Math.sign(u)*width/2,z+Math.sign(v)*depth/2]);
-        const lid=pts.map(p=>projectPoint(...p,base+height));
-        for(let i=0;i<4;i++){
-          const k=(i+1)%4;
-          face([projectPoint(...pts[i],base),projectPoint(...pts[k],base),lid[k],lid[i]],'#a59e91','#aba79c');
-        }
-        face(lid,color,'#b8b2a6');
-      }
-      for(const room of f.rooms){
-        if(showWalls&&!['corridor','garden'].includes(room.type)){
-          const pts=M.vertices(room);
-          pts.forEach((p,i)=>{
-            const q=pts[(i+1)%pts.length];
-            face([top(p.x,p.z),top(q.x,q.z),projectPoint(q.x,q.z,.78),projectPoint(p.x,p.z,.78)],'#fdf8ef','#b7ad99');
-          });
-        }
-        for(const {x,z,scale:t} of beds.get(room.id)||[]){
-          block(x,z,1.08*t,2*t,0,.55*t,'#fffdf7');
-          block(x,z+.32*t,t,1.2*t,.55*t,.07*t,'#85b19c');
-        }
-        if(['office','nursing'].includes(room.type)&&room.w>2&&room.d>2){
-          const p=M.anchor(room);block(p.x,p.z,1.6,.8,0,.72,'#d0a475');
-        }
-      }
     }
   }
   const used=observationReserved();
@@ -904,7 +750,7 @@ function drawFallback(end) {
   const w=viewport.clientWidth,h=viewport.clientHeight,scale=Math.min((w-40)/project.width,(h-110)/project.depth),left=(w-project.width*scale)/2,top=(h-project.depth*scale)/2+20;
   const surface=fallbackCanvas||canvas;
   surface.width=w*devicePixelRatio;surface.height=h*devicePixelRatio;const ctx=surface.getContext('2d');if(!ctx)return;
-  ctx.scale(devicePixelRatio,devicePixelRatio);ctx.fillStyle=night?'#0e2234':!readOnly?'#f0f4f8':mode==='floor'?'#f5eee2':'#e5eee9';ctx.fillRect(0,0,w,h);if(mode!=='plan'){drawBuilding(ctx,w,h);return;}
+  ctx.scale(devicePixelRatio,devicePixelRatio);ctx.fillStyle='#f0f4f8';ctx.fillRect(0,0,w,h);if(mode!=='plan'){drawBuilding(ctx,w,h);return;}
   fallbackBounds={left,top,scale};
   ctx.fillStyle='#fff';ctx.fillRect(left,top,project.width*scale,project.depth*scale);ctx.strokeStyle='#b9c6d6';ctx.strokeRect(left,top,project.width*scale,project.depth*scale);
   const rooms=floor().rooms;

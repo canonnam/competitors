@@ -83,5 +83,5 @@ export function initObservation(ctx){
     catch(error){if(id!==sequence)return;data=null;ctx.changed();status(error.name==='AbortError'?'자료 조회가 지연되고 있습니다.':error.message,'error');}finally{clearTimeout(timeout);}
   }
   window.addEventListener('pageshow',event=>{if(event.persisted)load();});window.addEventListener('pagehide',()=>{sequence++;controller?.abort();data=null;ctx.changed();});setInterval(()=>{if(ctx.active?ctx.active():!document.hidden)load();},60000);
-  return {load,mapped,render,open,stale:()=>!!data?.stale,sync(){if(currentBranch!==ctx.getProject().nursingHomeId)load();else render();}};
+  return {load,mapped,render,open,sync(){if(currentBranch!==ctx.getProject().nursingHomeId)load();else render();}};
 }
