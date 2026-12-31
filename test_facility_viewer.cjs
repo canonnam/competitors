@@ -3,14 +3,14 @@ const M=require('./assets/facility-3d-model.js');
 // Execute the actual controller before WebGL boot with synthetic DOM and saved maps.
 function controller(readOnly=true){
   const nodes=new Map(),calls=[],backups=[];
-  function node(id){if(!nodes.has(id))nodes.set(id,{id,hidden:false,disabled:false,dataset:{},classList:{toggle(){}},style:{setProperty(){}},append(){},replaceChildren(){},setAttribute(k,v){this[k]=v;},addEventListener(){},matches(){return false;}});return nodes.get(id);}
+  function node(id){if(!nodes.has(id))nodes.set(id,{id,hidden:false,disabled:false,dataset:{},classList:{toggle(){}},style:{setProperty(){}},before(){},closest:node,contains:()=>false,querySelector:()=>null,append(){},replaceChildren(){},setAttribute(k,v){this[k]=v;},addEventListener(){},matches(){return false;}});return nodes.get(id);}
   const modes=['building','exploded','floor','plan'].map(mode=>Object.assign(node(mode),{dataset:{mode}}));
   const ctx={window:{FacilityModel:M,FacilityViewer:{readOnly,active:()=>true,prepare(){}},addEventListener(){}},document:{addEventListener(){},getElementById:node,createElement:()=>node('new-'+nodes.size),querySelector:s=>s==='dialog[open]'?null:node(s),querySelectorAll:()=>modes},localStorage:{getItem(){return null;},setItem(k,v){backups.push(v);}},structuredClone,AbortController,setTimeout,clearTimeout,console,
-    checkAccess(){},initFacilityUI:()=>({notify(){}}),initImport(){ctx.importMounted=true;},initObservation:()=>({mapped:()=>({floorTotals:[],groups:[]}),sync(){}}),initStaff:()=>({render(){}}),initResidents:()=>({begin(){}}),
+    checkAccess(){},initFacilityUI:()=>({notify(){}}),initImport(){ctx.importMounted=true;},initObservation:()=>({mapped:()=>({floorTotals:[],floorSummaries:[],groups:[]}),sync(){}}),initStaff:()=>({render(){}}),initResidents:()=>({begin(){}}),
     fetch:async(path,options)=>{calls.push({path,...options});if(ctx.failed)throw new Error('offline');return {ok:true,json:async()=>({projects:ctx.rows})};}};
   ctx.rows=[];ctx.globalThis=ctx;vm.createContext(ctx);
   const source=fs.readFileSync('assets/facility-3d.js','utf8').replace(/^import .*;\r?\n/gm,'').split("document.querySelector('.facility3d-main').inert=true;")[0];
-  vm.runInContext(source+"\nglobalThis.api={loadShared,sharedRequest,save,changeMode,chooseFloor,selectRoom,cacheBackup,getProject:()=>project};",ctx);
+  vm.runInContext(source+"\nglobalThis.api={loadShared,sharedRequest,save,changeMode,chooseFloor,selectRoom,cacheBackup,theme,openInterior,getMode:()=>mode,getProject:()=>project};",ctx);
   return {ctx,node,calls,backups,api:ctx.api};
 }
 function saved(name='안양점'){const p=M.sample();p.name=name;p.nursingHomeId=2;return {project:p,revision:3};}
@@ -40,5 +40,15 @@ test('empty and failed saved-map reads never display an editable sample as a rea
 });
 test('standalone map continues mounting its existing editor and import flow',()=>{
   const {ctx,node}=controller(false);assert.equal(ctx.importMounted,true);assert.equal(typeof node('save-project').onclick,'function');assert.equal(typeof node('room-form').onsubmit,'function');
+});
+test('dashboard opens the interior and switches night mode without changing the saved project',async()=>{
+  const {api,ctx,calls}=controller();ctx.rows=[saved()];await api.loadShared(true);
+  const snapshot=JSON.stringify(api.getProject());
+  assert.equal(api.getMode(),'building');
+  api.theme.onclick();assert.equal(api.theme['aria-pressed'],'true');
+  api.openInterior(2);assert.equal(api.getMode(),'floor');
+  api.theme.onclick();assert.equal(api.theme['aria-pressed'],'false');
+  assert.equal(JSON.stringify(api.getProject()),snapshot);
+  assert.ok(calls.every(c=>c.method==='GET'));
 });
 

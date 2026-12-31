@@ -496,7 +496,15 @@
     // Reveal the home only after the category/search UI has transformed the
     // legacy card markup, preventing the old three-column grid from flashing.
     if(home) doc.body.classList.add('kb-navigation-ready');
-    else {branchOptions(win,main);if(current)workspace(win,main,current);}
+    else {
+      branchOptions(win,main);
+      if(current){
+        workspace(win,main,current);
+        const script=doc.createElement('script');
+        script.src='/assets/feature-workbenches.js';
+        doc.head.append(script);
+      }
+    }
     markFeatureLinks(doc.querySelectorAll('[data-kb-feature-links] a[href]'));
     if(dashboard)markFeatureLinks(dashboard.querySelectorAll('.dash-panel-head > a[href], .dash-shortcut-grid > a[href]'));
     let loadingUpdates=false, refreshAfterSave=false;
