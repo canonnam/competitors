@@ -388,7 +388,15 @@
       if (removedSelection) selectedId = null;
       $("counts").replaceChildren(
         ...Object.entries(statuses).map(([key, label]) => {
-          const n = make("div", "count", label);
+          const n = make("button", "count", label);
+          n.type = "button";
+          n.setAttribute("aria-pressed", String(query.get("status") === key));
+          n.addEventListener("click", () => {
+            if (loading || saving) return;
+            const field = $("filters").elements.namedItem("status");
+            field.value = query.get("status") === key ? "" : key;
+            $("filters").requestSubmit();
+          });
           n.append(make("strong", "", String(data.counts[key] || 0)));
           return n;
         }),

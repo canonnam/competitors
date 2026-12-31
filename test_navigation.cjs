@@ -45,9 +45,9 @@ test('aliases, Korean spacing and case insensitive multiword searches identify t
   assert.equal(matchFeatures('월급','favorites',['payroll'])[0].id,'payroll');
   assert.deepEqual(matchFeatures('<script>alert(1)</script>'),[]);
 });
-test('favorites keep chosen order after reload, with list as the initial view',()=>{
+test('favorites keep chosen order after reload, with cards as the initial view',()=>{
   const saved=memory(),first=createPreferences(saved);
-  assert.equal(first.get().view,'list');
+  assert.equal(first.get().view,'cards');
   first.toggle('payroll');first.toggle('naver-ads');first.toggle('statistics');first.move('statistics',-1);first.view('list');
   const next=createPreferences(saved);
   assert.deepEqual(next.get(),{favorites:['payroll','statistics','naver-ads'],view:'list'});
@@ -56,15 +56,15 @@ test('favorites keep chosen order after reload, with list as the initial view',(
   assert.deepEqual(next.get().favorites,['payroll','naver-ads']);
   next.view('cards');assert.equal(createPreferences(saved).get().view,'cards');
 });
-test('the previous card preference migrates to list without losing favorites or retaining recent use',()=>{
+test('the previous card preference is preserved without losing favorites or retaining recent use',()=>{
   const saved=memory();saved.setItem('vida-navigation-v1',JSON.stringify({favorites:['payroll'],recent:['statistics'],view:'cards'}));
-  const preferences=createPreferences(saved);assert.deepEqual(preferences.get(),{favorites:['payroll'],view:'list'});
-  assert.deepEqual(JSON.parse(saved.getItem('vida-navigation-v1')),{favorites:['payroll'],view:'list',layoutVersion:2});
+  const preferences=createPreferences(saved);assert.deepEqual(preferences.get(),{favorites:['payroll'],view:'cards'});
+  assert.deepEqual(JSON.parse(saved.getItem('vida-navigation-v1')),{favorites:['payroll'],view:'cards',layoutVersion:2});
 });
 test('storage corruption, obsolete IDs and unavailable storage do not break navigation',()=>{
   for(const raw of ['broken','null','[]','42','{"favorites":["payroll","payroll","removed"],"recent":"wrong","view":"unknown"}']) {
     const state=createPreferences({getItem:()=>raw,setItem(){}}).get();
-    assert.equal(state.view,'list');assert.ok(!('recent' in state));assert.ok(state.favorites.length<=1);
+    assert.equal(state.view,'cards');assert.ok(!('recent' in state));assert.ok(state.favorites.length<=1);
   }
   const blocked=createPreferences({getItem(){throw Error('blocked');},setItem(){throw Error('full');}});
   blocked.toggle('payroll');blocked.view('list');

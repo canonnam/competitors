@@ -129,7 +129,8 @@ function renderUI() {
   $('add-room').textContent=drawing?'추가 취소':'공간 추가';
   $('view-help').textContent=drawing?(drawingShape==='polygon'?'모서리를 차례로 클릭 · 첫 점 클릭/Enter로 완성 · Backspace로 한 점 취소 · Esc로 종료':'첫 모서리와 반대 모서리를 클릭 · Esc로 취소'):mode==='plan'?'드래그로 이동 · 휠로 확대 · 공간을 클릭해 선택':'드래그로 회전 · 휠로 확대 · 오른쪽 드래그로 이동';
   $('drawing-controls').hidden=!drawing;$('drawing-count').textContent='점 '+drawingPoints.length+'개';$('drawing-finish').disabled=drawingShape!=='polygon'||drawingPoints.length<3;$('drawing-undo').disabled=!drawingPoints.length;$('drawing-finish').hidden=drawingShape!=='polygon';$('drawing-undo').hidden=drawingShape!=='polygon';
-  canvas.setAttribute('aria-label',fallback?`${M.floorName(selectedFloor)} 평면 화면. 공간을 클릭하거나 목록에서 선택할 수 있습니다.`:`${project.floors.length}개 층의 ${titles[mode]} 화면. 방향키로 ${mode==='plan'?'이동':'회전'}하고 더하기·빼기로 확대·축소할 수 있습니다. 공간 선택은 목록에서도 가능합니다.`);
+  if(fallback&&!drawing)$('view-help').textContent=mode==='plan'?'공간을 클릭해 선택':'드래그 또는 방향키로 회전 · 지도 선택 후 휠 또는 +/−로 확대·축소';
+  canvas.setAttribute('aria-label',fallback&&mode==='plan'?`${M.floorName(selectedFloor)} 평면 화면. 공간을 클릭하거나 목록에서 선택할 수 있습니다.`:`${project.floors.length}개 층의 ${titles[mode]} 화면. 방향키로 ${mode==='plan'?'이동':'회전'}하고 더하기·빼기로 확대·축소할 수 있습니다. 공간 선택은 목록에서도 가능합니다.`);
   if(readOnly)canvas.setAttribute('aria-label',`${project.name} ${titles[mode]} 조회 전용 화면. 방향키로 ${mode==='plan'?'이동':'회전'}, 더하기·빼기로 확대·축소. 공간 이름과 현황 버튼으로 정보를 확인할 수 있습니다.`);
   viewport.classList.toggle('is-drawing',drawing);
   observation?.sync();
@@ -282,7 +283,7 @@ function finishPolygon(){if(!drawing||drawingShape!=='polygon')return;try{finish
 function finishRoom(shape){if(readOnly)return;const room=M.addRoom(project,selectedFloor,shape);cancelDrawing();selectedRoom=room.id;markDirty();renderUI();rebuild();status('공간을 추가했습니다. 오른쪽에서 이름과 용도를 지정한 뒤 저장하세요.','success');}
 $('show-labels').onclick=()=>{showNames=!showNames;$('show-labels').setAttribute('aria-pressed',String(showNames));labelSprites.forEach(s=>s.visible=showNames);document.querySelectorAll('.f3-space-name').forEach(name=>name.hidden=!showNames);needsRender=true;if(fallback)drawFallback();};
 $('show-walls').onclick=()=>{showWalls=!showWalls;$('show-walls').setAttribute('aria-pressed',String(showWalls));rebuild();};
-$('reset-view').onclick=fitCamera;
+$('reset-view').onclick=()=>{if(fallback){yaw=-.61;pitch=.39;magnification=1;}fitCamera();};
 let expandedInert=[];
 function expandViewer(open){
   const viewer=document.querySelector('.f3-viewer');viewer.classList.toggle('is-expanded',open);document.body.classList.toggle('f3-expanded-body',open);
@@ -400,7 +401,7 @@ function updateStaff(dt){
   for(const entry of staffFloors){if(active&&entry.motion.actors.length){entry.motion.tick?.(dt,staff.speed());moved=true;}for(const a of entry.motion.actors){if(!a.mesh)continue;a.mesh.position.set(a.x,.08+(a.walking&&active?Math.sin(a.phase*2)*.025:0),a.z);a.mesh.rotation.y=a.heading;a.mesh.userData.legs.forEach((leg,i)=>leg.rotation.x=a.walking&&active?Math.sin(a.phase+i*Math.PI)*.45:0);}}
   const residentMoved=residents?.update(dt),total=staffFloors.reduce((n,f)=>n+f.motion.actors.length,0),configured=staffFloors.reduce((n,{floor:f})=>n+(f.staff||[]).reduce((s,r)=>s+r.count,0),0),text=`예시 · 직원 ${total}명${total<configured?' · 이동 공간 없음 '+(configured-total)+'명':''} · ${residents?.summary()||'어르신 자료 미연결'}`;
   if($('staff-status').textContent!==text)$('staff-status').textContent=text;
-  if(fallback)drawStaffFallback();return moved||residentMoved;
+  if(fallback&&mode==='plan')drawStaffFallback();return moved||residentMoved;
 }
 function drawStaffFallback(){const layer=$('staff-canvas');layer.hidden=false;const w=viewport.clientWidth,h=viewport.clientHeight;layer.width=w*devicePixelRatio;layer.height=h*devicePixelRatio;const ctx=layer.getContext('2d');ctx.scale(devicePixelRatio,devicePixelRatio);if(!fallbackBounds||drawing)return;const {left,top,scale}=fallbackBounds;for(const entry of staffFloors)for(const a of entry.motion.actors){const x=left+(a.x+project.width/2)*scale,y=top+(a.z+project.depth/2)*scale;ctx.fillStyle=window.FacilityStaff.COLORS[a.role];ctx.beginPath();ctx.arc(x,y,4.5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();}residents?.fallback(ctx,fallbackBounds);}
 function roomWalls(group,room,height,door) {
@@ -617,6 +618,12 @@ canvas.addEventListener('pointerup',event=>{
     return;
   }
   if(fallback) {
+    if(mode!=='plan'){
+      const bounds=canvas.getBoundingClientRect(),ctx=(fallbackCanvas||canvas).getContext('2d');
+      const hit=projectedHits.slice().reverse().find(t=>ctx.isPointInPath(t.path,(event.clientX-bounds.left)*devicePixelRatio,(event.clientY-bounds.top)*devicePixelRatio));
+      if(hit)selectRoom(hit.level,hit.id||null);
+      return;
+    }
     const p=fallbackPoint(event),room=floor().rooms.find(r=>M.contains(r,p));if(room)selectRoom(selectedFloor,room.id);return;
   }
   raycaster.setFromCamera(pointer(event),camera);const hit=raycaster.intersectObjects(pickTargets)[0];if(hit)selectRoom(hit.object.userData.level,hit.object.userData.id);
@@ -636,6 +643,10 @@ canvas.addEventListener('keydown',event=>{
   if(drawing&&event.key==='Enter'){event.preventDefault();finishPolygon();return;}
   if(drawing&&event.key==='Backspace'){event.preventDefault();$('drawing-undo').click();return;}
   if(drawing)return;
+  if(fallback&&mode!=='plan'){
+    const step={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.08],ArrowDown:[0,-.08],'+':[0,0,1.12],'=':[0,0,1.12],'-':[0,0,1/1.12]}[event.key];
+    if(step){event.preventDefault();adjustProjection(...step);}return;
+  }
   if(!controls)return;
   const directions={ArrowLeft:1,ArrowRight:-1,ArrowUp:1,ArrowDown:-1};
   if(event.key in directions){event.preventDefault();if(mode==='plan')controls.pan(event.key==='ArrowLeft'?30:event.key==='ArrowRight'?-30:0,event.key==='ArrowUp'?30:event.key==='ArrowDown'?-30:0);else if(event.key==='ArrowLeft'||event.key==='ArrowRight')controls.rotateLeft(directions[event.key]*0.12);else controls.rotateUp(directions[event.key]*0.10);}
@@ -643,6 +654,80 @@ canvas.addEventListener('keydown',event=>{
   if(event.key==='-'){event.preventDefault();camera.zoom=Math.max(0.35,camera.zoom/1.12);camera.updateProjectionMatrix();}
   controls.update();needsRender=true;
 });
+// Orthographic projection for browsers without a working WebGL2 context.
+let yaw=-0.61, pitch=0.39, magnification=1, projectedHits=[];
+function adjustProjection(dx,dy,zoom=1){
+  yaw+=dx;pitch=Math.max(.16,Math.min(1.35,pitch+dy));
+  magnification=Math.max(.4,Math.min(5,magnification*zoom));
+  drawFallback();
+}
+canvas.addEventListener('pointermove',event=>{
+  if(fallback&&mode!=='plan'&&event.buttons===1&&downPoint)adjustProjection(event.movementX*.009,event.movementY*.006);
+});
+canvas.addEventListener('wheel',event=>{
+  if(!fallback||mode==='plan'||document.activeElement!==canvas)return;
+  event.preventDefault();adjustProjection(0,0,event.deltaY<0?1.12:1/1.12);
+},{passive:false});
+function drawBuilding(ctx,w,h){
+  fallbackBounds=null;projectedHits=[];
+  $('staff-canvas').hidden=true;
+  for(const id of ['floor-labels','observation-markers','observation-lines'])$(id).replaceChildren();
+  const floors=mode==='floor'?[floor()]:[...project.floors].sort((a,b)=>a.level-b.level);
+  const step=project.height+(mode==='exploded'?5:0);
+  const base=M.floorIndex(floors[0].level);
+  const elevation=level=>(M.floorIndex(level)-base)*step;
+  const rise=elevation(floors.at(-1).level);
+  const c=Math.cos(yaw),s=Math.sin(yaw),a=Math.sin(pitch),b=Math.cos(pitch);
+  const X=project.width/2,Z=project.depth/2;
+  const scale=magnification*Math.max(.1,Math.min((w-78)/(2*(X*Math.abs(c)+Z*Math.abs(s))),
+    (h-128)/(2*a*(X*Math.abs(s)+Z*Math.abs(c))+b*(rise+project.height))));
+  const projectPoint=(x,z,y)=>[w/2+(x*c-z*s)*scale,h/2+12+((x*s+z*c)*a+(rise/2-y)*b)*scale];
+  function face(points,color,stroke='#92aab7'){
+    const path=new Path2D();
+    points.forEach(([x,y],i)=>i?path.lineTo(x,y):path.moveTo(x,y));path.closePath();
+    ctx.fillStyle=color;ctx.fill(path);ctx.strokeStyle=stroke;ctx.lineWidth=.85;ctx.stroke(path);
+    return path;
+  }
+  const corners=[[-X,-Z],[X,-Z],[X,Z],[-X,Z]];
+  face(corners.map(([x,z])=>projectPoint(x*1.08,z*1.08,-project.height-.5)),'#d9e4ec','#d9e4ec');
+  for(const f of floors){
+    const y=elevation(f.level),top=(x,z)=>projectPoint(x,z,y);
+    const height=mode==='building'&&showWalls?project.height:.32;
+    for(let i=0;i<4;i++){
+      const [x,z]=corners[i],[u,v]=corners[(i+1)%4];
+      if((x+u)*s+(z+v)*c<=0)continue;
+      const at=(t,d)=>projectPoint(x+t*(u-x),z+t*(v-z),y-height*d);
+      const strip=(l,r,t,d,color)=>face([at(l,t),at(r,t),at(r,d),at(l,d)],color,color);
+      strip(0,1,0,1,i%2?'#9bb5c4':'#c6d5dc');
+      if(height>.4){
+        const n=Math.max(2,Math.round(Math.hypot(u-x,v-z)/3));
+        for(let j=0;j<n;j++)strip((j+.14)/n,(j+.86)/n,.26,.76,i%2?'#436482':'#6189a1');
+        strip(0,1,0,.11,'#f9fcff');
+      }
+    }
+    if(showNames&&step*b*scale>16&&mode!=='floor'){
+      const x=w/2-(X*Math.abs(c)+Z*Math.abs(s))*scale-5;
+      const z=h/2+12+((rise/2-y)+height/2)*b*scale;
+      ctx.fillStyle='#36526a';ctx.font='bold 12px system-ui';ctx.textAlign='right';
+      ctx.fillText(M.floorCode(f.level),Math.max(29,x),z);
+    }
+    const slab=face(corners.map(p=>top(...p)),'#fcfcf9');
+    projectedHits.push({path:slab,level:f.level});
+    for(const room of f.rooms){
+      const path=face(M.vertices(room).map(p=>top(p.x,p.z)),room.id===selectedRoom&&f.level===selectedFloor?'#9bb9ec':M.COLORS[room.type],showWalls?'#678393':'#fff');
+      projectedHits.push({path,level:f.level,id:room.id});
+    }
+  }
+  const used=observationReserved();
+  for(const target of window.FacilityObservation.spaceMarkers(project,observation.mapped(),mode,selectedFloor)){
+    if(!showNames&&target.kind==='space'&&!target.hasSummary)continue;
+    const badge=observationBadge(target),line=observationLine(target);
+    $('observation-markers').append(badge);
+    const [x,y]=projectPoint(target.x,target.z,elevation(target.level));
+    placeObservation({badge,line},x,y,w,h,used);
+  }
+}
+
 let fallbackBounds=null;
 function fallbackPoint(event) {const bounds=canvas.getBoundingClientRect(),b=fallbackBounds;return {x:(event.clientX-bounds.left-b.left)/b.scale-project.width/2,z:(event.clientY-bounds.top-b.top)/b.scale-project.depth/2};}
 function drawFallback(end) {
@@ -650,7 +735,8 @@ function drawFallback(end) {
   const w=viewport.clientWidth,h=viewport.clientHeight,scale=Math.min((w-40)/project.width,(h-110)/project.depth),left=(w-project.width*scale)/2,top=(h-project.depth*scale)/2+20;
   const surface=fallbackCanvas||canvas;
   surface.width=w*devicePixelRatio;surface.height=h*devicePixelRatio;const ctx=surface.getContext('2d');if(!ctx)return;
-  ctx.scale(devicePixelRatio,devicePixelRatio);ctx.fillStyle='#f0f4f8';ctx.fillRect(0,0,w,h);fallbackBounds={left,top,scale};
+  ctx.scale(devicePixelRatio,devicePixelRatio);ctx.fillStyle='#f0f4f8';ctx.fillRect(0,0,w,h);if(mode!=='plan'){drawBuilding(ctx,w,h);return;}
+  fallbackBounds={left,top,scale};
   ctx.fillStyle='#fff';ctx.fillRect(left,top,project.width*scale,project.depth*scale);ctx.strokeStyle='#b9c6d6';ctx.strokeRect(left,top,project.width*scale,project.depth*scale);
   const rooms=floor().rooms;
   const paint=()=>{
@@ -684,10 +770,9 @@ try {
   requestAnimationFrame(animate);
 } catch(error) {
   renderer?.dispose();renderer=null;camera=null;controls=null;
-  fallback=true;mode='plan';$('viewer-loading').hidden=true;
+  fallback=true;$('viewer-loading').hidden=true;
   if(canvas.getContext('2d')===null){fallbackCanvas=document.createElement('canvas');fallbackCanvas.className='f3-fallback-canvas';fallbackCanvas.setAttribute('aria-hidden','true');viewport.append(fallbackCanvas);}
-  status('이 브라우저는 3D 표시를 지원하지 않아 선택 층을 2D 평면으로 표시합니다.','warning');
-  document.querySelectorAll('[data-mode]').forEach(button=>{if(button.dataset.mode!=='plan')button.disabled=true;});
+  status('간편 입체 보기 · 저장된 층과 공간을 표시합니다. 세부 배치와 이동은 평면 보기에서 확인하세요.');
   renderUI();rebuild();let previous=performance.now();function animateFallback(now){requestAnimationFrame(animateFallback);const dt=(now-previous)/1000;previous=now;if(viewerActive())updateStaff(dt);}requestAnimationFrame(animateFallback);
 }
 new ResizeObserver(resize).observe(viewport);

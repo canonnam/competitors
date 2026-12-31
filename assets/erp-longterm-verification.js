@@ -52,6 +52,23 @@
       const badge = card.querySelector('.ui-status');
       badge.textContent = statuses[status];
       badge.dataset.status = status === 'complete' ? 'success' : 'warning';
+      let strip=card.querySelector('.kb-months');
+      if(!strip){
+        strip=element('div');strip.className='kb-months';
+        card.append(strip);
+      }
+      strip.replaceChildren(...months.slice(0,12).reverse().map(month=>{
+        const status=report.months[month][branch]?.status||'missing';
+        const button=element('button',month.slice(2,4)+'.'+month.slice(5));
+        button.type='button';button.dataset.state=status;
+        button.title=monthLabel(month)+' '+(statuses[status]||statuses.missing);
+        button.setAttribute('aria-label',branches[branch]+' '+button.title+' 월별 조회');
+        button.onclick=()=>{
+          const select=byId('verification-month');
+          select.value=month;select.dispatchEvent(new Event('change',{bubbles:true}));select.focus();
+        };
+        return button;
+      }));
       const summary = card.querySelector('p');
       if (status === 'blocked') summary.textContent = '검증 자료 확인을 기다리고 있습니다.';
       else if (status === 'missing') summary.textContent = '선택한 월의 점검 기록이 없습니다.';

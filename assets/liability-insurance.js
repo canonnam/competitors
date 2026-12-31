@@ -13,6 +13,14 @@
     clearTimeout(noticeTimer);out.textContent=value;out.hidden=!value;out.classList.toggle('li-error',error);
     if(value&&!error)noticeTimer=setTimeout(()=>{out.hidden=true;},6000);
   }
+  function comparison(branch){
+    const a=branch.occupancy?.total,b=branch.policy?.insuredCount;
+    if(![a,b].every(n=>Number.isSafeInteger(n)&&n>=0))return '';
+    const total=Math.max(a,b),common=Math.min(a,b);
+    const figures=total<=240?Array.from({length:total},(_,i)=>'<i'+(i>=common?' class="li-gap"':'')+'></i>').join(''):'';
+    return `<figure class="li-compare"><figcaption>현원 ${a}명 · 가입 ${b}명 <strong>${a===b?'인원 일치':Math.abs(a-b)+'명 차이'}</strong></figcaption>
+      <div aria-hidden="true">${figures}</div><small>합계 비교이며 개인별 가입 여부를 나타내지 않습니다.</small></figure>`;
+  }
   function formHtml(branch){const p=branch.policy||{};return `<div class="li-dialog-heading"><h2 id="li-edit-title-${branch.id}">${esc(branch.name)} 보험 정보</h2><button class="ui-button ui-info-button li-icon-button" type="button" data-close aria-label="보험 정보 창 닫기">${UI.icon('close')}</button></div><form data-id="${branch.id}" data-version="${branch.version}"><div class="kb-insured" role="status"></div><div class="li-fields"><label>보험 이름<input name="insuranceName" maxlength="150" value="${esc(p.insuranceName)}" autocomplete="off"></label><label>현재 보험 가입 인원<input name="insuredCount" type="number" min="0" max="10000" step="1" required value="${esc(p.insuredCount)}" inputmode="numeric"></label><div class="li-date-fields"><label>가입 시작일<input name="startDate" type="date" min="2000-01-01" max="2100-12-31" value="${esc(p.startDate)}"></label><label>가입 만료일<input name="endDate" type="date" min="2000-01-01" max="2100-12-31" value="${esc(p.endDate)}"></label></div><label>보험 증서 업로드<input name="certificate" type="file" accept="application/pdf,image/jpeg,image/png,image/webp"></label><span class="li-muted">PDF·JPG·PNG·WEBP, 최대 10MB. 새 증서는 저장할 때 기존 증서를 교체합니다.</span></div><div class="li-actions"><button class="ui-button" type="button" data-extract disabled>증서에서 정보 추출</button><button class="ui-button ui-button--primary" type="submit">확인 후 저장</button></div><p class="li-message" role="status" aria-live="polite"></p><details data-original hidden><summary>증서에서 읽은 내용 확인</summary><pre class="li-original"></pre></details></form>`;}
   function draw(data,savedId){
     for(const branch of data.branches){
@@ -20,7 +28,7 @@
       if(grid){
         let card=document.getElementById('li-branch-'+branch.id);
         if(!card){card=document.createElement('article');card.id='li-branch-'+branch.id;card.className='li-branch';grid.append(card);}
-        const html=UI.branch(branch,2);if(card._html!==html){card.innerHTML=html;card._html=html;}
+        const html=UI.branch(branch,2)+comparison(branch);if(card._html!==html){card.innerHTML=html;card._html=html;}
       }
       if(savedId===branch.id){
         const form=document.querySelector(`#li-edit-${branch.id} form`);form.dataset.version=branch.version;

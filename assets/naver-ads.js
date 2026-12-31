@@ -75,11 +75,19 @@
       (rows.length ? rows.map(row => {const interval = wilson(row.clicks, row.impressions); return `<tr><td class="title-cell">${label(row)}</td><td>${number(row.impressions)}</td><td>${number(row.clicks)}</td><td>${won(row.cost)}</td><td>${percent(row.ctr)}</td><td>${won(row.cpc)}</td><td>${extras ? (interval ? `${percent(interval[0])} ~ ${percent(interval[1])}` : '—') : number(row.per10000, 1)}</td></tr>`;}).join('') : '<tr><td colspan="7" class="empty">해당 기간에 수집된 데이터가 없습니다.</td></tr>') + '</tbody></table>';
   }
 
+  function sparkline(rows,key){
+    if(rows.length<2)return '';
+    const max=Math.max(0,...rows.map(row=>Number(row[key])||0));
+    if(!max)return '';
+    const points=rows.map((row,i)=>row[key]==null?'':`<rect x="${i}" y="${32-30*row[key]/max}" width=".8" height="${30*row[key]/max}" rx=".12"/>`).join('');
+    return `<svg class="kb-spark" aria-hidden="true" viewBox="0 0 ${rows.length} 34" preserveAspectRatio="none">${points}</svg>`;
+  }
+
   function renderKpis() {
     const s = selected;
     $('kpis').innerHTML = [['광고비','cost',won],['클릭 수','clicks',v=>number(v)+'회'],['노출 수','impressions',v=>number(v)+'회'],['클릭률 (CTR)','ctr',percent],['클릭당 비용 (CPC)','cpc',won]].map(([title,key,format]) => {
       const difference = s.comparable ? change(s.total[key],s.previous[key]) : null;
-      return `<div class="kpi"><div class="label">${title}</div><div class="value">${format(s.total[key])}</div><div class="delta">${delta(difference)} <span>직전 동기간 대비</span></div></div>`;
+      return `<div class="kpi"><div class="label">${title}</div><div class="value">${format(s.total[key])}</div>${sparkline(s.daily,key)}<div class="delta">${delta(difference)} <span>직전 동기간 대비</span></div></div>`;
     }).join('');
     $('comparison-label').textContent = s.comparable ? `비교 기간 ${s.prevStart} ~ ${s.prevEnd} (${s.length}일). 노출 중단과 예산 변경 등 운영 조건의 차이가 포함됩니다.` : '이전 동기간 데이터가 없어 증감률을 표시하지 않습니다.';
     $('range-label').textContent = `${s.start} ~ ${s.end} · ${s.length}일`;

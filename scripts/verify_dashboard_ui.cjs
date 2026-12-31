@@ -55,7 +55,17 @@ try {
   assert.ok(d.getElementById('dashboard-operating-title'));
   assert.ok(d.querySelector('.dash-columns > :first-child').contains(d.getElementById('dashboard-residents-title')),'monthly resident movement is directly below the four metrics');
   assert.ok(d.querySelector('.dash-residents').nextElementSibling.contains(d.getElementById('dashboard-operating-title')),'monthly resident movement is directly above operating profit');
-  assert.equal(d.querySelector('.dash-metrics').nextElementSibling,d.querySelector('.dash-columns'));
+  const lenses=d.querySelector('.dash-lenses');
+  assert.equal(d.querySelector('.dash-metrics').nextElementSibling,lenses);
+  assert.equal(lenses.nextElementSibling,d.querySelector('.dash-columns'));
+  const lensFrame=d.querySelector('.dash-facility iframe');
+  for(const [name,expected] of Object.entries({care:['residents','recipients'],finance:['operating','branches','liability'],reach:['requests','ads'],all:['residents','operating','branches','requests','recipients','liability','ads']})){
+    const button=lenses.querySelector('[data-lens="'+name+'"]');
+    button.click();
+    assert.equal(button.getAttribute('aria-pressed'),'true');
+    assert.deepEqual([...d.querySelectorAll('.dash-columns > section:not([hidden])')].map(p=>p.getAttribute('aria-labelledby').split('-')[1]),expected);
+    assert.equal(d.querySelector('.dash-facility iframe'),lensFrame);
+  }
   w.HomeDashboard.update('residents',{schemaVersion:1,today:'2026-10-08',branches:[{id:2,name:'안양점',asOf:'2026-10-08',months:[{month:'2026-09',admitted:4,discharged:2}],stale:false},{id:3,name:'인천점',asOf:'2026-10-08',months:[],stale:false}]});
   assert.ok(d.querySelector('[aria-label="안양점 9월 입소 4명"]'),'actual dashboard accepts and displays the movement collector');
   w.HomeDashboard.fail('residents');assert.match(d.querySelector('.dash-residents').textContent,/갱신 실패.*이전 조회/);

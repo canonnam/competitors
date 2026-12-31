@@ -23,6 +23,18 @@
     $('summary-title').textContent=total ? `${monthName(selectedMonth)}, 두 지점 합산 ${money(Math.abs(total.profit))} ${total.profit<0?'적자':total.profit>0?'흑자':'손익 균형'}` : `${monthName(selectedMonth)}, 제공된 지점의 실적을 살펴보세요`;
     $('summary-text').textContent=total ? months.map((m,i)=>`${report.branches[i].name} ${money(Math.abs(m.profit))} ${m.profit<0?'적자':'흑자'}`).join(' · ')+'. 운영 손익과 자금 증감을 함께 확인하세요.' : '두 지점의 자료가 모두 있는 달에만 합산 성과를 표시합니다.';
     $('kpis').innerHTML=[['운영수입','revenue','요양급여·이용료·보조금 등'],['운영비용','cost','인건비·식비·운영비·이자 등'],['운영 손익','profit','두 지점 합산 · 입출금 기준'],['실제 자금 증감','cashChange','대출·상환·시설 투자 등 포함']].map(([label,key,note])=>`<article class="kpi"><span class="kpi-label">${label}</span><strong class="${key==='profit'||key==='cashChange'?tone(total?.[key]):''}" ${total?`title="${exact(total[key])}"`:''}>${total?money(total[key]):'합산 불가'}</strong><small>${note}</small></article>`).join('');
+    const scale=Math.max(...months.map(m=>Math.abs(m?.profit||0)));
+    let chart=$('kb-profit-comparison');
+    if(!chart){
+      chart=document.createElement('div');chart.id='kb-profit-comparison';
+      $('kpis').after(chart);
+    }
+    chart.innerHTML=months.map((m,i)=>{
+      const width=scale&&m?Math.abs(m.profit)/scale*50:0;
+      const left=m?.profit<0?50-width:50;
+      return `<div><span>${esc(report.branches[i].name)}</span><div class="kb-profit-axis"><i class="${m?.profit<0?'loss':'gain'}" style="left:${left}%;width:${width}%"></i></div><strong>${m?signed(m.profit):'자료 없음'}</strong></div>`;
+    }).join('');
+    chart.setAttribute('aria-label','지점별 운영 손익');
     $('branches').innerHTML=report.branches.map(b=>record(b)?window.OperatingCards.render(b,record(b),previous(b)):empty(b)).join('');
   }
 

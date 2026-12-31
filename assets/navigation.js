@@ -64,14 +64,14 @@
     });
   }
   function createPreferences(storage) {
-    let state = {favorites:[], view:'list'};
+    let state = {favorites:[], view:'cards'};
     function read() {
       try {
         const saved = JSON.parse(storage.getItem(key));
         if (saved && typeof saved === 'object') {
-          state = {favorites:cleanIds(saved.favorites), view:saved.layoutVersion===2&&saved.view==='cards'?'cards':'list'};
+          state = {favorites:cleanIds(saved.favorites), view:saved.view==='list'?'list':'cards'};
           if(saved.layoutVersion!==2||'recent' in saved)save();
-        } else state = {favorites:[], view:'list'};
+        } else state = {favorites:[], view:'cards'};
       } catch { /* Keep usable in-memory preferences when storage is blocked. */ }
     }
     function save() { try { storage.setItem(key, JSON.stringify({...state,layoutVersion:2})); } catch { /* Device-local storage is optional. */ } }
@@ -135,6 +135,101 @@
       observer.observe(source,{attributes:true,attributeFilter:['disabled','hidden','selected'],childList:true,subtree:true});
       sync();
     }
+  }
+  // Pair each task with related screens. Never forward filters or identifiers.
+  const workspaces = {
+    ledger: ['bank-transactions','recipient-history','payroll-insurance','claim-check','erp-longterm-verification','operating-costs','borrowing-status'],
+    studio: ['payroll','staff-eval','severance'],
+    archive: ['admin-reference','budget-library','business-plan-library','operating-regulations','infection-guidelines','safety-plan-library','operating-committee'],
+    place: ['facility-acquisition','facility-3d','nearby-facilities'],
+    monitor: ['liability-insurance','website-requests','naver-ads','clarity-report','search-visibility','reputation-watch'],
+    stream: ['support-projects','agency-news','support-resources','competitor-news','trend'],
+    research: ['competitors','competitor-uiux','ai-hub-data','statistics']
+  };
+  function workspace(win,main,current){
+    const doc=win.document;
+    const kind=Object.keys(workspaces).find(key=>workspaces[key].includes(current.id));
+    if(!kind)return;
+    main.dataset.workspace=kind;
+    main.dataset.page=current.id;
+    const heading=main.querySelector('.kb-page-heading,.sp-heading,.kb-breadcrumb');
+    if(!heading)return;
+    const rail=doc.createElement('nav');
+    rail.className='kb-task-rail';
+    rail.setAttribute('aria-label','현재 업무 도구');
+    const jump=doc.createElement('select');
+    jump.setAttribute('aria-label','이 화면의 항목으로 이동');
+    let sections=[];
+    function refresh(){
+      sections=[...main.querySelectorAll('h2,h3,table caption')].filter(node=>
+        !node.closest('dialog,[hidden],.kb-page-heading,.kb-inspector,[aria-hidden=true]')&&
+        node.getClientRects().length&&node.textContent.trim()).slice(0,80);
+      jump.replaceChildren(new win.Option('화면 목차',''));
+      sections.forEach((node,i)=>jump.add(new win.Option((i+1)+'. '+node.textContent.trim().replace(/\s+/g,' ').slice(0,52),String(i))));
+      jump.hidden=sections.length<2;
+    }
+    jump.addEventListener('change',()=>{
+      if(!jump.value)return;
+      const node=sections[Number(jump.value)];
+      jump.value='';
+      if(!node?.isConnected)return;
+      if(!node.hasAttribute('tabindex'))node.tabIndex=-1;
+      node.focus({preventScroll:true});node.scrollIntoView({block:'center'});
+    });
+    const layout=doc.createElement('button');
+    layout.type='button';layout.setAttribute('aria-pressed','false');
+    layout.textContent=({ledger:'간격 좁히기',studio:'입력에 집중',archive:'간격 좁히기',place:'넓게 보기',monitor:'넓게 보기',stream:'목록 펼치기',research:'넓게 보기'})[kind];
+    layout.addEventListener('click',()=>{
+      const active=main.classList.toggle('kb-task-focus');
+      layout.setAttribute('aria-pressed',String(active));
+      win.dispatchEvent(new win.Event('resize'));
+    });
+    const related=doc.createElement('select');
+    related.setAttribute('aria-label','관련 업무 열기');
+    related.add(new win.Option('관련 업무',''));
+    for(const item of features){
+      if(item!==current&&(item.category===current.category||workspaces[kind].includes(item.id)))
+        related.add(new win.Option(item.title,item.href));
+    }
+    related.onchange=()=>{const url=related.value;related.value='';if(url)win.location.assign(url);};
+    rail.append(jump,layout,related);heading.after(rail);
+    const year=main.querySelector('select#bp-year');
+    if(year&&!year.closest('form,dialog')){
+      const strip=doc.createElement('div');
+      strip.className='kb-years';
+      strip.setAttribute('role','group');strip.setAttribute('aria-label','자료 연도 바로 선택');
+      const source=year.closest('label')||year;
+      source.after(strip);
+      function years(){
+        const options=[...year.options],active=options.length>1&&options.length<=7&&year.selectedIndex>=0&&!source.hidden;
+        strip.hidden=!active;
+        source.classList.toggle('kb-year-source',active);
+        strip.replaceChildren();
+        if(active)for(const option of options){
+          const choice=doc.createElement('button');
+          choice.type='button';choice.textContent=option.label;
+          choice.disabled=year.disabled||option.disabled;
+          choice.setAttribute('aria-pressed',String(option.selected));
+          choice.onclick=()=>{
+            year.value=option.value;year.dispatchEvent(new win.Event('change',{bubbles:true}));
+            strip.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+          };
+          strip.append(choice);
+        }
+      }
+      new win.MutationObserver(years).observe(year,{attributes:true,attributeFilter:['disabled','selected'],subtree:true,childList:true});
+      year.addEventListener('change',years);win.addEventListener('pageshow',years);years();
+    }
+    let queued=false;
+    const observer=new win.MutationObserver(changes=>{
+      if(queued||!changes.some(c=>!rail.contains(c.target)&&
+        (c.target.matches?.('h2,h3,caption')||[...c.addedNodes,...c.removedNodes].some(n=>n.matches?.('h2,h3,caption')||n.querySelector?.('h2,h3,caption')))))return;
+      queued=true;win.setTimeout(()=>{queued=false;if(doc.activeElement!==jump)refresh();});
+    });
+    observer.observe(main,{childList:true,subtree:true});
+    main.addEventListener('change',event=>{if(!rail.contains(event.target))win.setTimeout(refresh);});
+    main.addEventListener('toggle',()=>win.setTimeout(refresh),true);
+    refresh();
   }
   function mount(win) {
     const doc = win.document;
@@ -401,7 +496,7 @@
     // Reveal the home only after the category/search UI has transformed the
     // legacy card markup, preventing the old three-column grid from flashing.
     if(home) doc.body.classList.add('kb-navigation-ready');
-    else branchOptions(win,main);
+    else {branchOptions(win,main);if(current)workspace(win,main,current);}
     markFeatureLinks(doc.querySelectorAll('[data-kb-feature-links] a[href]'));
     if(dashboard)markFeatureLinks(dashboard.querySelectorAll('.dash-panel-head > a[href], .dash-shortcut-grid > a[href]'));
     let loadingUpdates=false, refreshAfterSave=false;

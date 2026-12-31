@@ -77,6 +77,12 @@
       <section class="dash-panel dash-facility" aria-labelledby="dashboard-facility-title"><div class="dash-panel-head"><h2 id="dashboard-facility-title">시설 3D 지도</h2></div><iframe class="dash-facility-frame" src="/facility-3d.html?viewer=dashboard" title="시설 3D 지도 조회 전용 뷰어" loading="lazy" allow="fullscreen" allowfullscreen></iframe></section>
       <div class="dash-sites" data-dash-slot="sites" aria-label="지점별 현원" aria-live="polite"></div>
       <div class="dash-metrics" data-dash-slot="metrics" aria-label="핵심 현황"></div>
+      <nav class="dash-lenses" aria-label="대시보드 업무별 보기">
+        <button type="button" data-lens="all" aria-pressed="true">전체 현황</button>
+        <button type="button" data-lens="care" aria-pressed="false">입·퇴소와 수급자</button>
+        <button type="button" data-lens="finance" aria-pressed="false">손익과 보험</button>
+        <button type="button" data-lens="reach" aria-pressed="false">상담과 광고</button>
+      </nav>
       <div class="dash-columns">
         <section class="dash-panel dash-residents" aria-labelledby="dashboard-residents-title"><div class="dash-panel-head"><h2 id="dashboard-residents-title">월별 입·퇴소 현황</h2></div><div data-ui-help="입·퇴소 집계 기준" data-ui-help-target="#dashboard-residents-title"><p>서울 날짜 기준으로 입소자 목록의 최근 입소일과 퇴소 기록의 퇴소일을 월별로 집계합니다. 퇴소는 지점·월별 어르신 ID를 중복 제거한 인원입니다. 같은 사람이 같은 달에 두 번 퇴소해도 1명으로 셉니다.</p><p>합계는 선택 연도의 월별 인원을 더한 누적 인원입니다. 같은 사람이 다른 달에 퇴소하면 각 달에 포함됩니다. 입소율·퇴소율은 누적 입소·퇴소 인원 ÷ 해당 연도 1월 1일 현원 × 100입니다. 전체 비율은 두 지점의 인원과 기준 현원을 각각 합쳐 계산하며 100%를 넘을 수 있습니다. 기준 현원이 0명 또는 미조회이면 비율은 ‘—’입니다.</p><p>입소 목록은 재원·퇴소자를 포함하고 삭제된 항목은 제외합니다. 재입소 시 최근 입소일로 바뀌므로 과거 입소가 누락될 수 있습니다. 입소일 미등록자는 제외하며 해당 인원을 표시합니다. 월말 현원과는 다른 수치입니다.</p><p>매시간 자동 수집합니다. 이번 달은 조회 기준일까지의 인원이며, 실패·미조회는 0명으로 표시하지 않습니다.</p></div><div data-dash-slot="residents" aria-live="polite"></div></section>
         <section class="dash-panel dash-operating" aria-labelledby="dashboard-operating-title"><div class="dash-panel-head"><h2 id="dashboard-operating-title">월별 운영손익</h2><a href="/operating-costs.html">운영비 상세 보기</a></div><div data-dash-slot="operating"></div></section>
@@ -165,6 +171,26 @@
       slot('operating',win.DashboardOperating?win.DashboardOperating.render(state.operating):'<p class="dash-empty">운영비 자료를 불러오는 중입니다.</p>');
       slot('residents',win.DashboardResidents?win.DashboardResidents.render(state.residents):'<p class="dash-empty">입·퇴소 현황 확인 중</p>');
     }
+    const lenses={
+      care:['residents','recipients'],finance:['operating','branches','liability'],reach:['requests','ads']
+    };
+    const lensBar=container.querySelector('.dash-lenses');
+    function focusPanels(key){
+      for(const control of lensBar.querySelectorAll('button'))control.setAttribute('aria-pressed',String(control.dataset.lens===key));
+      for(const panel of container.querySelectorAll('.dash-columns > section')){
+        const id=panel.getAttribute('aria-labelledby').split('-')[1];
+        panel.hidden=key!=='all'&&!lenses[key].includes(id);
+      }
+    }
+    lensBar?.addEventListener('click',event=>{
+      const key=event.target.closest('[data-lens]')?.dataset.lens;
+      if(key)focusPanels(key);
+    });
+    // Existing metric and site links must still reach panels outside a focused view.
+    container.addEventListener('click',event=>{
+      const hash=event.target.closest('a[href^="#dashboard-"]')?.hash;
+      if(hash&&win.document.getElementById(hash.slice(1))?.closest('section[hidden]'))focusPanels('all');
+    });
     redraw=draw;win.NewsBadge?.subscribe(draw);draw();
     win.addEventListener('pageshow',draw);
     return container;
