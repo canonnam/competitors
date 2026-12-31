@@ -1,6 +1,66 @@
 {
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "ideas": [
+    {
+      "id": "admission-check-shorts",
+      "updated": "2026-12-31",
+      "title": "입소 전 확인 영상",
+      "summary": "시설 기준과 공식 자료를 확인한 뒤 평가등급·인력배치, 계약서·비급여, 입원·외박 규정을 짧은 영상·카드로 안내하는 아이디어",
+      "tags": [
+        "가족소통",
+        "홍보"
+      ],
+      "articles": [
+        {
+          "title": "요양원 입소 전 꼭 봐야 할 3가지",
+          "source": "X",
+          "date": "2026-12-31",
+          "url": "https://x.com/ondam1020/status/2138375397905776642",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-31"
+    },
+    {
+      "id": "visiting-oral-checkup",
+      "updated": "2026-12-31",
+      "title": "출장 구강검진의 날",
+      "summary": "협력 치과와 출장 구강검진의 날을 열고, 양치 지도 모습과 함께 소식을 전하는 아이디어. 보도에 따르면 2027년부터 66세 이상 의료급여 수급권자 국가건강검진에 구강검진 등이 추가된다고 한다. 출장검진 절차는 검진기관과 미리 확인한다",
+      "tags": [
+        "프로그램",
+        "홍보"
+      ],
+      "articles": [
+        {
+          "title": "치구협 “어르신 제도 변화 체감은 치과의사 요양원 찾는 날”... 출장검진 독려",
+          "source": "덴탈아리랑",
+          "date": "2026-12-30",
+          "url": "https://www.dentalarirang.com/news/articleView.html?idxno=49771",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-30"
+    },
+    {
+      "id": "admission-eligibility-qa",
+      "updated": "2026-12-31",
+      "title": "입소자격 질문 안내",
+      "summary": "장기요양인정서의 급여 종류를 확인하는 방법을 질문형 글로 안내하고, 자격 판단은 공단 상담으로 안내하는 아이디어",
+      "tags": [
+        "가족소통",
+        "홍보"
+      ],
+      "articles": [
+        {
+          "title": "요양원 입소자격, 장기요양 3·4·5등급도 입소할 수 있나요?",
+          "source": "daontd",
+          "date": "2026-12-30",
+          "url": "https://daontd.com/nursing-home-eligibility/",
+          "verified": "ok"
+        }
+      ],
+      "last_date": "2026-12-30"
+    },
     {
       "id": "consult-cost-questions",
       "updated": "2026-12-30",
@@ -116,14 +176,21 @@
     },
     {
       "id": "fee-change-notice",
-      "updated": "2026-12-16",
+      "updated": "2026-12-31",
       "title": "수가 변경 안내",
-      "summary": "다음 해 장기요양 수가가 정해지면 본인부담·비급여 변동을 보호자에게 먼저 알리고, 급여 본인부담과 식비·상급침실 같은 비급여를 나눠 설명하는 아이디어. 국가 부담 비율을 올리자는 건의는 개인 청구서를 깎는 확정 제도로 쓰지 않는다",
+      "summary": "다음 해 장기요양 수가가 정해지면 본인부담·비급여 변동을 보호자에게 먼저 알리고, 급여 본인부담과 식비·상급침실 같은 비급여를 나눠 설명하는 아이디어. 국가 부담 비율을 올리자는 건의는 개인 청구서를 깎는 확정 제도로 쓰지 않는다. 고시가 확인되기 전의 등급별 금액은 새해 안내 숫자로 쓰지 않는다",
       "tags": [
         "가족소통",
         "홍보"
       ],
       "articles": [
+        {
+          "title": "2027 요양원 비용, 4등급 한 달 50만 원인데 왜 더 나올까? 등급별 본인부담금과 식비 계산",
+          "source": "Life Daily",
+          "date": "2026-12-24",
+          "url": "https://andxo.com/nursing-home-cost-2027-copay-by-grade",
+          "verified": "ok"
+        },
         {
           "title": "장기요양급여 국가 부담 80% 건의와 요양원 본인부담금 차이",
           "source": "투데이즈",
@@ -139,7 +206,7 @@
           "verified": "ok"
         }
       ],
-      "last_date": "2026-12-15"
+      "last_date": "2026-12-24"
     },
     {
       "id": "christmas-confession",
