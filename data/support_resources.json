@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10",
+  "updated": "2027-01-01",
   "items": [
     {
       "id": "anyang-city-choir",
@@ -247,6 +247,33 @@
           "org": "한국사회복지협의회",
           "url": "https://bokjifocus.kr/grant/614",
           "collected_date": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "incheon-city-arts-outreach-2027",
+      "title": "2027년 상반기 인천시립예술단 찾아가는 공연(연주회) 신청안내",
+      "org": "인천문화예술회관",
+      "type": "무료공연·문화",
+      "summary": "인천시립 교향악단·합창단·무용단·극단이 기관을 찾아가 공연한다. 2027년 상반기(3~6월) 공연 신청이며, 인천시 예산으로 무료이고 포스터·현수막·프로그램 등 홍보는 신청 단체가 준비한다. 신청 후 내부 심의로 가부를 정하고 선정 확정은 2027년 1월 말 예정.",
+      "target": "인천광역시 소재 단체·기관(도서 지역, 사회복지시설, 병원, 군부대, 현업기관, 공단지역, 학교 등). 아파트 등 공동주택은 원칙적으로 제외(시 공동주택과 ‘찾아가는 작은 음악회’로 선정된 경우만 가능)",
+      "region": "인천",
+      "apply_start": "2026-12-31",
+      "deadline": "2027-01-15",
+      "deadline_note": "선정 확정 2027년 1월 말 예정",
+      "how_to_apply": "각 예술단 공연일정 확인 후 신청서를 작성해 공문 또는 이메일로 신청(원문 첨부 참고)",
+      "url": "https://www.incheon.go.kr/art/ART040101/3101654",
+      "collected_date": "2027-01-01",
+      "sites": [
+        "인천"
+      ],
+      "sources": [
+        {
+          "id": "incheon-city-arts-outreach-2027-pdf",
+          "title": "2027 시립예술단 찾아가는 연주회(공연) 신청 안내",
+          "org": "인천문화예술회관",
+          "url": "https://www.incheon.go.kr/comm/getFile?srvcId=BBSTY1&upperNo=3101654&fileTy=ATTACH&fileNo=1",
+          "collected_date": "2027-01-01"
         }
       ]
     }
